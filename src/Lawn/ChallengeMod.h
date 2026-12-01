@@ -1,0 +1,89 @@
+// ChallengeMod.h — PvZ Challenge Mod (ban kho ban da can bang tay)
+// Toan bo so lieu + hanh vi bien the zombie / cay dac biet goi o day.
+// File nay duoc include boi Zombie.cpp / Plant.cpp / Board.cpp / Projectile.cpp
+// Luu y: cac field runtime mChallenge* KHONG duoc serialize trong SaveGame
+// (load game se reset ve 0 — chap nhan duoc cho ban mod).
+#pragma once
+#include <cstdlib>
+#include <cmath>
+#include <cstdint>
+
+// ---- Zombie: loai bien the (mChallengeN) ----
+enum ChallengeZombieMark : int32_t
+{
+	CHALLENGE_MARK_NONE = 0,
+	// ZOMBIE_NORMAL + variant
+	CHALLENGE_MARK_BLACK = 1,          // den: 570 mau, xuyen cay, an nhanh
+	// ZOMBIE_NEWSPAPER + variant
+	CHALLENGE_MARK_MAD = 1,            // dien: 400 mau, toc 2x, nhan dame x2
+	// ZOMBIE_FLAG + variant (random 50/50)
+	CHALLENGE_MARK_ARROW = 1,          // mui ten: day cay luc spawn
+	CHALLENGE_MARK_CALLER = 2,         // goi du: tu spawn bungee wave
+	// ZOMBIE_TRAFFIC_CONE + variant (random 3 loai)
+	CHALLENGE_MARK_KAMIKAZE = 1,       // dau cat co: one-shot 1 cay roi tu chet
+	CHALLENGE_MARK_ICE = 2,            // den duong bang: tank cham
+	CHALLENGE_MARK_SPEAKER = 3,        // dau loa: khac lua 3x3
+	// ZOMBIE_PAIL: base = healer; + variant (random 50/50)
+	CHALLENGE_MARK_REDEYE = 1,         // mat do: tank + hut dame + chan shock
+	CHALLENGE_MARK_GOLD = 2,           // vang: chuyen dame + bat tu khi con dan
+	// ZOMBIE_POLEVAULTER + variant
+	CHALLENGE_MARK_BLACKVAULT = 1,     // sao den: nhay 2 lan, keo dan theo
+};
+
+// ---- Dac ta che do thuong (thay doi o day de can bang lai) ----
+namespace ChallengeTune
+{
+	// Zombie
+	constexpr int BLACK_BODY = 570;
+	constexpr float BLACK_SPEED = 1.15f;
+	constexpr int BLACK_PIERCE_DMG = 8;        // dame/tick khi di xuyen (300 mau ~ 37 tick)
+	constexpr int MAD_BODY = 400;
+	constexpr float MAD_SPEED = 2.0f;
+	constexpr int FLAG_BODY = 2000;
+	constexpr int KAMIKAZE_HELM = 200;
+	constexpr float KAMIKAZE_SPEED = 3.5f;
+	constexpr int ICE_BODY = 800;
+	constexpr int ICE_HELM = 1000;
+	constexpr float ICE_SPEED = 0.45f;
+	constexpr int SPEAKER_BODY = 500;
+	constexpr int SPEAKER_HELM = 500;
+	constexpr int SPEAKER_DMG = 80;
+	constexpr int SPEAKER_PERIOD = 800;        // 8s
+	constexpr int HEALER_BODY = 2000;
+	constexpr int HEALER_HELM = 4000;
+	constexpr int HEALER_PERIOD = 500;         // 5s
+	constexpr int HEALER_PCT = 3;
+	constexpr int REDEYE_BODY = 4000;
+	constexpr int REDEYE_HELM = 3000;
+	constexpr int REDEYE_PERIOD = 1000;        // 10s
+	constexpr int REDEYE_PCT = 5;
+	constexpr int REDEYE_SHOCK_CAP = 500;      // toi da 500 dame/hit
+	constexpr int REDEYE_SHOCK_WINDOW = 200;   // 2s
+	constexpr int GOLD_BODY = 1000;
+	constexpr int GOLD_HELM = 1500;
+	constexpr int POLE_BODY = 400;
+	constexpr int POLE_BLACK_BODY = 1200;
+	constexpr float POLE_DRAG = 240.0f;        // 3 o
+	constexpr float POLE_BLACK_DRAG1 = 160.0f;
+	constexpr float POLE_BLACK_DRAG2 = 80.0f;
+
+	// Cay
+	constexpr int PEA_DMG = 25;
+	constexpr int PEA_KNOCK_PCT = 15;
+	constexpr float PEA_KNOCK_PX = 15.0f;
+	constexpr int PEA_STUN_PCT = 10;
+	constexpr int PEA_STUN_TICKS = 50;         // ~0.5s (repeater ban 2 vien nen proc nhieu hon)
+	constexpr int PEA_DEATHSPAWN_PCT = 30;
+	constexpr int SUN_TRICKLE_TICKS = 100;     // 1s
+	constexpr int SUN_TRICKLE_AMOUNT = 2;      // +2 sun/s (skill sunflower da bo theo yeu cau user)
+	constexpr int CHERRY_DMG = 1800;
+	constexpr int CHERRY_RADIUS = 150;         // 3x3
+	constexpr int POTATO_RADIUS = 115;         // 3x3
+	constexpr int CHOMPER_STUN_TICKS = 75;     // 0.75s
+	constexpr int WALLNUT_PUSH_PX = 160;       // 2 o luc trong
+	constexpr int WALLNUT_EAT_PUSH_PX = 80;    // 1 o
+	constexpr int WALLNUT_EAT_PUSH_CD = 800;   // 8s
+	constexpr int WALLNUT_REGEN_DELAY = 1000;  // 10s
+	constexpr int WALLNUT_SHOCK_CAP = 400;
+	constexpr int SHOVEL_REFUND_PCT = 50;
+}

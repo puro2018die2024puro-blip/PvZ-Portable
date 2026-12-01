@@ -28,6 +28,7 @@
 #include "ZenGarden.h"
 #include "BoardInclude.h"
 #include "LawnCommon.h"
+#include "ChallengeMod.h"
 #include "FileSystem.h"
 #include "System/Music.h"
 #include "System/SaveGame.h"
@@ -4011,6 +4012,8 @@ void Board::MouseDownWithTool(int x, int y, int theClickCount, CursorType theCur
 	{
 		mApp->PlayFoley(FoleyType::FOLEY_USE_SHOVEL);
 		mPlantsShoveled++;
+		// ChallengeMod: xeng hoan 50% gia cay
+		AddSunMoney(Plant::GetCost(aPlant->mSeedType, aPlant->mImitaterType) * ChallengeTune::SHOVEL_REFUND_PCT / 100);
 		aPlant->Die();
 
 		if (aPlant->mSeedType == SeedType::SEED_CATTAIL && GetTopPlantAt(aPlant->mPlantCol, aPlant->mRow, PlantPriority::TOPPLANT_ONLY_PUMPKIN))

@@ -102,6 +102,10 @@ public:
 	int32_t                         mZombieAge;
 	ZombieHeight                    mZombieHeight;
 	int32_t                         mPhaseCounter;
+	int32_t                         mChallengeT1;
+	int32_t                         mChallengeT2;
+	int32_t                         mChallengeN;
+	int32_t                         mChallengeN2;
 	int32_t                         mFromWave;
 	bool                            mDroppedLoot;
 	int32_t                         mZombieFade;
@@ -256,6 +260,11 @@ public:
 	int                             TakeShieldDamage(int theDamage, unsigned int theDamageFlags);
 	int                             TakeHelmDamage(int theDamage, unsigned int theDamageFlags);
 	void                            TakeBodyDamage(int theDamage, unsigned int theDamageFlags);
+	void                            ApplyChallengeVariantStats();
+	void                            ChallengeUpdate();
+	bool                            ChallengeIsFragile() const;
+	bool                            ChallengeIsRedEye() const;
+	bool                            ChallengeIsGold() const;
 	void                            AttachShield();
 	void                            DetachShield();
 	void                            UpdateReanim();

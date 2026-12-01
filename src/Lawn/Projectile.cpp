@@ -24,6 +24,7 @@
 #include "Zombie.h"
 #include "Cutscene.h"
 #include "Projectile.h"
+#include "ChallengeMod.h"
 #include "../LawnApp.h"
 #include "../Resources.h"
 #include "../GameConstants.h"
@@ -35,13 +36,13 @@
 #include <algorithm>
 
 constinit const ProjectileDefinition gProjectileDefinition[] = {
-	{ .mProjectileType = ProjectileType::PROJECTILE_PEA, .mImageRow = 0, .mDamage = 20 },
-	{ .mProjectileType = ProjectileType::PROJECTILE_SNOWPEA, .mImageRow = 0, .mDamage = 20 },
+	{ .mProjectileType = ProjectileType::PROJECTILE_PEA, .mImageRow = 0, .mDamage = 25 },
+	{ .mProjectileType = ProjectileType::PROJECTILE_SNOWPEA, .mImageRow = 0, .mDamage = 25 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_CABBAGE, .mImageRow = 0, .mDamage = 40 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_MELON, .mImageRow = 0, .mDamage = 80 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_PUFF, .mImageRow = 0, .mDamage = 20 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_WINTERMELON, .mImageRow = 0, .mDamage = 80 },
-	{ .mProjectileType = ProjectileType::PROJECTILE_FIREBALL, .mImageRow = 0, .mDamage = 40 },
+	{ .mProjectileType = ProjectileType::PROJECTILE_FIREBALL, .mImageRow = 0, .mDamage = 50 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_STAR, .mImageRow = 0, .mDamage = 20 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_SPIKE, .mImageRow = 0, .mDamage = 20 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_BASKETBALL, .mImageRow = 0, .mDamage = 75 },
@@ -837,6 +838,21 @@ void Projectile::DoImpact(Zombie* theZombie)
 	{
 		unsigned int aDamageFlags = GetDamageFlags(theZombie);
 		theZombie->TakeDamage(GetProjectileDef().mDamage, aDamageFlags);
+		// ChallengeMod: pea co ti le day lui + gay choang (repeater ban doi nen proc nhieu hon)
+		if (mProjectileType == ProjectileType::PROJECTILE_PEA && !theZombie->mDead && !theZombie->IsDeadOrDying())
+		{
+			if (theZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
+			{
+				if (Rand(100) < ChallengeTune::PEA_KNOCK_PCT)
+					theZombie->mPosX += ChallengeTune::PEA_KNOCK_PX;
+				if (Rand(100) < ChallengeTune::PEA_STUN_PCT && theZombie->mButteredCounter <= 0)
+				{
+					theZombie->ApplyButter();
+					if (theZombie->mButteredCounter > 0)
+						theZombie->mButteredCounter = std::min(theZombie->mButteredCounter, ChallengeTune::PEA_STUN_TICKS);
+				}
+			}
+		}
 	}
 
 	float aLastPosX = mPosX - mVelX;

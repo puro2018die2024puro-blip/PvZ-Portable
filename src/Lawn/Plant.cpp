@@ -21,6 +21,7 @@
 
 #include "Coin.h"
 #include "Plant.h"
+#include "ChallengeMod.h"
 #include "Board.h"
 #include "Zombie.h"
 #include "Cutscene.h"
@@ -46,14 +47,14 @@
 #include <format>
 
 constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
-	{ .mSeedType = SeedType::SEED_PEASHOOTER,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PEASHOOTER,    .mPacketIndex = 0,  .mSeedCost = 100, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "PEASHOOTER" },
-	{ .mSeedType = SeedType::SEED_SUNFLOWER,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SUNFLOWER,     .mPacketIndex = 1,  .mSeedCost = 50,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "SUNFLOWER" },
-	{ .mSeedType = SeedType::SEED_CHERRYBOMB,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CHERRYBOMB,    .mPacketIndex = 3,  .mSeedCost = 150, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "CHERRY_BOMB" },
-	{ .mSeedType = SeedType::SEED_WALLNUT,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 50,  .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "WALL_NUT" },
-	{ .mSeedType = SeedType::SEED_POTATOMINE,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_POTATOMINE,    .mPacketIndex = 37, .mSeedCost = 25,  .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "POTATO_MINE" },
-	{ .mSeedType = SeedType::SEED_SNOWPEA,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SNOWPEA,       .mPacketIndex = 4,  .mSeedCost = 175, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SNOW_PEA" },
-	{ .mSeedType = SeedType::SEED_CHOMPER,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CHOMPER,       .mPacketIndex = 31, .mSeedCost = 150, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "CHOMPER" },
-	{ .mSeedType = SeedType::SEED_REPEATER,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_REPEATER,      .mPacketIndex = 5,  .mSeedCost = 200, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "REPEATER" },
+	{ .mSeedType = SeedType::SEED_PEASHOOTER,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PEASHOOTER,    .mPacketIndex = 0,  .mSeedCost = 75, .mRefreshTime = 500,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "PEASHOOTER" },
+	{ .mSeedType = SeedType::SEED_SUNFLOWER,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SUNFLOWER,     .mPacketIndex = 1,  .mSeedCost = 25,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "SUNFLOWER" },
+	{ .mSeedType = SeedType::SEED_CHERRYBOMB,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CHERRYBOMB,    .mPacketIndex = 3,  .mSeedCost = 125, .mRefreshTime = 2500,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "CHERRY_BOMB" },
+	{ .mSeedType = SeedType::SEED_WALLNUT,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 50,  .mRefreshTime = 2000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "WALL_NUT" },
+	{ .mSeedType = SeedType::SEED_POTATOMINE,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_POTATOMINE,    .mPacketIndex = 37, .mSeedCost = 15,  .mRefreshTime = 1500,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "POTATO_MINE" },
+	{ .mSeedType = SeedType::SEED_SNOWPEA,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SNOWPEA,       .mPacketIndex = 4,  .mSeedCost = 125, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SNOW_PEA" },
+	{ .mSeedType = SeedType::SEED_CHOMPER,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CHOMPER,       .mPacketIndex = 31, .mSeedCost = 100, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "CHOMPER" },
+	{ .mSeedType = SeedType::SEED_REPEATER,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_REPEATER,      .mPacketIndex = 5,  .mSeedCost = 150, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "REPEATER" },
 	{ .mSeedType = SeedType::SEED_PUFFSHROOM,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PUFFSHROOM,    .mPacketIndex = 6,  .mSeedCost = 0,   .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "PUFF_SHROOM" },
 	{ .mSeedType = SeedType::SEED_SUNSHROOM,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SUNSHROOM,     .mPacketIndex = 7,  .mSeedCost = 25,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "SUN_SHROOM" },
 	{ .mSeedType = SeedType::SEED_FUMESHROOM,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_FUMESHROOM,    .mPacketIndex = 9,  .mSeedCost = 75,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "FUME_SHROOM" },
@@ -288,6 +289,18 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	case SeedType::SEED_WALLNUT:
 		mPlantHealth = 4000;
 		mBlinkCountdown = 1000 + Sexy::Rand(1000);
+		if (IsInPlay())
+		{
+			// ChallengeMod: trong ra day lui toan bo zombie cung hang ve sau 2 o (1 lan)
+			for (Zombie* aZombie : mBoard->mZombies)
+			{
+				if (aZombie->mDead || aZombie->mRow != mRow)
+					continue;
+				if (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS)
+					continue;
+				aZombie->mPosX += ChallengeTune::WALLNUT_PUSH_PX;
+			}
+		}
 		break;
 	case SeedType::SEED_EXPLODE_O_NUT:
 		mPlantHealth = 4000;
@@ -342,8 +355,10 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 
 		if (IsInPlay())
 		{
-			aBodyReanim->AssignRenderGroupToTrack("anim_glow", RENDER_GROUP_HIDDEN);
-			mStateCountdown = 1500;
+		// ChallengeMod: min khoai tay trong armed ngay, khong can moc
+			aBodyReanim->SetFramesForLayer("anim_armed");
+			mState = PlantState::STATE_POTATO_ARMED;
+			mBlinkCountdown = 400 + Sexy::Rand(4000);
 		}
 		else
 		{
@@ -490,6 +505,10 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		mPlantHealth *= 2;
 	}
 	mPlantMaxHealth = mPlantHealth;
+	mChallengeT1 = 0;
+	mChallengeT2 = 0;
+	mChallengeT3 = 0;
+	mChallengeLastHP = mPlantHealth;
 
 	if (mSeedType != SeedType::SEED_FLOWERPOT && IsOnBoard())
 	{
@@ -1005,6 +1024,20 @@ void Plant::UpdateProductionPlant()
 {
 	if (!IsInPlay() || mApp->IsIZombieLevel() || mApp->mGameMode == GameMode::GAMEMODE_UPSELL || mApp->mGameMode == GameMode::GAMEMODE_INTRO)
 		return;
+
+	// ChallengeMod: sunflower +2 sun/s khong gioi han (da bo skill theo yeu cau user)
+	if (mSeedType == SeedType::SEED_SUNFLOWER && IsOnBoard() && !mBoard->HasLevelAwardDropped())
+	{
+		if (mChallengeT1 > 0)
+		{
+			mChallengeT1--;
+		}
+		else
+		{
+			mChallengeT1 = ChallengeTune::SUN_TRICKLE_TICKS;
+			mBoard->AddSunMoney(ChallengeTune::SUN_TRICKLE_AMOUNT);
+		}
+	}
 
 	if (mBoard->HasLevelAwardDropped())
 		return;
@@ -2867,6 +2900,7 @@ void Plant::Update()
 	if (doUpdate)
 	{
 		UpdateAbilities();
+		ChallengeUpdate();
 		Animate();
 
 		if (mPlantHealth < 0)
@@ -4310,8 +4344,48 @@ void Plant::DoSpecial()
 		mApp->PlayFoley(FoleyType::FOLEY_CHERRYBOMB);
 		mApp->PlayFoley(FoleyType::FOLEY_JUICY);
 
-		if (mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, 115, 1, true, aDamageRangeFlags) >= 10)
-			ReportAchievement::GiveAchievement(mApp, Explodonator, true);
+		{
+			// ChallengeMod: no 3x3 dame 1800 + dong bang + cham 20s
+			int aCherryKills = 0;
+			for (Zombie* aZombie : mBoard->mZombies)
+			{
+				if (aZombie->mDead)
+					continue;
+				int aRowDist = (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS) ? 0 : (aZombie->mRow - mRow);
+				if (aRowDist > 1 || aRowDist < -1)
+					continue;
+				if (!aZombie->EffectedByDamage(aDamageRangeFlags))
+					continue;
+				Rect aZR = aZombie->GetZombieRect();
+				int aCX = std::max(aZR.mX, std::min(aPosX, aZR.mX + aZR.mWidth));
+				int aCY = std::max(aZR.mY, std::min(aPosY, aZR.mY + aZR.mHeight));
+				int aDX = aPosX - aCX, aDY = aPosY - aCY;
+				if (aDX * aDX + aDY * aDY > ChallengeTune::CHERRY_RADIUS * ChallengeTune::CHERRY_RADIUS)
+					continue;
+				aZombie->TakeDamage(ChallengeTune::CHERRY_DMG, aDamageRangeFlags);
+				if (!aZombie->mDead && !aZombie->IsDeadOrDying())
+				{
+					aZombie->HitIceTrap();
+					aZombie->ApplyChill(false);
+					aZombie->mChilledCounter = std::max(aZombie->mChilledCounter, 2000); // cham 20s
+				}
+				aCherryKills++;
+			}
+			for (GridItem* aGridItem : mBoard->mGridItems)
+			{
+				if (aGridItem->mDead)
+					continue;
+				if (aGridItem->mGridItemType == GridItemType::GRIDITEM_LADDER)
+				{
+					int aGridX = mBoard->PixelToGridXKeepOnBoard(aPosX, aPosY);
+					int aGridY = mBoard->PixelToGridYKeepOnBoard(aPosX, aPosY);
+					if (abs(aGridItem->mGridX - aGridX) <= 1 && abs(aGridItem->mGridY - aGridY) <= 1)
+						aGridItem->GridItemDie();
+				}
+			}
+			if (aCherryKills >= 10)
+				ReportAchievement::GiveAchievement(mApp, Explodonator, true);
+		}
 
 		mApp->AddPvzpParticle(aPosX, aPosY, static_cast<int>(RenderLayer::RENDER_LAYER_TOP), ParticleEffect::PARTICLE_POWIE);
 		mBoard->ShakeBoard(3, -4);
@@ -4374,7 +4448,7 @@ void Plant::DoSpecial()
 		aPosY = mY + mHeight / 2;
 
 		mApp->PlaySample(SOUND_POTATO_MINE);
-		if (mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, 60, 0, false, aDamageRangeFlags) >= 1)
+		if (mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, ChallengeTune::POTATO_RADIUS, 1, false, aDamageRangeFlags) >= 1)
 			ReportAchievement::GiveAchievement(mApp, Spudow, true);
 
 		int aRenderPosition = Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_PARTICLE, mRow, 0);
@@ -4928,8 +5002,100 @@ int Plant::DistanceToClosestZombie()
 	return aClosestDistance;
 }
 
+void Plant::ChallengeUpdate()
+{
+	if (mDead || !IsOnBoard())
+	{
+		if (!mDead)
+			mChallengeLastHP = mPlantHealth;
+		return;
+	}
+	// ---- Oc cho: chan shock + day lui khi bi an + hoi phuc ----
+	if (mSeedType == SeedType::SEED_WALLNUT)
+	{
+		int aDrop = mChallengeLastHP - mPlantHealth;
+		if (aDrop > ChallengeTune::WALLNUT_SHOCK_CAP)
+		{
+			// Chan shock: toi da 400/hit, moi lan chan ton 25% mau toi da
+			mPlantHealth = mChallengeLastHP - ChallengeTune::WALLNUT_SHOCK_CAP - mPlantMaxHealth * 25 / 100;
+		}
+		if (aDrop > 0)
+		{
+			mChallengeT1 = ChallengeTune::WALLNUT_REGEN_DELAY; // reset dem hoi phuc
+			// Bi an: day lui zombie ve sau 1 o (cooldown 8s)
+			if (mChallengeT3 <= 0)
+			{
+				mChallengeT3 = ChallengeTune::WALLNUT_EAT_PUSH_CD;
+				for (Zombie* aZombie : mBoard->mZombies)
+				{
+					if (aZombie->mDead || aZombie->mRow != mRow)
+						continue;
+					if (std::abs(aZombie->mX - static_cast<float>(mX)) > 120)
+						continue;
+					if (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS)
+						continue;
+					aZombie->mPosX += ChallengeTune::WALLNUT_EAT_PUSH_PX;
+				}
+			}
+		}
+		else if (mChallengeT1 > 0)
+		{
+			mChallengeT1--;
+		}
+		else if (mPlantHealth < mPlantMaxHealth)
+		{
+			// 10s khong bi an: hoi 2%/s
+			if (mChallengeT2 > 0)
+			{
+				mChallengeT2--;
+			}
+			else
+			{
+				mChallengeT2 = 100;
+				mPlantHealth = std::min(mPlantHealth + mPlantMaxHealth * 2 / 100, mPlantMaxHealth);
+			}
+		}
+		if (mChallengeT3 > 0)
+			mChallengeT3--;
+		mChallengeLastHP = mPlantHealth;
+	}
+	// ---- Chomper: sau khi can phat khoi gay choang 0.75s ----
+	if (mSeedType == SeedType::SEED_CHOMPER)
+	{
+		if (mState == PlantState::STATE_CHOMPER_DIGESTING)
+		{
+			if (mChallengeT1 == 0)
+			{
+				mChallengeT1 = 1;
+				for (Zombie* aZombie : mBoard->mZombies)
+				{
+					if (aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mRow != mRow)
+						continue;
+					if (aZombie->mX < static_cast<float>(mX) || aZombie->mX > static_cast<float>(mX + 120))
+						continue;
+					if (aZombie->mButteredCounter <= 0)
+					{
+						aZombie->ApplyButter();
+						if (aZombie->mButteredCounter > 0)
+							aZombie->mButteredCounter = std::min(aZombie->mButteredCounter, ChallengeTune::CHOMPER_STUN_TICKS);
+					}
+				}
+			}
+		}
+		else
+		{
+			mChallengeT1 = 0;
+		}
+	}
+}
+
 void Plant::Die()
 {
+	// ChallengeMod: peashooter bi an chet co ti le hoa zombie peashooter
+	if (!mDead && IsOnBoard() && mSeedType == SeedType::SEED_PEASHOOTER && mBoard && Sexy::Rand(100) < ChallengeTune::PEA_DEATHSPAWN_PCT)
+	{
+		mBoard->AddZombieInRow(ZombieType::ZOMBIE_PEA_HEAD, mRow, mBoard->mCurrentWave);
+	}
 	if (IsOnBoard() && mSeedType == SeedType::SEED_TANGLEKELP)
 	{
 		Zombie* aZombie = mBoard->ZombieTryToGet(mTargetZombieID);

@@ -178,6 +178,10 @@ public:
 	int32_t                 mDisappearCountdown;
 	int32_t                 mDoSpecialCountdown;
 	int32_t                 mStateCountdown;
+	int32_t                     mChallengeT1;
+	int32_t                     mChallengeT2;
+	int32_t                     mChallengeT3;
+	int32_t                     mChallengeLastHP;
 	int32_t                 mLaunchCounter;
 	int32_t                 mLaunchRate;
 	Rect                    mPlantRect;
@@ -240,6 +244,7 @@ public:
 	static bool  IsFlying(SeedType theSeedtype);
 	static bool  IsUpgrade(SeedType theSeedtype);
 	void                    UpdateAbilities();
+	void                    ChallengeUpdate();
 	void                    Squish();
 	void                    DoRowAreaDamage(int theDamage, unsigned int theDamageFlags);
 	int                     GetDamageRangeFlags(PlantWeapon thePlantWeapon = PlantWeapon::WEAPON_PRIMARY);
