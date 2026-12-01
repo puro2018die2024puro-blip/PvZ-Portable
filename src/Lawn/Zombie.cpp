@@ -1186,37 +1186,54 @@ bool Zombie::ChallengeIsGold() const
 	return mZombieType == ZombieType::ZOMBIE_PAIL && mChallengeN == CHALLENGE_MARK_GOLD;
 }
 
+// Dat mau overlay de nhan dien bien the (overlay khong bi Draw ghi de moi frame)
+static void ChallengeTint(Zombie* aZombie, int theR, int theG, int theB, int theA)
+{
+	if (!aZombie || !aZombie->mBoard)
+		return;
+	Reanimation* aReanim = aZombie->mApp->ReanimationGet(aZombie->mBodyReanimID);
+	if (!aReanim)
+		return;
+	aReanim->mExtraOverlayColor = Color(theR, theG, theB, theA);
+	aReanim->mEnableExtraOverlayDraw = true;
+	aReanim->PropogateColorToAttachments();
+}
+
 void Zombie::ApplyChallengeVariantStats()
 {
 	if (!IsOnBoard())
 		return;
+	// Ti le rieng cua mod, KHONG phu thuoc mVariant cua game (game chi random ~20%):
+	// moi loai zombie: 50% giu ban goc, 50% con lai chia deu cac bien the.
 	switch (mZombieType)
 	{
 	case ZombieType::ZOMBIE_NORMAL:
-		if (mVariant)
+		if (Sexy::Rand(2) == 0)
 		{
+			// Den: 570 mau, xuyen cay, rat nhanh, nhan dien bang mau den
 			mChallengeN = CHALLENGE_MARK_BLACK;
 			mBodyHealth = ChallengeTune::BLACK_BODY;
-			mVelX *= ChallengeTune::BLACK_SPEED;
+			ChallengeTint(this, 30, 30, 30, 150);
 		}
 		break;
 	case ZombieType::ZOMBIE_NEWSPAPER:
-		if (mVariant)
+		if (Sexy::Rand(2) == 0)
 		{
+			// Dien: 400 mau, cuc nhanh, nhan dame x2 (xem TakeDamage)
 			mChallengeN = CHALLENGE_MARK_MAD;
 			mBodyHealth = ChallengeTune::MAD_BODY;
-			mVelX *= ChallengeTune::MAD_SPEED;
+			ChallengeTint(this, 255, 40, 40, 110);
 		}
 		break;
 	case ZombieType::ZOMBIE_FLAG:
+		// Co luc nao cung 2000 mau + chay nhanh
 		mBodyHealth = ChallengeTune::FLAG_BODY;
-		if (mVariant)
+		if (Sexy::Rand(2) == 0)
 		{
-			// 2 bien the co: mui ten (day cay) / goi du (spawn bungee)
-			mChallengeN = (Sexy::Rand(2) == 0) ? CHALLENGE_MARK_ARROW : CHALLENGE_MARK_CALLER;
-			if (mChallengeN == CHALLENGE_MARK_ARROW)
+			if (Sexy::Rand(2) == 0)
 			{
-				// Day tat ca cay thuong trong hang lui/ti len 1 o (1 lan duy nhat luc spawn)
+				// Mui ten: day toan bo cay cung hang lui/tien 1 o (1 lan luc spawn)
+				mChallengeN = CHALLENGE_MARK_ARROW;
 				int aDir = (Sexy::Rand(2) == 0) ? -1 : 1;
 				struct Shift { Plant* p; int to; };
 				Shift aList[64];
@@ -1236,74 +1253,88 @@ void Zombie::ApplyChallengeVariantStats()
 				for (int i = 0; i < aCount; i++)
 				{
 					Plant* aOld = aList[i].p;
-					// Neu o dich da co cay thi cay cu bi dap chet
 					Plant* aBlocker = mBoard->GetTopPlantAt(aList[i].to, mRow, PlantPriority::TOPPLANT_BUNGEE_ORDER);
 					if (aBlocker && !aBlocker->mDead)
 						aBlocker->Die();
 					mBoard->NewPlant(aList[i].to, mRow, aOld->mSeedType, aOld->mImitaterType);
 					aOld->Die();
 				}
+				ChallengeTint(this, 255, 140, 0, 110);
 			}
 			else
 			{
-				mChallengeT1 = 3000; // 30s sau goi dot du dau tien
+				// Goi du: tu spawn bungee + wave
+				mChallengeN = CHALLENGE_MARK_CALLER;
+				mChallengeT1 = ChallengeTune::CALLER_FIRST;
+				ChallengeTint(this, 180, 60, 255, 120);
 			}
 		}
 		break;
 	case ZombieType::ZOMBIE_TRAFFIC_CONE:
-		if (mVariant)
+		if (Sexy::Rand(2) == 0)
 		{
 			int aPick = Sexy::Rand(3);
 			if (aPick == 0)
 			{
+				// Dau cat co: sieu nhanh, one-shot 1 cay roi tu chet
 				mChallengeN = CHALLENGE_MARK_KAMIKAZE;
 				mHelmHealth = ChallengeTune::KAMIKAZE_HELM;
-				mVelX *= ChallengeTune::KAMIKAZE_SPEED;
+				ChallengeTint(this, 255, 80, 0, 120);
 			}
 			else if (aPick == 1)
 			{
+				// Den bang: tank cham, de vet bang chan trong cay
 				mChallengeN = CHALLENGE_MARK_ICE;
 				mBodyHealth = ChallengeTune::ICE_BODY;
 				mHelmHealth = ChallengeTune::ICE_HELM;
-				mVelX *= ChallengeTune::ICE_SPEED;
+				mChallengeT1 = 60;
+				ChallengeTint(this, 120, 200, 255, 110);
 			}
 			else
 			{
+				// Dau loa: khac lua 3x3
 				mChallengeN = CHALLENGE_MARK_SPEAKER;
 				mBodyHealth = ChallengeTune::SPEAKER_BODY;
 				mHelmHealth = ChallengeTune::SPEAKER_HELM;
 				mChallengeT1 = ChallengeTune::SPEAKER_PERIOD;
+				ChallengeTint(this, 255, 200, 0, 110);
 			}
 		}
 		break;
 	case ZombieType::ZOMBIE_PAIL:
-		if (mVariant)
+		if (Sexy::Rand(2) == 0)
 		{
-			if (Sexy::Rand(2) == 0)
-			{
-				mChallengeN = CHALLENGE_MARK_REDEYE;
-				mBodyHealth = ChallengeTune::REDEYE_BODY;
-				mHelmHealth = ChallengeTune::REDEYE_HELM;
-			}
-			else
-			{
-				mChallengeN = CHALLENGE_MARK_GOLD;
-				mBodyHealth = ChallengeTune::GOLD_BODY;
-				mHelmHealth = ChallengeTune::GOLD_HELM;
-				mChallengeT1 = 100;
-			}
+			// Healer goc: hoi 3%/5s cho ca hang
+			mBodyHealth = ChallengeTune::HEALER_BODY;
+			mHelmHealth = ChallengeTune::HEALER_HELM;
+			mChallengeT1 = ChallengeTune::HEALER_PERIOD;
+			ChallengeTint(this, 80, 255, 120, 70);
+		}
+		else if (Sexy::Rand(2) == 0)
+		{
+			// Mat do: tank + hut dame + chan shock
+			mChallengeN = CHALLENGE_MARK_REDEYE;
+			mBodyHealth = ChallengeTune::REDEYE_BODY;
+			mHelmHealth = ChallengeTune::REDEYE_HELM;
+			ChallengeTint(this, 255, 30, 30, 130);
 		}
 		else
 		{
-			mChallengeT1 = ChallengeTune::HEALER_PERIOD;
+			// Vang: chuyen dame + bat tu khi con dan
+			mChallengeN = CHALLENGE_MARK_GOLD;
+			mBodyHealth = ChallengeTune::GOLD_BODY;
+			mHelmHealth = ChallengeTune::GOLD_HELM;
+			mChallengeT1 = 100;
+			ChallengeTint(this, 255, 215, 0, 120);
 		}
 		break;
 	case ZombieType::ZOMBIE_POLEVAULTER:
-		if (mVariant)
+		if (Sexy::Rand(2) == 0)
 		{
+			// Sao den: nhay 2 lan lien, keo dan theo, nhan dien bang mau den
 			mChallengeN = CHALLENGE_MARK_BLACKVAULT;
 			mBodyHealth = ChallengeTune::POLE_BLACK_BODY;
-			mVelX *= 1.2f;
+			ChallengeTint(this, 30, 30, 30, 150);
 		}
 		break;
 	default:
@@ -1359,13 +1390,13 @@ void Zombie::ChallengeUpdate()
 				aZombie->mPosX = std::max(aZombie->mPosX - ChallengeTune::POLE_BLACK_DRAG2, aMinX);
 			}
 		}
-		else if (!aVaulting && mChallengeN2 == 1 && mChallengeN == CHALLENGE_MARK_BLACKVAULT && mChallengeT1 == 0)
+		else if (!aVaulting && mChallengeN2 == 1 && mChallengeN == CHALLENGE_MARK_BLACKVAULT)
 		{
-			// Sao den: dung gay xong van con gay -> nhay lan 2
-			mChallengeT1 = 1;
+			// Sao den: vua tiep dat la nhay ngay lan 2 (khong can thay cay), gay gay sau dot 2
 			mChallengeN2 = 2;
-			mHasObject = true;
-			mZombiePhase = ZombiePhase::PHASE_POLEVAULTER_PRE_VAULT;
+			mHasObject = false;
+			mZombiePhase = ZombiePhase::PHASE_POLEVAULTER_IN_VAULT;
+			PlayZombieReanim("anim_jump", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 20, 24.0f);
 		}
 		return;
 	}
@@ -1379,14 +1410,14 @@ void Zombie::ChallengeUpdate()
 		}
 		else
 		{
-			mChallengeT1 = 3000;
+			mChallengeT1 = ChallengeTune::CALLER_PERIOD;
 			int aLive = 0;
 			for (Zombie* aZombie : mBoard->mZombies)
 				if (!aZombie->mDead) aLive++;
 			if (aLive < 40)
 			{
 				mBoard->AddZombie(ZombieType::ZOMBIE_BUNGEE, mFromWave);
-				for (int i = 0; i < 3; i++)
+				for (int i = 0; i < ChallengeTune::CALLER_COUNT; i++)
 				{
 					int aPick = Sexy::Rand(3);
 					ZombieType aType = (aPick == 0) ? ZombieType::ZOMBIE_NORMAL : (aPick == 1) ? ZombieType::ZOMBIE_TRAFFIC_CONE : ZombieType::ZOMBIE_PAIL;
@@ -1418,6 +1449,34 @@ void Zombie::ChallengeUpdate()
 				}
 			}
 			mApp->PlayFoley(FoleyType::FOLEY_IGNITE);
+		}
+		return;
+	}
+
+	// ---- Den bang: de lai vet bang chan trong cay (tu mo sau ~15s) ----
+	if (mZombieType == ZombieType::ZOMBIE_TRAFFIC_CONE && mChallengeN == CHALLENGE_MARK_ICE)
+	{
+		if (mChallengeT1 > 0)
+		{
+			mChallengeT1--;
+		}
+		else
+		{
+			mChallengeT1 = ChallengeTune::ICE_TRAIL_PERIOD;
+			int aCol = mBoard->PixelToGridXKeepOnBoard(mX, mY);
+			if (aCol >= 0 && aCol < 9 && mRow >= 0 && mRow < 6 && !mBoard->IsPoolSquare(aCol, mRow) && !mBoard->GetCraterAt(aCol, mRow))
+			{
+				bool aHasPlant = false;
+				for (Plant* aPlant : mBoard->mPlants)
+				{
+					if (!aPlant->mDead && aPlant->mRow == mRow && aPlant->mPlantCol == aCol) { aHasPlant = true; break; }
+				}
+				if (!aHasPlant)
+				{
+					GridItem* aCrater = mBoard->AddACrater(aCol, mRow);
+					if (aCrater) aCrater->mGridItemCounter = ChallengeTune::ICE_TRAIL_COUNTER;
+				}
+			}
 		}
 		return;
 	}
@@ -1516,6 +1575,26 @@ void Zombie::PickRandomSpeed()
 		}
 	}
 
+	// ---- ChallengeMod: toc do tuyet doi cho bien the (dat sau toc do goc de khong bi ghi de) ----
+	if (mZombiePhase != ZombiePhase::PHASE_POLEVAULTER_IN_VAULT)
+	{
+		if (mZombieType == ZombieType::ZOMBIE_NORMAL && mChallengeN == CHALLENGE_MARK_BLACK)
+			mVelX = ChallengeTune::BLACK_SPD;
+		else if (mZombieType == ZombieType::ZOMBIE_NEWSPAPER && mChallengeN == CHALLENGE_MARK_MAD)
+			mVelX = ChallengeTune::MAD_SPD;
+		else if (mZombieType == ZombieType::ZOMBIE_FLAG)
+			mVelX = ChallengeTune::FLAG_SPD;
+		else if (mZombieType == ZombieType::ZOMBIE_TRAFFIC_CONE && mChallengeN == CHALLENGE_MARK_KAMIKAZE)
+			mVelX = ChallengeTune::KAMIKAZE_SPD;
+		else if (mZombieType == ZombieType::ZOMBIE_TRAFFIC_CONE && mChallengeN == CHALLENGE_MARK_ICE)
+			mVelX = ChallengeTune::ICE_SPD;
+		else if (mZombieType == ZombieType::ZOMBIE_TRAFFIC_CONE && mChallengeN == CHALLENGE_MARK_SPEAKER)
+			mVelX = ChallengeTune::SPEAKER_SPD;
+		else if (mZombieType == ZombieType::ZOMBIE_PAIL)
+			mVelX = ChallengeTune::TANK_SPD;
+		else if (mZombieType == ZombieType::ZOMBIE_POLEVAULTER && mChallengeN == CHALLENGE_MARK_BLACKVAULT)
+			mVelX = ChallengeTune::BLACKVAULT_SPD;
+	}
 	UpdateAnimSpeed();
 }
 

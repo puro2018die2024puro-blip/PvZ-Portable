@@ -5091,10 +5091,24 @@ void Plant::ChallengeUpdate()
 
 void Plant::Die()
 {
-	// ChallengeMod: peashooter bi an chet co ti le hoa zombie peashooter
+	// ChallengeMod: peashooter bi an chet co ti le moc thanh zombie dau ngay cho cay bi an (heu yeu + anh xanh de nhan dien)
 	if (!mDead && IsOnBoard() && mSeedType == SeedType::SEED_PEASHOOTER && mBoard && Sexy::Rand(100) < ChallengeTune::PEA_DEATHSPAWN_PCT)
 	{
-		mBoard->AddZombieInRow(ZombieType::ZOMBIE_PEA_HEAD, mRow, mBoard->mCurrentWave);
+		Zombie* aPea = mBoard->AddZombieInRow(ZombieType::ZOMBIE_PEA_HEAD, mRow, mBoard->mCurrentWave);
+		if (aPea)
+		{
+			aPea->mRow = mRow;
+			aPea->mPosX = static_cast<float>(mX);
+			aPea->mX = mX;
+			aPea->mBodyHealth = aPea->mBodyMaxHealth = ChallengeTune::PEA_SPAWN_HP;
+			Reanimation* aReanim = mApp->ReanimationGet(aPea->mBodyReanimID);
+			if (aReanim)
+			{
+				aReanim->mExtraOverlayColor = Color(60, 200, 60, 110);
+				aReanim->mEnableExtraOverlayDraw = true;
+				aReanim->PropogateColorToAttachments();
+			}
+		}
 	}
 	if (IsOnBoard() && mSeedType == SeedType::SEED_TANGLEKELP)
 	{

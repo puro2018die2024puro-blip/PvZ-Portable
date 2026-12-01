@@ -74,6 +74,7 @@ namespace ChallengeTune
 	constexpr int PEA_STUN_PCT = 10;
 	constexpr int PEA_STUN_TICKS = 50;         // ~0.5s (repeater ban 2 vien nen proc nhieu hon)
 	constexpr int PEA_DEATHSPAWN_PCT = 30;
+	constexpr int PEA_SPAWN_HP = 250;          // zombie dau sinh ra heu yeu
 	constexpr int SUN_TRICKLE_TICKS = 100;     // 1s
 	constexpr int SUN_TRICKLE_AMOUNT = 2;      // +2 sun/s (skill sunflower da bo theo yeu cau user)
 	constexpr int CHERRY_DMG = 1800;
@@ -86,4 +87,23 @@ namespace ChallengeTune
 	constexpr int WALLNUT_REGEN_DELAY = 1000;  // 10s
 	constexpr int WALLNUT_SHOCK_CAP = 400;
 	constexpr int SHOVEL_REFUND_PCT = 50;
+
+	// Toc do tuyet doi cho bien the (ap o cuoi PickRandomSpeed de khong bi reset)
+	constexpr float BLACK_SPD = 0.62f;         // den: rat nhanh
+	constexpr float MAD_SPD = 0.95f;           // dien: cuc nhanh
+	constexpr float FLAG_SPD = 0.55f;          // co + bien the: nhanh
+	constexpr float KAMIKAZE_SPD = 1.05f;      // dau cat co: sieu nhanh
+	constexpr float ICE_SPD = 0.16f;           // den bang: cham (tank)
+	constexpr float SPEAKER_SPD = 0.30f;       // dau loa
+	constexpr float TANK_SPD = 0.30f;          // xo (healer/do/vang)
+	constexpr float BLACKVAULT_SPD = 0.55f;    // sao den
+
+	// Co goi du
+	constexpr int CALLER_FIRST = 1800;         // 18s sau khi spawn goi dot 1
+	constexpr int CALLER_PERIOD = 2500;        // lap lai moi 25s
+	constexpr int CALLER_COUNT = 4;            // 1 bungee + 4 zombies
+
+	// Den bang: vet bang chan trong cay
+	constexpr int ICE_TRAIL_PERIOD = 150;      // moi 1.5s tha 1 vet
+	constexpr int ICE_TRAIL_COUNTER = 1500;    // vet ton tai 15s
 }
