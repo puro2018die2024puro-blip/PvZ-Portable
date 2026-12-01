@@ -28,6 +28,17 @@ enum ChallengeZombieMark : int32_t
 	CHALLENGE_MARK_GOLD = 2,           // vang: chuyen dame + bat tu khi con dan
 	// ZOMBIE_POLEVAULTER + variant
 	CHALLENGE_MARK_BLACKVAULT = 1,     // sao den: nhay 2 lan, keo dan theo
+	// ZOMBIE_NEWSPAPER bien the 2
+	CHALLENGE_MARK_POISON = 2,            // doc: rut sun + goi du + mo khi rach bao
+	// ZOMBIE_FLAG bien the 3
+	CHALLENGE_MARK_PEAHEAD = 3,           // dau peashooter: ban dan lua + aura 10%
+	// ZOMBIE_DANCER + variant
+	CHALLENGE_MARK_DANCER_ICE = 1,        // dau bang: giua san + cot nhay + bang cay
+	// ZOMBIE_BACKUP_DANCER + variant
+	CHALLENGE_MARK_BOMB = 1,              // bom: chet no 3x3 diet cay
+	CHALLENGE_MARK_BACKUP_HEAL = 2,       // hoi phuc: dung im hoi 2%/s cho mua
+	// ZOMBIE_FOOTBALL + variant
+	CHALLENGE_MARK_COIN = 1,              // dau xu: an xa 2 o + di xuyen cay gan
 };
 
 // ---- Dac ta che do thuong (thay doi o day de can bang lai) ----
@@ -87,6 +98,30 @@ namespace ChallengeTune
 	constexpr int WALLNUT_REGEN_DELAY = 1000;  // 10s
 	constexpr int WALLNUT_SHOCK_CAP = 400;
 	constexpr int SHOVEL_REFUND_PCT = 50;
+
+	// Toc do co bien thien (nhan Rand 0.92-1.08 khi ap)
+	constexpr int VARIANT_RATE_PCT = 60;       // 60% bien di / 40% goc
+	constexpr int POISON_SPD_X100 = 55;        // doc: 0.55
+	constexpr int PEAHEAD_PERIOD = 300;        // 3s ban 1 dot lua
+	constexpr int PEAHEAD_DMG = 60;            // dame lua / cay
+	constexpr int FOOTBALL_SUMMON_PCT = 40;    // ti le goi bien di khi an cay
+	constexpr int COIN_RANGED_PERIOD = 180;    // 1.8s an xa 1 lan
+	constexpr int COIN_RANGED_DMG = 1000;      // dame an xa
+	constexpr int MAD_ENRAGE_SPD_X100 = 120;   // dien rach bao: 1.2 toc do ban tho
+	constexpr int MAD_ENRAGE_SHOCK = 2000;     // cay >2000 mau bi tru 2000
+	constexpr int POISON_DRAIN_TICKS = 100;    // 1s rut 1 lan
+	constexpr int POISON_DRAIN_SUN = 3;        // rut 3 sun
+	constexpr int POISON_TEAR_SUN = 500;       // rach bao tru 500 sun
+	constexpr int FUME_KILL_BONUS = 5;         // moi kill +5 dame
+	constexpr int FUME_BONUS_CAP = 50;         // toi da +50
+	constexpr int SCAREDY_HP = 1200;           // mau nhat
+	constexpr int SCAREDY_STUN_PULSE = 10;     // moi 10 tick gay choang 1 lan
+	constexpr int SCAREDY_STUN_TICKS = 10;     // choang 0.1s
+	constexpr int ICESHROOM_DMG = 170;         // dame nam bang
+	constexpr int ICESHROOM_FREEZE = 1000;     // dong bang 10s
+	constexpr int ICESHROOM_SLOW = 2000;       // cham 20s
+	constexpr int DOOM_DMG = 3600;             // dame doom gap doi
+	constexpr int DAY_GRAVES = 5;              // so mo moc them ban ngay
 
 	// Toc do tuyet doi cho bien the (ap o cuoi PickRandomSpeed de khong bi reset)
 	constexpr float BLACK_SPD = 0.62f;         // den: rat nhanh

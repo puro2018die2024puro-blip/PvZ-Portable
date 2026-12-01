@@ -260,7 +260,7 @@ public:
 	int                             TakeShieldDamage(int theDamage, unsigned int theDamageFlags);
 	int                             TakeHelmDamage(int theDamage, unsigned int theDamageFlags);
 	void                            TakeBodyDamage(int theDamage, unsigned int theDamageFlags);
-	void                            ApplyChallengeVariantStats();
+	void                            ApplyChallengeVariantStats(bool theForce = false);
 	void                            ChallengeUpdate();
 	bool                            ChallengeIsFragile() const;
 	bool                            ChallengeIsRedEye() const;

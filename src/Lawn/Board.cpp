@@ -1340,6 +1340,21 @@ void Board::InitLevel()
 	mLevel = mApp->IsAdventureMode() ? mApp->mPlayerInfo->mLevel : 0;
 	PickBackground();
 	InitZombieWaves();
+	// ---- ChallengeMod: ban ngay (map>=2) moc san mo de an mo + thoi mien co dat dung ----
+	if (mApp->IsAdventureMode() && !StageIsNight() && mLevel >= 2)
+	{
+		int aGraves = 0;
+		for (int i = 0; i < 40 && aGraves < ChallengeTune::DAY_GRAVES; i++)
+		{
+			int aCol = 4 + Sexy::Rand(5);
+			int aRow = Sexy::Rand(6);
+			if (CanAddGraveStoneAt(aCol, aRow))
+			{
+				AddAGraveStone(aCol, aRow);
+				aGraves++;
+			}
+		}
+	}
 	if (aGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED || aGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
 		mApp->IsScaryPotterLevel() || mApp->IsWhackAZombieLevel())
 	{

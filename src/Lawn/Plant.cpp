@@ -495,6 +495,9 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	case SeedType::SEED_TANGLEKELP:
 		PVZP_ASSERT(aBodyReanim);
 		aBodyReanim->SetTruncateDisappearingFrames();
+	case SeedType::SEED_SCAREDYSHROOM:
+		mPlantHealth = ChallengeTune::SCAREDY_HP; // ChallengeMod: mau nhat 1200
+		break;
 	default:
 		break;
 	}
@@ -1071,11 +1074,11 @@ void Plant::UpdateProductionPlant()
 		{
 			if (mState == PlantState::STATE_SUNSHROOM_SMALL)
 			{
-				mBoard->AddCoin(mX, mY, CoinType::COIN_SMALLSUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
 			}
 			else
 			{
-				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+				mBoard->AddCoin(mX, mY, CoinType::COIN_LARGESUN, CoinMotion::COIN_MOTION_FROM_PLANT); // ChallengeMod: nam lon 50 sun
 			}
 		}
 		else if (mSeedType == SeedType::SEED_SUNFLOWER)
@@ -1153,6 +1156,17 @@ void Plant::UpdateGraveBuster()
 		{
 			aGraveStone->GridItemDie();
 			mBoard->mGravesCleared++;
+		// ChallengeMod: an mo goi 1 bien the thoi mien phe minh
+		{
+			static const ZombieType aPool[6] = { ZombieType::ZOMBIE_NORMAL, ZombieType::ZOMBIE_NEWSPAPER, ZombieType::ZOMBIE_TRAFFIC_CONE, ZombieType::ZOMBIE_PAIL, ZombieType::ZOMBIE_POLEVAULTER, ZombieType::ZOMBIE_FLAG };
+			Zombie* aZ = mBoard->AddZombieInRow(aPool[Sexy::Rand(6)], mRow, mBoard->mCurrentWave);
+			if (aZ)
+			{
+				aZ->mPosX = static_cast<float>(mX);
+				aZ->mX = mX;
+				aZ->StartMindControlled();
+			}
+		}
 		}
 
 		mApp->AddPvzpParticle(mX + 40, mY + 80, mRenderOrder + 4, ParticleEffect::PARTICLE_GRAVE_BUSTER_DIE);
@@ -1382,6 +1396,23 @@ void Plant::UpdateScaredyShroom()
 	}
 	else if (mState == PlantState::STATE_SCAREDYSHROOM_SCARED)
 	{
+		// ChallengeMod: dang so van toa choang 3x3 lien tuc (0.1s)
+		if (mBoard->mMainCounter % ChallengeTune::SCAREDY_STUN_PULSE == 0)
+		{
+			for (Zombie* aZombie : mBoard->mZombies)
+			{
+				if (aZombie->mDead || aZombie->IsDeadOrDying())
+					continue;
+				if (abs(aZombie->mRow - mRow) > 1 || abs(aZombie->mX - mX) > 120)
+					continue;
+				if (aZombie->mButteredCounter <= 0)
+				{
+					aZombie->ApplyButter();
+					if (aZombie->mButteredCounter > 0)
+						aZombie->mButteredCounter = std::min(aZombie->mButteredCounter, ChallengeTune::SCAREDY_STUN_TICKS);
+				}
+			}
+		}
 		if (!aHasZombieNearby)
 		{
 			mState = PlantState::STATE_SCAREDYSHROOM_RAISING;
@@ -1835,8 +1866,18 @@ void Plant::UpdateChomper()
 			}
 			else
 			{
-				aZombie->DieWithLoot();
-				mState = PlantState::STATE_CHOMPER_BITING_GOT_ONE;
+				// ChallengeMod: can gay 300 dame + day lui, chet thi nhau nhu thuong
+				aZombie->TakeDamage(300, 0U);
+				aZombie->mPosX += 60.0f;
+				aZombie->mX = static_cast<int>(aZombie->mPosX);
+				if (aZombie->mDead || aZombie->IsDeadOrDying())
+				{
+					mState = PlantState::STATE_CHOMPER_BITING_GOT_ONE;
+				}
+				else
+				{
+					mState = PlantState::STATE_CHOMPER_BITING_MISSED;
+				}
 			}
 		}
 	}
@@ -4398,10 +4439,23 @@ void Plant::DoSpecial()
 		mApp->PlaySample(SOUND_DOOMSHROOM);
 
 		mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, 250, 3, true, aDamageRangeFlags);
+		// ChallengeMod: dame gap doi + ho vinh vien
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead)
+				continue;
+			Rect aZR = aZombie->GetZombieRect();
+			int aCX = std::max(aZR.mX, std::min(aPosX, aZR.mX + aZR.mWidth));
+			int aCY = std::max(aZR.mY, std::min(aPosY, aZR.mY + aZR.mHeight));
+			int aDX = aPosX - aCX, aDY = aPosY - aCY;
+			if (aDX * aDX + aDY * aDY > 250 * 250)
+				continue;
+			aZombie->TakeDamage(ChallengeTune::DOOM_DMG, aDamageRangeFlags);
+		}
 		KillAllPlantsNearDoom();
 
 		mApp->AddPvzpParticle(aPosX, aPosY, static_cast<int>(RenderLayer::RENDER_LAYER_TOP), ParticleEffect::PARTICLE_DOOM);
-		mBoard->AddACrater(mPlantCol, mRow)->mGridItemCounter = 18000;
+		mBoard->AddACrater(mPlantCol, mRow)->mGridItemCounter = 0x7fffffff; // ChallengeMod: ho vinh vien
 		mBoard->ShakeBoard(3, -4);
 
 		Die();
@@ -4437,6 +4491,15 @@ void Plant::DoSpecial()
 	{
 		mApp->PlayFoley(FoleyType::FOLEY_FROZEN);
 		IceZombies();
+		// ChallengeMod: 170 dame + dong bang 10s + cham 20s
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead)
+				continue;
+			aZombie->TakeDamage(ChallengeTune::ICESHROOM_DMG, aDamageRangeFlags);
+			aZombie->mChilledCounter = std::max(aZombie->mChilledCounter, ChallengeTune::ICESHROOM_SLOW);
+			aZombie->mIceTrapCounter = std::max(aZombie->mIceTrapCounter, ChallengeTune::ICESHROOM_FREEZE);
+		}
 		mApp->AddPvzpParticle(aPosX, aPosY, static_cast<int>(RenderLayer::RENDER_LAYER_TOP), ParticleEffect::PARTICLE_ICE_TRAP);
 
 		Die();
@@ -4551,13 +4614,46 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 {
 	if (mSeedType == SeedType::SEED_FUMESHROOM)
 	{
-		DoRowAreaDamage(20, 2U);
+		// ChallengeMod: dame tang +5 moi kill (toi da +50)
+		int aBonus = std::min(ChallengeTune::FUME_BONUS_CAP, mChallengeT3 * ChallengeTune::FUME_KILL_BONUS);
+		ZombieID aDying[128];
+		int aDyingCount = 0;
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aDyingCount >= 128)
+				break;
+			if (aZombie->mDead || aZombie->IsDeadOrDying())
+				aDying[aDyingCount++] = mBoard->ZombieGetID(aZombie);
+		}
+		DoRowAreaDamage(20 + aBonus, 2U);
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || !aZombie->IsDeadOrDying())
+				continue;
+			ZombieID aId = mBoard->ZombieGetID(aZombie);
+			bool aWas = false;
+			for (int i = 0; i < aDyingCount; i++)
+			{
+				if (aDying[i] == aId) { aWas = true; break; }
+			}
+			if (!aWas && mChallengeT3 < ChallengeTune::FUME_BONUS_CAP / ChallengeTune::FUME_KILL_BONUS)
+				mChallengeT3++;
+		}
 		mApp->PlayFoley(FoleyType::FOLEY_FUME);
 		return;
 	}
 	if (mSeedType == SeedType::SEED_GLOOMSHROOM)
 	{
-		DoRowAreaDamage(20, 2U);
+		// ChallengeMod: phun toan map + lam cham
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || aZombie->IsDeadOrDying())
+				continue;
+			if (!aZombie->EffectedByDamage(2U))
+				continue;
+			aZombie->TakeDamage(20, 2U);
+			aZombie->ApplyChill(false);
+		}
 		return;
 	}
 	if (mSeedType == SeedType::SEED_STARFRUIT)
@@ -5004,6 +5100,12 @@ int Plant::DistanceToClosestZombie()
 
 void Plant::ChallengeUpdate()
 {
+	// ChallengeMod: nam dung duoc vao buoi sang (khong ngu ngay)
+	if (mIsAsleep && IsNocturnal(mSeedType))
+	{
+		SetSleeping(false);
+		mWakeUpCounter = 0;
+	}
 	if (mDead || !IsOnBoard())
 	{
 		if (!mDead)
@@ -5179,6 +5281,7 @@ int Plant::GetCost(SeedType theSeedType, SeedType theImitaterType)
 
 	switch (theSeedType)
 	{
+	case SeedType::SEED_GRAVEBUSTER:            return 0; // ChallengeMod: an mo 0 sun
 	case SeedType::SEED_SLOT_MACHINE_SUN:           return 0;
 	case SeedType::SEED_SLOT_MACHINE_DIAMOND:       return 0;
 	case SeedType::SEED_ZOMBIQUARIUM_SNORKLE:       return 100;
@@ -5240,6 +5343,9 @@ std::string Plant::GetToolTip(SeedType theSeedType)
 
 int Plant::GetRefreshTime(SeedType theSeedType, SeedType theImitaterType)
 {
+	// ChallengeMod: an mo hoi nhanh
+	if (theSeedType == SeedType::SEED_GRAVEBUSTER)
+		return 200;
 	if (Challenge::IsZombieSeedType(theSeedType))
 	{
 		return 0;
