@@ -232,6 +232,9 @@ public:
 	Zombie*                 FindTargetZombie(int theRow, PlantWeapon thePlantWeapon = PlantWeapon::WEAPON_PRIMARY);
 	void                    Die();
 	void                    UpdateProductionPlant();
+	void                    UpdateChallengeLantern(); // den long: sun + aura cham/day/choang + tang mau bi ngo
+	void                    UpdateChallengePumpkin(); // bi ngo + cay trong tang mau toi da
+	static int              GuardDamage(Plant* aVictim, int theDamage); // bi ngo giam 75% dame
 	void                    UpdateShooter();
 	bool                    FindTargetAndFire(int theRow, PlantWeapon thePlantWeapon = PlantWeapon::WEAPON_PRIMARY);
 	void                    LaunchThreepeater();

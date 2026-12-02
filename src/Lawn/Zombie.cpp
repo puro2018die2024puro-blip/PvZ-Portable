@@ -198,7 +198,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 	mChallengeT2 = 0;
 	mChallengeN = 0;
 	mChallengeN2 = 0;
-	mChallengeStunCD = 0;
+	mChallengeShrink = 0;
 	mZombiePhase = ZombiePhase::PHASE_ZOMBIE_NORMAL;
 	mZombieHeight = ZombieHeight::HEIGHT_ZOMBIE_NORMAL;
 	mPhaseCounter = 0;
@@ -1433,7 +1433,7 @@ void Zombie::ApplyChallengeVariantStats(bool theForce)
 			{
 				if (aPlant->mDead)
 					continue;
-				aPlant->mPlantHealth -= 150;
+				aPlant->mPlantHealth -= Plant::GuardDamage(aPlant, 150);
 				aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
 				if (aPlant->mPlantHealth <= 0)
 					aPlant->Die();
@@ -1765,8 +1765,6 @@ void Zombie::ChallengeUpdate()
 		return;
 	if (mChallengeT2 > 0)
 		mChallengeT2--;
-	if (mChallengeStunCD > 0)
-		mChallengeStunCD--;
 
 	// ---- Sao: keo dan theo khi nhay ----
 	if (mZombieType == ZombieType::ZOMBIE_POLEVAULTER)
@@ -1883,7 +1881,7 @@ void Zombie::ChallengeUpdate()
 					continue;
 				if (std::abs(aPlant->mPlantCol - mBoard->PixelToGridXKeepOnBoard(mX, mY)) <= 1 && std::abs(aPlant->mRow - mRow) <= 1)
 				{
-					aPlant->mPlantHealth -= ChallengeTune::SPEAKER_DMG;
+					aPlant->mPlantHealth -= Plant::GuardDamage(aPlant, ChallengeTune::SPEAKER_DMG);
 					aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
 				}
 			}
@@ -1950,7 +1948,7 @@ void Zombie::ChallengeUpdate()
 					SeedType aSeed = aPlant->mSeedType;
 					if (aSeed == SeedType::SEED_FLOWERPOT || aSeed == SeedType::SEED_LILYPAD || aSeed == SeedType::SEED_PUMPKINSHELL)
 						continue;
-					aPlant->mPlantHealth -= ChallengeTune::COIN_RANGED_DMG;
+					aPlant->mPlantHealth -= Plant::GuardDamage(aPlant, ChallengeTune::COIN_RANGED_DMG);
 					aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
 					if (aPlant->mPlantHealth <= 0)
 						aPlant->Die();
@@ -1977,7 +1975,7 @@ void Zombie::ChallengeUpdate()
 					continue;
 				if (aPlant->mPlantCol >= aCol)
 					continue;
-				aPlant->mPlantHealth -= ChallengeTune::PEAHEAD_DMG;
+				aPlant->mPlantHealth -= Plant::GuardDamage(aPlant, ChallengeTune::PEAHEAD_DMG);
 				aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
 				if (aPlant->mPlantHealth <= 0)
 					aPlant->Die();
@@ -2017,33 +2015,7 @@ void Zombie::ChallengeUpdate()
 		return;
 	}
 
-	// ---- Den bang: de lai vet bang chan trong cay (tu mo sau ~15s) ----
-	if (mZombieType == ZombieType::ZOMBIE_TRAFFIC_CONE && mChallengeN == CHALLENGE_MARK_ICE)
-	{
-		if (mChallengeT1 > 0)
-		{
-			mChallengeT1--;
-		}
-		else
-		{
-			mChallengeT1 = ChallengeTune::ICE_TRAIL_PERIOD;
-			int aCol = mBoard->PixelToGridXKeepOnBoard(mX, mY);
-			if (aCol >= 0 && aCol < 9 && mRow >= 0 && mRow < 6 && !mBoard->IsPoolSquare(aCol, mRow) && !mBoard->GetCraterAt(aCol, mRow))
-			{
-				bool aHasPlant = false;
-				for (Plant* aPlant : mBoard->mPlants)
-				{
-					if (!aPlant->mDead && aPlant->mRow == mRow && aPlant->mPlantCol == aCol) { aHasPlant = true; break; }
-				}
-				if (!aHasPlant)
-				{
-					GridItem* aCrater = mBoard->AddACrater(aCol, mRow);
-					if (aCrater) aCrater->mGridItemCounter = ChallengeTune::ICE_TRAIL_COUNTER;
-				}
-			}
-		}
-		return;
-	}
+	// ---- Den bang: BO vet bang (user yeu cau xoa ho) - gio chi la tank cham, khong de vet chan trong nua ----
 
 	// ---- Xo hoi mau (thoi mien thi khong hoi cho dich) ----
 	bool aHealer = (mZombieType == ZombieType::ZOMBIE_PAIL && mChallengeN == CHALLENGE_MARK_NONE);
@@ -2733,6 +2705,12 @@ void Zombie::UpdateZombiePolevaulter()
 		Plant* aPlant = FindPlantTarget(ZombieAttackType::ATTACKTYPE_VAULT);
 		if (aPlant)
 		{
+			// ChallengeMod: bi ngo chan nhay sao (dung lai an nhu thuong)
+			Plant* aVaultPumpkin = mBoard->GetTopPlantAt(aPlant->mPlantCol, aPlant->mRow, PlantPriority::TOPPLANT_ONLY_PUMPKIN);
+			if (aPlant->mSeedType == SeedType::SEED_PUMPKINSHELL || (aVaultPumpkin != nullptr && !aVaultPumpkin->mDead))
+			{
+				return;
+			}
 			if (mBoard->GetLadderAt(aPlant->mPlantCol, aPlant->mRow))
 			{
 				float aPlantX = mBoard->GridToPixelX(aPlant->mPlantCol, aPlant->mRow) + 40;
@@ -3084,7 +3062,27 @@ void Zombie::UpdateZombieJackInTheBox()
 			else
 			{
 				mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, JACK_IN_THE_BOX_ZOMBIE_RADIUS, 1, true, 255);
+				// ChallengeMod: he no chet cay thi de them he con o dung cho do (day chuyen den khi het cay gan)
+				int aPlantsInBlast = 0;
+				for (Plant* aPlant : mBoard->mPlants)
+				{
+					if (!aPlant->mDead && mBoard->GetCircleRectOverlap(aPosX, aPosY, JACK_IN_THE_BOX_PLANT_RADIUS, aPlant->GetPlantRect()))
+						aPlantsInBlast++;
+				}
 				mBoard->KillAllPlantsInRadius(aPosX, aPosY, JACK_IN_THE_BOX_PLANT_RADIUS);
+				if (!mMindControlled)
+				{
+					int aSpawn = std::min(aPlantsInBlast, 3);
+					for (int i = 0; i < aSpawn; i++)
+					{
+						Zombie* aJack = mBoard->AddZombieInRow(ZombieType::ZOMBIE_JACK_IN_THE_BOX, mRow, mFromWave);
+						if (aJack)
+						{
+							aJack->mPosX = aPosX + i * 30.0f;
+							aJack->mX = static_cast<int>(aJack->mPosX);
+						}
+					}
+				}
 			}
 
 			mApp->AddPvzpParticle(aPosX, aPosY, Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_TOP, 0, 0), ParticleEffect::PARTICLE_JACKEXPLODE);
@@ -3134,6 +3132,14 @@ void Zombie::UpdateZombieGargantuar()
 					else
 					{
 						SquishAllInSquare(aPlant->mPlantCol, aPlant->mRow, ZombieAttackType::ATTACKTYPE_CHEW);
+						// ChallengeMod: gong vo cay gan nhat thi trieu hoi 1 zombie ngau nhien (tru ban than + boss)
+						static const ZombieType aGargPool[] = { ZombieType::ZOMBIE_NORMAL, ZombieType::ZOMBIE_FLAG, ZombieType::ZOMBIE_TRAFFIC_CONE, ZombieType::ZOMBIE_POLEVAULTER, ZombieType::ZOMBIE_PAIL, ZombieType::ZOMBIE_NEWSPAPER, ZombieType::ZOMBIE_SCREEN_DOOR, ZombieType::ZOMBIE_FOOTBALL, ZombieType::ZOMBIE_DANCER, ZombieType::ZOMBIE_JACK_IN_THE_BOX, ZombieType::ZOMBIE_POGO, ZombieType::ZOMBIE_LADDER };
+						Zombie* aSummon = mBoard->AddZombieInRow(aGargPool[Sexy::Rand(12)], mRow, mFromWave);
+						if (aSummon)
+						{
+							aSummon->mPosX = mPosX;
+							aSummon->mX = static_cast<int>(mPosX);
+						}
 					}
 				}
 
@@ -7562,6 +7568,9 @@ void Zombie::SquishAllInSquare(int theX, int theY, ZombieAttackType theAttackTyp
 			// ChallengeMod: la beo bat tu, xe can khong chet
 			if (aPlant->mSeedType == SeedType::SEED_LILYPAD)
 				continue;
+			// ChallengeMod: hoa 2 dau khong the bi de/ecan chet
+			if (aPlant->mSeedType == SeedType::SEED_TWINSUNFLOWER)
+				continue;
 			if (theAttackType == ZombieAttackType::ATTACKTYPE_DRIVE_OVER && aPlant->IsSpiky())
 			{
 				continue;
@@ -8139,7 +8148,7 @@ void Zombie::EatPlant(Plant* thePlant)
 	{
 		if (thePlant->mPlantHealth > ChallengeTune::MAD_ENRAGE_SHOCK)
 		{
-			thePlant->mPlantHealth -= ChallengeTune::MAD_ENRAGE_SHOCK;
+			thePlant->mPlantHealth -= Plant::GuardDamage(thePlant, ChallengeTune::MAD_ENRAGE_SHOCK);
 			thePlant->mEatenFlashCountdown = std::max(thePlant->mEatenFlashCountdown, 25);
 			return;
 		}
@@ -8149,15 +8158,28 @@ void Zombie::EatPlant(Plant* thePlant)
 // ---- ChallengeMod: den xuyen cay / co de chet cay / kamikaze ----
 		if (mZombieType == ZombieType::ZOMBIE_FOOTBALL && mChallengeN == CHALLENGE_MARK_COIN && thePlant)
 	{
-		// Dau xu: pha huy cay gan de di xuyen qua
-		thePlant->Die();
-		return;
+		// Dau xu: pha huy cay gan de di xuyen qua (bi ngo chan: dung lai an nhu thuong)
+		Plant* aCoinPumpkin = mBoard->GetTopPlantAt(thePlant->mPlantCol, thePlant->mRow, PlantPriority::TOPPLANT_ONLY_PUMPKIN);
+		if (thePlant->mSeedType != SeedType::SEED_PUMPKINSHELL && (aCoinPumpkin == nullptr || aCoinPumpkin->mDead))
+		{
+			thePlant->Die();
+			return;
+		}
 	}
 if (mZombieType == ZombieType::ZOMBIE_NORMAL && mChallengeN == CHALLENGE_MARK_BLACK && thePlant)
 	{
-		thePlant->mPlantHealth -= ChallengeTune::BLACK_PIERCE_DMG;
-		thePlant->mEatenFlashCountdown = std::max(thePlant->mEatenFlashCountdown, 25);
-		return; // khong dung lai, di xuyen qua
+		// ChallengeMod: bi ngo chan di xuyen (dung lai an nhu thuong)
+		Plant* aBlackPumpkin = mBoard->GetTopPlantAt(thePlant->mPlantCol, thePlant->mRow, PlantPriority::TOPPLANT_ONLY_PUMPKIN);
+		if (thePlant->mSeedType == SeedType::SEED_PUMPKINSHELL || (aBlackPumpkin != nullptr && !aBlackPumpkin->mDead))
+		{
+			// roi xuong nhanh an thuong (khong return)
+		}
+		else
+		{
+			thePlant->mPlantHealth -= Plant::GuardDamage(thePlant, ChallengeTune::BLACK_PIERCE_DMG);
+			thePlant->mEatenFlashCountdown = std::max(thePlant->mEatenFlashCountdown, 25);
+			return; // khong dung lai, di xuyen qua
+		}
 	}
 	if (mZombieType == ZombieType::ZOMBIE_FLAG && thePlant)
 	{
@@ -8240,13 +8262,13 @@ if (mZombieType == ZombieType::ZOMBIE_NORMAL && mChallengeN == CHALLENGE_MARK_BL
 		}
 	}
 
-	thePlant->mPlantHealth -= DAMAGE_PER_EAT;
+	thePlant->mPlantHealth -= Plant::GuardDamage(thePlant, DAMAGE_PER_EAT);
 	thePlant->mRecentlyEatenCountdown = 50;
 	if (mApp->IsIZombieLevel() && mJustGotShotCounter < -500)
 	{
 		if (thePlant->mSeedType == SeedType::SEED_WALLNUT || thePlant->mSeedType == SeedType::SEED_TALLNUT || thePlant->mSeedType == SeedType::SEED_PUMPKINSHELL)
 		{
-			thePlant->mPlantHealth -= DAMAGE_PER_EAT;
+			thePlant->mPlantHealth -= Plant::GuardDamage(thePlant, DAMAGE_PER_EAT);
 		}
 	}
 

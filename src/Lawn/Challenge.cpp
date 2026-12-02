@@ -29,6 +29,7 @@
 #include "ZenGarden.h"
 #include "LawnMower.h"
 #include "Challenge.h"
+#include "ChallengeMod.h"
 #include "SeedPacket.h"
 #include "Projectile.h"
 #include "../LawnApp.h"
@@ -1404,6 +1405,11 @@ void Challenge::UpdateConveyorBelt()
 	}
 	int aNumSeedsOnConveyor = mBoard->mSeedBank->GetNumSeedsOnConveyorBelt();
 	mConveyorBeltCounter = aConveyorSpeedMultiplier * (aNumSeedsOnConveyor > 8 ? 1000 : aNumSeedsOnConveyor > 6 ? 500 : aNumSeedsOnConveyor > 4 ? 425 : 400);
+	// ChallengeMod: tang toc bang chuyen adventure (1-10/2-10/3-5/3-10/4-10/5-5/5-10) gap 2 lan de kip dan
+	if (mApp->IsAdventureMode())
+	{
+		mConveyorBeltCounter = (mConveyorBeltCounter * ChallengeTune::CONVEYOR_FAST_X100) / 100;
+	}
 
 	PvzpWeightedArray aSeedPickArray[20];
 	int aSeedPickCount = 0;

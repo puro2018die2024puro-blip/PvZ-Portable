@@ -26,6 +26,7 @@
 #include "Cutscene.h"
 #include "ZenGarden.h"
 #include "Challenge.h"
+#include "ChallengeMod.h"
 #include "../LawnApp.h"
 #include "SeedPacket.h"
 #include "CursorObject.h"
@@ -1297,12 +1298,12 @@ float Coin::GetSunScale()
 
 int Coin::GetSunValue()
 {
-	return mType == CoinType::COIN_SUN ? 25 : mType == CoinType::COIN_SMALLSUN ? 15 : mType == CoinType::COIN_LARGESUN ? 50 : 0;
+	return mType == CoinType::COIN_SUN ? ChallengeTune::SUN_VALUE : mType == CoinType::COIN_SMALLSUN ? ChallengeTune::SMALLSUN_VALUE : mType == CoinType::COIN_LARGESUN ? ChallengeTune::LARGESUN_VALUE : 0;
 }
 
 int Coin::GetCoinValue(CoinType theCoinType)
 {
-	return theCoinType == CoinType::COIN_SILVER ? 1 : theCoinType == CoinType::COIN_GOLD ? 5 : theCoinType == CoinType::COIN_DIAMOND ? 100 : 0;
+	return theCoinType == CoinType::COIN_SILVER ? ChallengeTune::SILVER_VALUE : theCoinType == CoinType::COIN_GOLD ? ChallengeTune::GOLD_VALUE : theCoinType == CoinType::COIN_DIAMOND ? 100 : 0;
 }
 
 void Coin::PlayLaunchSound()

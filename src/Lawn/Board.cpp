@@ -7329,7 +7329,8 @@ void Board::UpdateFog()
 
 		if (aPlant->mSeedType == SeedType::SEED_PLANTERN)
 		{
-			ClearFogAroundPlant(aPlant, 4);
+			// ChallengeMod: den long soi sang full map
+			ClearFogAroundPlant(aPlant, 20);
 		}
 		else if (aPlant->mSeedType == SeedType::SEED_TORCHWOOD)
 		{
@@ -8977,6 +8978,9 @@ void Board::KillAllPlantsInRadius(int theX, int theY, int theRadius)
 	for (Plant* aPlant : mPlants)
 	{
 		if (aPlant->mDead)
+			continue;
+		// ChallengeMod: hoa 2 dau mien nhiem no/xoa so (khong the bi no chet / one shoot)
+		if (aPlant->mSeedType == SeedType::SEED_TWINSUNFLOWER)
 			continue;
 		if (GetCircleRectOverlap(theX, theY, theRadius, aPlant->GetPlantRect()))
 		{

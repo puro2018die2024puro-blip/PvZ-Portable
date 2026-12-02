@@ -60,7 +60,7 @@ namespace ChallengeTune
 	// Zombie
 	constexpr int BLACK_BODY = 570;
 	constexpr float BLACK_SPEED = 1.15f;
-	constexpr int BLACK_PIERCE_DMG = 9;        // dame/tick khi di xuyen (300 mau ~ 37 tick)
+	constexpr int BLACK_PIERCE_DMG = 8;        // dame/tick khi di xuyen (300 mau ~ 37 tick)
 	constexpr int MAD_BODY = 400;
 	constexpr float MAD_SPEED = 2.0f;
 	constexpr int FLAG_BODY = 2000;
@@ -97,12 +97,12 @@ namespace ChallengeTune
 	constexpr float PEA_KNOCK_PX = 15.0f;
 	constexpr int PEA_STUN_PCT = 5;            // 5% (neff tu 10: repeater ban doi de chain-stun)
 	constexpr int PEA_STUN_TICKS = 30;         // choang 0.3s (neff tu 0.5s)
-	constexpr int PEA_STUN_IMMUNE = 250;       // mien nhiem 2.5s sau moi lan dinh choang
+	// (BO co che mien nhiem choang theo yeu cau user 02/12 - xoa PEA_STUN_IMMUNE)
 	constexpr int PEA_DEATHSPAWN_PCT = 30;
 	constexpr float PUFF_KNOCK_PX = 80.0f;      // nam lun ban day lui 1 o
 	constexpr int PEA_SPAWN_HP = 250;          // zombie dau sinh ra heu yeu
 	constexpr int SUN_TRICKLE_TICKS = 100;     // 1s
-	constexpr int SUN_TRICKLE_AMOUNT = 5;      // +2 sun/s (skill sunflower da bo theo yeu cau user)
+	constexpr int SUN_TRICKLE_AMOUNT = 2;      // +2 sun/s (skill sunflower da bo theo yeu cau user)
 	constexpr int SUN_TRICKLE_BONUS = 10;      // noi tai 5 cay: +10 sun/s khi du 5 cay cung hang/cot
 	constexpr int SUN_LINE_COUNT = 5;          // nguong kich hoat noi tai sunflower
 	constexpr int CHERRY_DMG = 1800;
@@ -130,12 +130,13 @@ namespace ChallengeTune
 	constexpr int POISON_DRAIN_TICKS = 100;    // 1s rut 1 lan
 	constexpr int POISON_DRAIN_SUN = 2;        // rut 2 sun (neff tu 3: ChatGPT thua 10+ tran 1-1)
 	constexpr int POISON_TEAR_SUN = 300;       // rach bao tru 300 sun (neff tu 500)
-	constexpr int FUME_KILL_BONUS = 5;         // moi kill +5 dame
-	constexpr int FUME_BONUS_CAP = 50;         // toi da +50
+	constexpr int FUME_KILL_BONUS = 8;         // moi kill +8 dame
+	constexpr int FUME_BONUS_CAP = 80;         // toi da +80
 	constexpr int SCAREDY_HP = 1200;           // mau nhat
 	constexpr int SCAREDY_STUN_PULSE = 10;     // moi 10 tick gay choang 1 lan
 	constexpr int SCAREDY_STUN_TICKS = 10;     // choang 0.1s
-	constexpr int ICESHROOM_DMG = 230;         // dame nam bang (buff tu 170)
+	constexpr int SCAREDY_STUN_DMG = 25;       // gay choang kem 25 dame (neff dancer 2-10)
+	constexpr int ICESHROOM_DMG = 400;         // dame nam bang (buff tu 230)
 	constexpr int ICESHROOM_FREEZE = 1500;     // dong bang 15s (buff +50%)
 	constexpr int ICESHROOM_SLOW = 3000;       // cham 30s (buff +50%)
 	constexpr int DOOM_DMG = 3600;             // dame doom gap doi
@@ -167,8 +168,12 @@ namespace ChallengeTune
 	constexpr int CALLER_COUNT = 4;            // 1 bungee + 4 zombies
 
 	// Den bang: vet bang chan trong cay
-	constexpr int ICE_TRAIL_PERIOD = 150;      // moi 1.5s tha 1 vet
-	constexpr int ICE_TRAIL_COUNTER = 1500;    // vet ton tai 15s
+	// (BO: user yeu cau xoa ho - zombie den bang gio chi la tank cham, khong de vet nua)
+	constexpr int ICE_TRAIL_PERIOD = 150;      // (khong dung nua)
+	constexpr int ICE_TRAIL_COUNTER = 1500;    // (khong dung nua)
+
+	// Bang chuyen adventure (1-10/2-10/3-5/3-10/4-10/5-5/5-10): chay nhanh gap 2 lan
+	constexpr int CONVEYOR_FAST_X100 = 50;     // dem counter nhan 50% -> ra cay nhanh gap doi
 
 	// ---- Map be boi (y tuong ChatGPT, da can bang) ----
 	// La beo: bat tu (tru xeng), gia 0, hoi 0
@@ -207,4 +212,26 @@ namespace ChallengeTune
 	constexpr int SNORKEL_SUMMON_PERIOD = 1500;// moi 15s mo nha 1 con
 	// Ca heo: bien the dau goi 5 con
 	constexpr int DOLPHIN_SUMMON_COUNT = 5;
+
+	// ---- Batch yeu cau moi (hh.md) ----
+	constexpr int SUN_VALUE = 100;             // 1 mat troi = 100 sun
+	constexpr int SMALLSUN_VALUE = 50;
+	constexpr int LARGESUN_VALUE = 200;
+	constexpr int SILVER_VALUE = 2000;         // 1 bac = 2000$
+	constexpr int GOLD_VALUE = 8000;           // 1 vang = 8000$
+	constexpr int TWIN_NUKE_SUN = 200;         // twin: sun vuot 200 thi xa sun diet toan map
+	constexpr int TWIN_BONUS_STEP = 400;       // cu 400 sun bank +1 mat troi san xuat
+	constexpr int BLOVER_DMG = 1200;           // co 3 la: 1200 dame toan map
+	constexpr int CACTUS_DMG = 800;            // xuong rong: 800 dame
+	constexpr int CACTUS_PIERCE = 999;         // xuyen vo han (moi con dinh 1 lan)
+	constexpr int SEASHROOM_CHILL = 1000;      // nam lun nuoc: dan cham 10s
+	constexpr int CATTAIL_DMG = 99999;         // meo: one shoot
+	constexpr int PLANTERN_SUN = 5;            // den long: +5 sun/s
+	constexpr int PLANTERN_SUN_STEP = 500;     // cu 500 sun bank +5 sun/s (khong gioi han)
+	constexpr int PLANTERN_STUN = 500;         // cham la choang 5s + day 2 o
+	constexpr float PLANTERN_PUSH_PX = 160.0f;  // day lui 2 o
+	constexpr int PUMPKIN_GROW_X100 = 102;     // bi ngo + cay trong: +2% mau toi da moi giay
+	constexpr int PUMPKIN_MAX_HP = 1000000000; // tran tranh tran so
+	constexpr int PLANTERN_GROW_X100 = 110;    // neu ben trong la den long: +10% moi 15s
+	constexpr int PLANTERN_GROW_TICKS = 1500;
 }

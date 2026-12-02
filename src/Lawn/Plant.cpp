@@ -55,11 +55,11 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_SNOWPEA,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SNOWPEA,       .mPacketIndex = 4,  .mSeedCost = 125, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SNOW_PEA" },
 	{ .mSeedType = SeedType::SEED_CHOMPER,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CHOMPER,       .mPacketIndex = 31, .mSeedCost = 100, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "CHOMPER" },
 	{ .mSeedType = SeedType::SEED_REPEATER,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_REPEATER,      .mPacketIndex = 5,  .mSeedCost = 150, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "REPEATER" },
-	{ .mSeedType = SeedType::SEED_PUFFSHROOM,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PUFFSHROOM,    .mPacketIndex = 6,  .mSeedCost = 0,   .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "PUFF_SHROOM" },
+	{ .mSeedType = SeedType::SEED_PUFFSHROOM,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PUFFSHROOM,    .mPacketIndex = 6,  .mSeedCost = 0,   .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 125,  .mPlantName = "PUFF_SHROOM" },
 	{ .mSeedType = SeedType::SEED_SUNSHROOM,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SUNSHROOM,     .mPacketIndex = 7,  .mSeedCost = 25,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "SUN_SHROOM" },
-	{ .mSeedType = SeedType::SEED_FUMESHROOM,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_FUMESHROOM,    .mPacketIndex = 9,  .mSeedCost = 75,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "FUME_SHROOM" },
+	{ .mSeedType = SeedType::SEED_FUMESHROOM,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_FUMESHROOM,    .mPacketIndex = 9,  .mSeedCost = 50,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 120,  .mPlantName = "FUME_SHROOM" },
 	{ .mSeedType = SeedType::SEED_GRAVEBUSTER,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_GRAVE_BUSTER,  .mPacketIndex = 40, .mSeedCost = 75,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "GRAVE_BUSTER" },
-	{ .mSeedType = SeedType::SEED_HYPNOSHROOM,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_HYPNOSHROOM,   .mPacketIndex = 10, .mSeedCost = 75,  .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "HYPNO_SHROOM" },
+	{ .mSeedType = SeedType::SEED_HYPNOSHROOM,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_HYPNOSHROOM,   .mPacketIndex = 10, .mSeedCost = 50,  .mRefreshTime = 2000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "HYPNO_SHROOM" },
 	{ .mSeedType = SeedType::SEED_SCAREDYSHROOM,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SCRAREYSHROOM, .mPacketIndex = 33, .mSeedCost = 25,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SCAREDY_SHROOM" },
 	{ .mSeedType = SeedType::SEED_ICESHROOM,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_ICESHROOM,     .mPacketIndex = 36, .mSeedCost = 75,  .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "ICE_SHROOM" },
 	{ .mSeedType = SeedType::SEED_DOOMSHROOM,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DOOMSHROOM,    .mPacketIndex = 20, .mSeedCost = 125, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "DOOM_SHROOM" },
@@ -72,13 +72,13 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_TORCHWOOD,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_TORCHWOOD,     .mPacketIndex = 29, .mSeedCost = 175, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "TORCHWOOD" },
 	{ .mSeedType = SeedType::SEED_TALLNUT,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_TALLNUT,       .mPacketIndex = 28, .mSeedCost = 125, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "TALL_NUT" },
 	{ .mSeedType = SeedType::SEED_SEASHROOM,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SEASHROOM,     .mPacketIndex = 39, .mSeedCost = 0,   .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SEA_SHROOM" },
-	{ .mSeedType = SeedType::SEED_PLANTERN,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PLANTERN,      .mPacketIndex = 38, .mSeedCost = 25,  .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "PLANTERN" },
-	{ .mSeedType = SeedType::SEED_CACTUS,            .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CACTUS,        .mPacketIndex = 15, .mSeedCost = 125, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "CACTUS" },
+	{ .mSeedType = SeedType::SEED_PLANTERN,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PLANTERN,      .mPacketIndex = 38, .mSeedCost = 50,  .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "PLANTERN" },
+	{ .mSeedType = SeedType::SEED_CACTUS,            .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CACTUS,        .mPacketIndex = 15, .mSeedCost = 125, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 300,  .mPlantName = "CACTUS" },
 	{ .mSeedType = SeedType::SEED_BLOVER,            .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_BLOVER,        .mPacketIndex = 18, .mSeedCost = 100, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "BLOVER" },
 	{ .mSeedType = SeedType::SEED_SPLITPEA,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SPLITPEA,      .mPacketIndex = 32, .mSeedCost = 125, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SPLIT_PEA" },
 	{ .mSeedType = SeedType::SEED_STARFRUIT,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_STARFRUIT,     .mPacketIndex = 30, .mSeedCost = 125, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "STARFRUIT" },
 	{ .mSeedType = SeedType::SEED_PUMPKINSHELL,      .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PUMPKIN,       .mPacketIndex = 25, .mSeedCost = 125, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "PUMPKIN" },
-	{ .mSeedType = SeedType::SEED_MAGNETSHROOM,      .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_MAGNETSHROOM,  .mPacketIndex = 35, .mSeedCost = 100, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "MAGNET_SHROOM" },
+	{ .mSeedType = SeedType::SEED_MAGNETSHROOM,      .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_MAGNETSHROOM,  .mPacketIndex = 35, .mSeedCost = 75, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "MAGNET_SHROOM" },
 	{ .mSeedType = SeedType::SEED_CABBAGEPULT,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CABBAGEPULT,   .mPacketIndex = 13, .mSeedCost = 100, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 300,  .mPlantName = "CABBAGE_PULT" },
 	{ .mSeedType = SeedType::SEED_FLOWERPOT,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_FLOWER_POT,    .mPacketIndex = 33, .mSeedCost = 25,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "FLOWER_POT" },
 	{ .mSeedType = SeedType::SEED_KERNELPULT,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_KERNELPULT,    .mPacketIndex = 13, .mSeedCost = 100, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 300,  .mPlantName = "KERNEL_PULT" },
@@ -89,8 +89,8 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_MELONPULT,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_MELONPULT,     .mPacketIndex = 14, .mSeedCost = 300, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 300,  .mPlantName = "MELON_PULT" },
 	{ .mSeedType = SeedType::SEED_GATLINGPEA,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_GATLINGPEA,    .mPacketIndex = 5,  .mSeedCost = 250, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "GATLING_PEA" },
 	{ .mSeedType = SeedType::SEED_TWINSUNFLOWER,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_TWIN_SUNFLOWER,.mPacketIndex = 1,  .mSeedCost = 150, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "TWIN_SUNFLOWER" },
-	{ .mSeedType = SeedType::SEED_GLOOMSHROOM,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_GLOOMSHROOM,   .mPacketIndex = 27, .mSeedCost = 150, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 200,  .mPlantName = "GLOOM_SHROOM" },
-	{ .mSeedType = SeedType::SEED_CATTAIL,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CATTAIL,       .mPacketIndex = 27, .mSeedCost = 225, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "CATTAIL" },
+	{ .mSeedType = SeedType::SEED_GLOOMSHROOM,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_GLOOMSHROOM,   .mPacketIndex = 27, .mSeedCost = 125, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "GLOOM_SHROOM" },
+	{ .mSeedType = SeedType::SEED_CATTAIL,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CATTAIL,       .mPacketIndex = 27, .mSeedCost = 225, .mRefreshTime = 25000,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "CATTAIL" },
 	{ .mSeedType = SeedType::SEED_WINTERMELON,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WINTER_MELON,  .mPacketIndex = 27, .mSeedCost = 200, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 300,  .mPlantName = "WINTER_MELON" },
 	{ .mSeedType = SeedType::SEED_GOLD_MAGNET,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_GOLD_MAGNET,   .mPacketIndex = 27, .mSeedCost = 50,  .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "GOLD_MAGNET" },
 	{ .mSeedType = SeedType::SEED_SPIKEROCK,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SPIKEROCK,     .mPacketIndex = 27, .mSeedCost = 125, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "SPIKEROCK" },
@@ -1154,8 +1154,30 @@ void Plant::UpdateProductionPlant()
 		}
 		else if (mSeedType == SeedType::SEED_TWINSUNFLOWER)
 		{
-			mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
-			mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+			// ChallengeMod: noi tai +50%/400 sun (2 + sun/400, khong gioi han)
+			int aCount = 2 + mBoard->mSunMoney / ChallengeTune::TWIN_BONUS_STEP;
+			int aSpawn = std::min(aCount, 10);
+			for (int i = 0; i < aSpawn; i++)
+				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+			if (aCount > aSpawn)
+				mBoard->AddSunMoney((aCount - aSpawn) * ChallengeTune::SUN_VALUE);
+			// ChallengeMod: sun vuot 200 thi chia doi + xa dame toan map (khong diet dong minh thoi mien)
+			if (mBoard->mSunMoney > ChallengeTune::TWIN_NUKE_SUN)
+			{
+				int aSpend = mBoard->mSunMoney / 2;
+				if (aSpend > 0 && mBoard->TakeSunMoney(aSpend))
+				{
+					int aDamageRangeFlags = GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY);
+					for (Zombie* aZombie : mBoard->mZombies)
+					{
+						if (aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+							continue;
+						aZombie->TakeDamage(aSpend, aDamageRangeFlags);
+					}
+					mApp->AddPvzpParticle(mX, mY, static_cast<int>(RenderLayer::RENDER_LAYER_TOP), ParticleEffect::PARTICLE_STARBURST);
+					mBoard->ShakeBoard(3, -4);
+				}
+			}
 		}
 		else if (mSeedType == SeedType::SEED_MARIGOLD)
 		{
@@ -1465,14 +1487,18 @@ void Plant::UpdateScaredyShroom()
 	}
 	else if (mState == PlantState::STATE_SCAREDYSHROOM_SCARED)
 	{
-		// ChallengeMod: dang so van toa choang 3x3 lien tuc (0.1s)
+		// ChallengeMod: dang so van toa choang 3x3 lien tuc (0.1s) + 25 dame moi pulse (neff dancer 2-10)
 		if (mBoard->mMainCounter % ChallengeTune::SCAREDY_STUN_PULSE == 0)
 		{
+			int aDamageRangeFlags = GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY);
 			for (Zombie* aZombie : mBoard->mZombies)
 			{
 				if (aZombie->mDead || aZombie->IsDeadOrDying())
 					continue;
 				if (abs(aZombie->mRow - mRow) > 1 || abs(aZombie->mX - mX) > 120)
+					continue;
+				aZombie->TakeDamage(ChallengeTune::SCAREDY_STUN_DMG, aDamageRangeFlags);
+				if (aZombie->mDead || aZombie->IsDeadOrDying())
 					continue;
 				if (aZombie->mButteredCounter <= 0)
 				{
@@ -2743,6 +2769,8 @@ void Plant::UpdateAbilities()
 	else if (mSeedType == SeedType::SEED_SPIKEWEED || mSeedType == SeedType::SEED_SPIKEROCK)    UpdateSpikeweed();
 	else if (mSeedType == SeedType::SEED_TANGLEKELP)                                            UpdateTanglekelp();
 	else if (mSeedType == SeedType::SEED_SCAREDYSHROOM)                                         UpdateScaredyShroom();
+	else if (mSeedType == SeedType::SEED_PLANTERN)                                             UpdateChallengeLantern();
+	else if (mSeedType == SeedType::SEED_PUMPKINSHELL)                                         UpdateChallengePumpkin();
 
 	if (mSubclass == PlantSubClass::SUBCLASS_SHOOTER)
 	{
@@ -3425,6 +3453,8 @@ void Plant::UpdateShooting()
 			if (aZombie)
 			{
 				Fire(aZombie, mRow, PlantWeapon::WEAPON_PRIMARY);
+				// ChallengeMod: meo ban 1 phat one shoot roi chet ngay
+				Die();
 			}
 		}
 	}
@@ -4454,9 +4484,119 @@ void Plant::BlowAwayFliers()
 			}
 		}
 	}
+	// ChallengeMod: co 3 la thoi tat ca zombies tru ve o dau tien + cham + 1200 dame
+	{
+		int aTargetX = mBoard->GridToPixelX(8, 0);
+		int aDamageRangeFlags = GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY);
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+				continue;
+			if (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS)
+				continue;
+			if (aZombie->mZombiePhase == ZombiePhase::PHASE_DIGGER_TUNNELING)
+				continue;
+			if (aZombie->mPosX < aTargetX)
+			{
+				aZombie->mPosX = static_cast<float>(aTargetX);
+				aZombie->mX = aTargetX;
+			}
+			aZombie->mChilledCounter = std::max(aZombie->mChilledCounter, 1000);
+			aZombie->TakeDamage(ChallengeTune::BLOVER_DMG, aDamageRangeFlags);
+		}
+	}
 
 	mApp->PlaySample(SOUND_BLOVER);
 	mBoard->mFogBlownCountDown = 4000;
+}
+
+// ChallengeMod: bi ngo giam 75% dame nhan vao (ban than hoac cay duoc bao ve)
+int Plant::GuardDamage(Plant* aVictim, int theDamage)
+{
+	if (aVictim == nullptr || aVictim->mBoard == nullptr || theDamage <= 0)
+		return theDamage;
+	if (aVictim->mSeedType == SeedType::SEED_PUMPKINSHELL)
+		return std::max(1, (int)(theDamage * ChallengeTune::PUMPKIN_TAKE_X100 / 100.0f));
+	Plant* aPumpkin = aVictim->mBoard->GetTopPlantAt(aVictim->mPlantCol, aVictim->mRow, PlantPriority::TOPPLANT_ONLY_PUMPKIN);
+	if (aPumpkin != nullptr && !aPumpkin->mDead)
+		return std::max(1, (int)(theDamage * ChallengeTune::PUMPKIN_TAKE_X100 / 100.0f));
+	return theDamage;
+}
+
+// ChallengeMod: den long - san xuat sun, aura cham/day/choang, thu nho dan luc trong
+void Plant::UpdateChallengeLantern()
+{
+	if (mChallengeT2 == 0)
+	{
+		mChallengeT2 = 1;
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+				continue;
+			if (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS)
+				continue;
+			if (aZombie->mChallengeShrink < 3)
+			{
+				aZombie->mChallengeShrink++;
+				aZombie->mBodyMaxHealth = std::max(1, aZombie->mBodyMaxHealth * 8 / 10);
+				aZombie->mBodyHealth = std::min(aZombie->mBodyHealth, aZombie->mBodyMaxHealth);
+				aZombie->mHelmMaxHealth = std::max(0, aZombie->mHelmMaxHealth * 8 / 10);
+				aZombie->mHelmHealth = std::min(aZombie->mHelmHealth, aZombie->mHelmMaxHealth);
+				aZombie->mScaleZombie *= 0.9f;
+			}
+			aZombie->mChilledCounter = std::max(aZombie->mChilledCounter, 1000);
+		}
+	}
+	if (mChallengeT1 > 0)
+		mChallengeT1--;
+	if (mChallengeT1 <= 0)
+	{
+		mChallengeT1 = 100;
+		mBoard->AddSunMoney(ChallengeTune::PLANTERN_SUN + ChallengeTune::PLANTERN_SUN * (mBoard->mSunMoney / ChallengeTune::PLANTERN_SUN_STEP));
+	}
+	if (mBoard->mMainCounter % 10 == 0)
+	{
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+				continue;
+			if (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS)
+				continue;
+			if (abs(aZombie->mRow - mRow) > 1 || abs(aZombie->mX - mX) > 120)
+				continue;
+			aZombie->mChilledCounter = std::max(aZombie->mChilledCounter, 50);
+			if (aZombie->mRow == mRow && abs(aZombie->mX - mX) < 50)
+			{
+				aZombie->mPosX += ChallengeTune::PLANTERN_PUSH_PX;
+				aZombie->mX = static_cast<int>(aZombie->mPosX);
+				aZombie->ApplyButter();
+				aZombie->mButteredCounter = std::max(aZombie->mButteredCounter, ChallengeTune::PLANTERN_STUN);
+			}
+		}
+	}
+}
+
+// ChallengeMod: bi ngo + cay ben trong cung tang mau toi da (oc cho/cao: +2%/s; den long: +10%/15s)
+void Plant::UpdateChallengePumpkin()
+{
+	if (mBoard->mMainCounter % 100 != 0)
+		return;
+	Plant* aInner = mBoard->GetTopPlantAt(mPlantCol, mRow, PlantPriority::TOPPLANT_ONLY_NORMAL_POSITION);
+	if (aInner == nullptr || aInner->mDead || aInner == this)
+		return;
+	bool aLantern = (aInner->mSeedType == SeedType::SEED_PLANTERN);
+	if (aLantern && mBoard->mMainCounter % ChallengeTune::PLANTERN_GROW_TICKS != 0)
+		return;
+	int aRate = aLantern ? ChallengeTune::PLANTERN_GROW_X100 : ChallengeTune::PUMPKIN_GROW_X100;
+	Plant* aPair[2] = { this, aInner };
+	for (int i = 0; i < 2; i++)
+	{
+		long long aNewMax = (long long)aPair[i]->mPlantMaxHealth * aRate / 100;
+		if (aNewMax > ChallengeTune::PUMPKIN_MAX_HP)
+			aNewMax = ChallengeTune::PUMPKIN_MAX_HP;
+		if (aNewMax > aPair[i]->mPlantMaxHealth)
+			aPair[i]->mPlantMaxHealth = (int)aNewMax;
+	}
 }
 
 void Plant::KillAllPlantsNearDoom()
@@ -4548,7 +4688,7 @@ void Plant::DoSpecial()
 		mApp->PlaySample(SOUND_DOOMSHROOM);
 
 		mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, 250, 3, true, aDamageRangeFlags);
-		// ChallengeMod: dame gap doi + ho vinh vien
+		// ChallengeMod: dame gap doi (ho vinh vien da XOA theo yeu cau user)
 		for (Zombie* aZombie : mBoard->mZombies)
 		{
 			if (aZombie->mDead)
@@ -4564,7 +4704,14 @@ void Plant::DoSpecial()
 		KillAllPlantsNearDoom();
 
 		mApp->AddPvzpParticle(aPosX, aPosY, static_cast<int>(RenderLayer::RENDER_LAYER_TOP), ParticleEffect::PARTICLE_DOOM);
-		mBoard->AddACrater(mPlantCol, mRow)->mGridItemCounter = 0x7fffffff; // ChallengeMod: ho vinh vien
+		// ChallengeMod: da XOA ho vinh vien theo yeu cau user (doom no xong trong ngay, khong de ho)
+		// ChallengeMod: nam nguyen tu tang 1 goi cay ngau nhien (ke ca dac biet) trong ngay
+		{
+			static const SeedType aGiftPool[] = { SeedType::SEED_CATTAIL, SeedType::SEED_GATLINGPEA, SeedType::SEED_TWINSUNFLOWER, SeedType::SEED_WINTERMELON, SeedType::SEED_MELONPULT, SeedType::SEED_JALAPENO, SeedType::SEED_CHERRYBOMB, SeedType::SEED_TALLNUT };
+			SeedType aGift = aGiftPool[Sexy::Rand(8)];
+			Coin* aGiftCoin = mBoard->AddCoin(aPosX, aPosY - 40, CoinType::COIN_USABLE_SEED_PACKET, CoinMotion::COIN_MOTION_FROM_PLANT);
+			if (aGiftCoin) aGiftCoin->mUsableSeedType = aGift;
+		}
 		mBoard->ShakeBoard(3, -4);
 
 		Die();
@@ -4610,7 +4757,7 @@ void Plant::DoSpecial()
 	{
 		mApp->PlayFoley(FoleyType::FOLEY_FROZEN);
 		IceZombies();
-		// ChallengeMod: 170 dame + dong bang 10s + cham 20s
+		// ChallengeMod: 400 dame + dong bang 10s + cham 20s
 		for (Zombie* aZombie : mBoard->mZombies)
 		{
 			if (aZombie->mDead)
@@ -4733,7 +4880,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 {
 	if (mSeedType == SeedType::SEED_FUMESHROOM)
 	{
-		// ChallengeMod: dame tang +5 moi kill (toi da +50)
+		// ChallengeMod: dame tang +8 moi kill (toi da +80)
 		int aBonus = std::min(ChallengeTune::FUME_BONUS_CAP, mChallengeT3 * ChallengeTune::FUME_KILL_BONUS);
 		ZombieID aDying[128];
 		int aDyingCount = 0;
@@ -4976,6 +5123,29 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 	if (mSeedType == SeedType::SEED_PUFFSHROOM)
 	{
 		aProjectile->mChallengeKnockPx = ChallengeTune::PUFF_KNOCK_PX;
+	}
+	// ChallengeMod: dau 4 nong ban dan thoi mien
+	if (mSeedType == SeedType::SEED_GATLINGPEA)
+	{
+		aProjectile->mChallengeHypno = true;
+	}
+	// ChallengeMod: xuong rong 800 dame + xuyen
+	if (mSeedType == SeedType::SEED_CACTUS)
+	{
+		aProjectile->mChallengeDmg = ChallengeTune::CACTUS_DMG;
+		aProjectile->mChallengePierce = ChallengeTune::CACTUS_PIERCE;
+		aProjectile->mChallengePierceID = ZombieID::ZOMBIEID_NULL;
+	}
+	// ChallengeMod: nam lun nuoc ban dan cham
+	if (mSeedType == SeedType::SEED_SEASHROOM)
+	{
+		aProjectile->mChallengeChill = ChallengeTune::SEASHROOM_CHILL;
+	}
+	// ChallengeMod: meo one shoot + kill hoi refresh
+	if (mSeedType == SeedType::SEED_CATTAIL)
+	{
+		aProjectile->mChallengeDmg = ChallengeTune::CATTAIL_DMG;
+		aProjectile->mChallengeCattail = true;
 	}
 
 	if (mSeedType == SeedType::SEED_CABBAGEPULT || mSeedType == SeedType::SEED_KERNELPULT ||

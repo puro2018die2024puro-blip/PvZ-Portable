@@ -71,6 +71,10 @@ public:
 	int32_t                 mChallengePierce;     // dan xuyen: so zombie con lai co the xuyen qua
 	ZombieID                mChallengePierceID;   // zombie vua trung (tranh trung lap 2 lan)
 	float                   mChallengeKnockPx;    // day lui theo nguoi ban (chi puff-shroom set)
+	int32_t                 mChallengeDmg;        // dame rieng (0 = dung dame mac dinh): xuong rong 800, meo one shoot
+	bool                    mChallengeHypno;      // dan dau 4 nong: thoi mien ke dich trung dan
+	int32_t                 mChallengeChill;      // dan cham: so tick chill (nam lun nuoc)
+	bool                    mChallengeCattail;    // dan meo: kill hoi refresh cho goi cattail
 	AttachmentID            mAttachmentID;
 	float                   mCobTargetX;
 	int32_t                 mCobTargetRow;

@@ -77,6 +77,10 @@ void Projectile::ProjectileInitialize(int theX, int theY, int theRenderOrder, in
 	mChallengePierce = 0;
 	mChallengePierceID = ZombieID::ZOMBIEID_NULL;
 	mChallengeKnockPx = 0.0f;
+	mChallengeDmg = 0;
+	mChallengeHypno = false;
+	mChallengeChill = 0;
+	mChallengeCattail = false;
 	mMotionType = ProjectileMotion::MOTION_STRAIGHT;
 	mFrame = 0;
 	mNumFrames = 1;
@@ -843,7 +847,33 @@ void Projectile::DoImpact(Zombie* theZombie)
 	else if (theZombie)
 	{
 		unsigned int aDamageFlags = GetDamageFlags(theZombie);
-		theZombie->TakeDamage(GetProjectileDef().mDamage, aDamageFlags);
+		// ChallengeMod: dame rieng theo nguoi ban (xuong rong 800, meo one shoot)
+		int aDmg = mChallengeDmg > 0 ? mChallengeDmg : GetProjectileDef().mDamage;
+		theZombie->TakeDamage(aDmg, aDamageFlags);
+		// ChallengeMod: dan dau 4 nong thoi mien ke dich (tru boss)
+		if (mChallengeHypno && !theZombie->mDead && !theZombie->IsDeadOrDying() && !theZombie->mMindControlled && theZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
+		{
+			theZombie->StartMindControlled();
+		}
+		// ChallengeMod: dan nam lun nuoc gay cham
+		if (mChallengeChill > 0 && !theZombie->mDead && !theZombie->IsDeadOrDying() && theZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
+		{
+			theZombie->mChilledCounter = std::max(theZombie->mChilledCounter, mChallengeChill);
+		}
+		// ChallengeMod: meo kill hoi 1/15 refresh cho goi cattail (15 con la day)
+		if (mChallengeCattail && (theZombie->mDead || theZombie->IsDeadOrDying()) && mBoard && mBoard->mSeedBank)
+		{
+			for (int i = 0; i < mBoard->mSeedBank->mNumPackets; i++)
+			{
+				SeedPacket* aPacket = &mBoard->mSeedBank->mSeedPackets[i];
+				if (aPacket->mPacketType == SeedType::SEED_CATTAIL && aPacket->mRefreshTime > 0)
+				{
+					aPacket->mRefreshCounter = std::max(0, aPacket->mRefreshCounter - aPacket->mRefreshTime / 15);
+					if (aPacket->mRefreshCounter <= 0)
+						aPacket->mRefreshing = false;
+				}
+			}
+		}
 		// ChallengeMod: pea co ti le day lui + gay choang (repeater ban doi nen proc nhieu hon)
 		if (mProjectileType == ProjectileType::PROJECTILE_PEA && !theZombie->mDead && !theZombie->IsDeadOrDying())
 		{
@@ -851,13 +881,12 @@ void Projectile::DoImpact(Zombie* theZombie)
 			{
 				if (Rand(100) < ChallengeTune::PEA_KNOCK_PCT)
 					theZombie->mPosX += ChallengeTune::PEA_KNOCK_PX;
-				if (Rand(100) < ChallengeTune::PEA_STUN_PCT && theZombie->mButteredCounter <= 0 && theZombie->mChallengeStunCD <= 0)
+				if (Rand(100) < ChallengeTune::PEA_STUN_PCT && theZombie->mButteredCounter <= 0)
 				{
 					theZombie->ApplyButter();
 					if (theZombie->mButteredCounter > 0)
 					{
 						theZombie->mButteredCounter = std::min(theZombie->mButteredCounter, ChallengeTune::PEA_STUN_TICKS);
-						theZombie->mChallengeStunCD = ChallengeTune::PEA_STUN_IMMUNE;
 					}
 				}
 			}
@@ -964,8 +993,8 @@ void Projectile::DoImpact(Zombie* theZombie)
 		}
 	}
 
-	// ChallengeMod: dan dau 3 nong xuyen qua toi da N con thay vi bien mat
-	if (theZombie && mProjectileType == ProjectileType::PROJECTILE_PEA && mChallengePierce > 0)
+	// ChallengeMod: dan dau 3 nong / xuong rong xuyen qua toi da N con thay vi bien mat
+	if (theZombie && (mProjectileType == ProjectileType::PROJECTILE_PEA || mProjectileType == ProjectileType::PROJECTILE_SPIKE) && mChallengePierce > 0)
 	{
 		mChallengePierce--;
 		mChallengePierceID = mBoard->ZombieGetID(theZombie);

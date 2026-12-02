@@ -106,7 +106,7 @@ public:
 	int32_t                         mChallengeT2;
 	int32_t                         mChallengeN;
 	int32_t                         mChallengeN2;
-	int32_t                         mChallengeStunCD; // mien nhiem choang sau moi lan dinh (chong chain-stun)
+	int32_t                         mChallengeShrink; // so tang thu nho bi den long gay ra (toi da 3)
 	int32_t                         mFromWave;
 	bool                            mDroppedLoot;
 	int32_t                         mZombieFade;
