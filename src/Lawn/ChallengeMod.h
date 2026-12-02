@@ -94,9 +94,12 @@ namespace ChallengeTune
 	constexpr int PEA_STUN_PCT = 10;
 	constexpr int PEA_STUN_TICKS = 50;         // ~0.5s (repeater ban 2 vien nen proc nhieu hon)
 	constexpr int PEA_DEATHSPAWN_PCT = 30;
+	constexpr float PUFF_KNOCK_PX = 80.0f;      // nam lun ban day lui 1 o
 	constexpr int PEA_SPAWN_HP = 250;          // zombie dau sinh ra heu yeu
 	constexpr int SUN_TRICKLE_TICKS = 100;     // 1s
 	constexpr int SUN_TRICKLE_AMOUNT = 2;      // +2 sun/s (skill sunflower da bo theo yeu cau user)
+	constexpr int SUN_TRICKLE_BONUS = 10;      // noi tai 5 cay: +10 sun/s khi du 5 cay cung hang/cot
+	constexpr int SUN_LINE_COUNT = 5;          // nguong kich hoat noi tai sunflower
 	constexpr int CHERRY_DMG = 1800;
 	constexpr int CHERRY_RADIUS = 150;         // 3x3
 	constexpr int POTATO_RADIUS = 115;         // 3x3
@@ -110,17 +113,18 @@ namespace ChallengeTune
 
 	// Toc do co bien thien (nhan Rand 0.92-1.08 khi ap)
 	constexpr int VARIANT_RATE_PCT = 60;       // 60% bien di / 40% goc
-	constexpr int POISON_SPD_X100 = 55;        // doc: 0.55
+	constexpr int FLAG_VARIANT_RATE_PCT = 100; // co: luon ra bien the (user bao ti le thap)
+	constexpr int POISON_SPD_X100 = 45;        // doc: 0.45 (neff tu 0.55)
 	constexpr int PEAHEAD_PERIOD = 300;        // 3s ban 1 dot lua
 	constexpr int PEAHEAD_DMG = 60;            // dame lua / cay
 	constexpr int FOOTBALL_SUMMON_PCT = 40;    // ti le goi bien di khi an cay
 	constexpr int COIN_RANGED_PERIOD = 180;    // 1.8s an xa 1 lan
 	constexpr int COIN_RANGED_DMG = 1000;      // dame an xa
-	constexpr int MAD_ENRAGE_SPD_X100 = 120;   // dien rach bao: 1.2 toc do ban tho
+	constexpr int MAD_ENRAGE_SPD_X100 = 100;   // dien rach bao: 1.0 (neff tu 1.2)
 	constexpr int MAD_ENRAGE_SHOCK = 2000;     // cay >2000 mau bi tru 2000
 	constexpr int POISON_DRAIN_TICKS = 100;    // 1s rut 1 lan
-	constexpr int POISON_DRAIN_SUN = 3;        // rut 3 sun
-	constexpr int POISON_TEAR_SUN = 500;       // rach bao tru 500 sun
+	constexpr int POISON_DRAIN_SUN = 2;        // rut 2 sun (neff tu 3: ChatGPT thua 10+ tran 1-1)
+	constexpr int POISON_TEAR_SUN = 300;       // rach bao tru 300 sun (neff tu 500)
 	constexpr int FUME_KILL_BONUS = 5;         // moi kill +5 dame
 	constexpr int FUME_BONUS_CAP = 50;         // toi da +50
 	constexpr int SCAREDY_HP = 1200;           // mau nhat
@@ -134,7 +138,7 @@ namespace ChallengeTune
 
 	// Toc do tuyet doi cho bien the (ap o cuoi PickRandomSpeed de khong bi reset)
 	constexpr float BLACK_SPD = 0.62f;         // den: rat nhanh
-	constexpr float MAD_SPD = 0.95f;           // dien: cuc nhanh
+	constexpr float MAD_SPD = 0.85f;           // dien: cuc nhanh (neff tu 0.95)
 	constexpr float FLAG_SPD = 0.55f;          // co + bien the: nhanh
 	constexpr float KAMIKAZE_SPD = 1.05f;      // dau cat co: sieu nhanh
 	constexpr float ICE_SPD = 0.16f;           // den bang: cham (tank)

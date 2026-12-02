@@ -1262,7 +1262,7 @@ void Zombie::ApplyChallengeVariantStats(bool theForce)
 	case ZombieType::ZOMBIE_FLAG:
 		// Co luc nao cung 2000 mau + chay nhanh
 		mBodyHealth = ChallengeTune::FLAG_BODY;
-		if (theForce || Sexy::Rand(100) < ChallengeTune::VARIANT_RATE_PCT)
+		if (theForce || Sexy::Rand(100) < ChallengeTune::FLAG_VARIANT_RATE_PCT)
 		{
 			int aFlagPick = Sexy::Rand(3);
 			if (aFlagPick == 0)
@@ -1617,6 +1617,12 @@ static void ChallengeForceVariant(Zombie* aZombie)
 	aZombie->PickRandomSpeed();
 }
 
+// Cau noi cho Plant.cpp (static o tren Plant khong thay duoc): ep bien the chac chan
+void Zombie::ChallengeEnsureVariant()
+{
+	ChallengeForceVariant(this);
+}
+
 static void ChallengeBungeeWave(Board* aBoard, int theFromWave)
 {
 	if (!aBoard || ChallengeAliveCount(aBoard) >= 40)
@@ -1639,8 +1645,17 @@ static void ChallengeGraveWave(Board* aBoard, int theFromWave)
 		Zombie* aZ = aBoard->AddZombieInRow(aPool[Sexy::Rand(6)], aItem->mGridY, theFromWave);
 		if (aZ)
 		{
-			aZ->mPosX = aBoard->GridToPixelX(aItem->mGridX, aItem->mGridY) + 40.0f;
-			aZ->mX = static_cast<int>(aZ->mPosX);
+			if (aZ->mZombiePhase == ZombiePhase::PHASE_ZOMBIE_NORMAL)
+			{
+				// Doi dat chui tu mo len nhu man goc (co bui dat + hoat anh) thay vi tu dung xuat hien
+				aZ->RiseFromGrave(aItem->mGridX, aItem->mGridY);
+			}
+			else
+			{
+				// Sao/co khong rise duoc (phase dac biet) thi giu cach cu
+				aZ->mPosX = aBoard->GridToPixelX(aItem->mGridX, aItem->mGridY) + 40.0f;
+				aZ->mX = static_cast<int>(aZ->mPosX);
+			}
 			ChallengeForceVariant(aZ);
 			aSpawned++;
 		}
@@ -1719,21 +1734,40 @@ void Zombie::ChallengeUpdate()
 			if (ChallengeAliveCount(mBoard) < 40)
 			{
 				ChallengeBungeeWave(mBoard, mFromWave);
-				for (int i = 0; i < ChallengeTune::CALLER_COUNT; i++)
+				static const ZombieType aPool[6] = { ZombieType::ZOMBIE_NORMAL, ZombieType::ZOMBIE_NEWSPAPER, ZombieType::ZOMBIE_TRAFFIC_CONE, ZombieType::ZOMBIE_PAIL, ZombieType::ZOMBIE_POLEVAULTER, ZombieType::ZOMBIE_FLAG };
+				if (mMindControlled)
 				{
-					int aPick = Sexy::Rand(6);
-					ZombieType aType = (aPick == 0) ? ZombieType::ZOMBIE_NORMAL : (aPick == 1) ? ZombieType::ZOMBIE_TRAFFIC_CONE : (aPick == 2) ? ZombieType::ZOMBIE_PAIL : (aPick == 3) ? ZombieType::ZOMBIE_NEWSPAPER : (aPick == 4) ? ZombieType::ZOMBIE_POLEVAULTER : ZombieType::ZOMBIE_FLAG;
-					Zombie* aSpawned = mBoard->AddZombie(aType, mFromWave);
-					if (aSpawned) ChallengeForceVariant(aSpawned);
+					// Phe minh: goi dong minh thoi mien di bo vao (khong dung du cuop cay)
+					for (int i = 0; i < ChallengeTune::CALLER_COUNT; i++)
+					{
+						Zombie* aSpawned = mBoard->AddZombie(aPool[Sexy::Rand(6)], mFromWave);
+						if (aSpawned)
+						{
+							ChallengeForceVariant(aSpawned);
+							aSpawned->StartMindControlled();
+						}
+					}
+				}
+				else
+				{
+					// Tha tung con bang du nhu man goc (co du hoat anh roi tu troi xuong)
+					BungeeDropGrid aGrid;
+					mBoard->SetupBungeeDrop(&aGrid);
+					for (int i = 0; i < ChallengeTune::CALLER_COUNT; i++)
+					{
+						mBoard->BungeeDropZombie(&aGrid, aPool[Sexy::Rand(6)]);
+					}
 				}
 			}
 		}
 		return;
 	}
 
-	// ---- Loa lua: moi 8s khac lua 3x3 vao cay ----
+	// ---- Loa lua: moi 8s khac lua 3x3 vao cay (thoi mien thi thoi, khong dot cay nha) ----
 	if (mZombieType == ZombieType::ZOMBIE_TRAFFIC_CONE && mChallengeN == CHALLENGE_MARK_SPEAKER)
 	{
+		if (mMindControlled)
+			return;
 		if (mChallengeT1 > 0)
 		{
 			mChallengeT1--;
@@ -1763,22 +1797,25 @@ void Zombie::ChallengeUpdate()
 		return;
 	}
 
-	// ---- Doc: rut sun + rach bao goi du + mo ----
+	// ---- Doc: rut sun + rach bao goi du + mo (thoi mien thi khong can chu) ----
 	if (mZombieType == ZombieType::ZOMBIE_NEWSPAPER && mChallengeN == CHALLENGE_MARK_POISON)
 	{
-		if (mHelmHealth <= 0 && mChallengeT2 == 0)
+		if (!mMindControlled)
 		{
-			mChallengeT2 = 1;
-			mBoard->mSunMoney = std::max(0, mBoard->mSunMoney - ChallengeTune::POISON_TEAR_SUN);
-			ChallengeBungeeWave(mBoard, mFromWave);
-			ChallengeGraveWave(mBoard, mFromWave);
-		}
-		if (mChallengeT1 > 0)
-			mChallengeT1--;
-		else
-		{
-			mChallengeT1 = ChallengeTune::POISON_DRAIN_TICKS;
-			mBoard->mSunMoney = std::max(0, mBoard->mSunMoney - ChallengeTune::POISON_DRAIN_SUN);
+			if (mHelmHealth <= 0 && mChallengeT2 == 0)
+			{
+				mChallengeT2 = 1;
+				mBoard->mSunMoney = std::max(0, mBoard->mSunMoney - ChallengeTune::POISON_TEAR_SUN);
+				ChallengeBungeeWave(mBoard, mFromWave);
+				ChallengeGraveWave(mBoard, mFromWave);
+			}
+			if (mChallengeT1 > 0)
+				mChallengeT1--;
+			else
+			{
+				mChallengeT1 = ChallengeTune::POISON_DRAIN_TICKS;
+				mBoard->mSunMoney = std::max(0, mBoard->mSunMoney - ChallengeTune::POISON_DRAIN_SUN);
+			}
 		}
 		return;
 	}
@@ -1794,7 +1831,7 @@ void Zombie::ChallengeUpdate()
 			aZombie->mChilledCounter = 0;
 			aZombie->mIceTrapCounter = 0;
 		}
-		if (mChallengeN == CHALLENGE_MARK_COIN)
+		if (mChallengeN == CHALLENGE_MARK_COIN && !mMindControlled)
 		{
 			if (mChallengeT1 > 0)
 				mChallengeT1--;
@@ -1821,9 +1858,11 @@ void Zombie::ChallengeUpdate()
 		return;
 	}
 
-	// ---- Dau peashooter: ban dan lua xuyen cay ----
+	// ---- Dau peashooter: ban dan lua xuyen cay (thoi mien thi thoi) ----
 	if (mZombieType == ZombieType::ZOMBIE_FLAG && mChallengeN == CHALLENGE_MARK_PEAHEAD)
 	{
+		if (mMindControlled)
+			return;
 		if (mChallengeT1 > 0)
 			mChallengeT1--;
 		else
@@ -1846,8 +1885,8 @@ void Zombie::ChallengeUpdate()
 		return;
 	}
 
-	// ---- Nhay hoi phuc: dung im hoi 2%/s cho mua ----
-	if (mZombieType == ZombieType::ZOMBIE_BACKUP_DANCER && mChallengeN == CHALLENGE_MARK_BACKUP_HEAL)
+	// ---- Nhay hoi phuc: dung im hoi 2%/s cho mua (thoi mien thi khong hoi cho dich) ----
+	if (mZombieType == ZombieType::ZOMBIE_BACKUP_DANCER && mChallengeN == CHALLENGE_MARK_BACKUP_HEAL && !mMindControlled)
 	{
 		mVelX = 0.0f;
 		if (mChallengeT1 > 0)
@@ -1895,22 +1934,25 @@ void Zombie::ChallengeUpdate()
 		return;
 	}
 
-	// ---- Xo hoi mau ----
+	// ---- Xo hoi mau (thoi mien thi khong hoi cho dich) ----
 	bool aHealer = (mZombieType == ZombieType::ZOMBIE_PAIL && mChallengeN == CHALLENGE_MARK_NONE);
 	bool aRed = ChallengeIsRedEye();
-	if ((aHealer || aRed) && mChallengeT1 > 0)
-		mChallengeT1--;
-	if ((aHealer || aRed) && mChallengeT1 <= 0)
+	if (!mMindControlled)
 	{
-		mChallengeT1 = aRed ? ChallengeTune::REDEYE_PERIOD : ChallengeTune::HEALER_PERIOD;
-		int aPct = aRed ? ChallengeTune::REDEYE_PCT : ChallengeTune::HEALER_PCT;
-		for (Zombie* aZombie : mBoard->mZombies)
+		if ((aHealer || aRed) && mChallengeT1 > 0)
+			mChallengeT1--;
+		if ((aHealer || aRed) && mChallengeT1 <= 0)
 		{
-			if (aZombie == this || aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mRow != mRow)
-				continue;
-			if (std::abs(aZombie->mX - mX) > 240)
-				continue;
-			ChallengeHealAlly(aZombie, aPct);
+			mChallengeT1 = aRed ? ChallengeTune::REDEYE_PERIOD : ChallengeTune::HEALER_PERIOD;
+			int aPct = aRed ? ChallengeTune::REDEYE_PCT : ChallengeTune::HEALER_PCT;
+			for (Zombie* aZombie : mBoard->mZombies)
+			{
+				if (aZombie == this || aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mRow != mRow)
+					continue;
+				if (std::abs(aZombie->mX - mX) > 240)
+					continue;
+				ChallengeHealAlly(aZombie, aPct);
+			}
 		}
 	}
 	if (ChallengeIsGold())
@@ -8069,7 +8111,12 @@ if (mZombieType == ZombieType::ZOMBIE_NORMAL && mChallengeN == CHALLENGE_MARK_BL
 		{
 			static const ZombieType aPool[6] = { ZombieType::ZOMBIE_NORMAL, ZombieType::ZOMBIE_NEWSPAPER, ZombieType::ZOMBIE_TRAFFIC_CONE, ZombieType::ZOMBIE_PAIL, ZombieType::ZOMBIE_POLEVAULTER, ZombieType::ZOMBIE_FLAG };
 			Zombie* aSummoned = mBoard->AddZombieInRow(aPool[Sexy::Rand(6)], mRow, mFromWave);
-			if (aSummoned) ChallengeForceVariant(aSummoned);
+			if (aSummoned)
+			{
+				ChallengeForceVariant(aSummoned);
+				if (mMindControlled)
+					aSummoned->StartMindControlled();
+			}
 		}
 		mBoard->mChallenge->ZombieAtePlant(thePlant);
 

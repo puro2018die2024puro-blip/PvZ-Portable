@@ -858,8 +858,13 @@ void Projectile::DoImpact(Zombie* theZombie)
 				}
 			}
 		}
+		// ChallengeMod: nam lun ban day lui 1 o (100%, tru boss)
+		if (mProjectileType == ProjectileType::PROJECTILE_PUFF && !theZombie->mDead && !theZombie->IsDeadOrDying())
+		{
+			if (theZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
+				theZombie->mPosX += ChallengeTune::PUFF_KNOCK_PX;
+		}
 	}
-
 	float aLastPosX = mPosX - mVelX;
 	float aLastPosY = mPosY + mPosZ - mVelY - mVelZ;
 	ParticleEffect aEffect = ParticleEffect::PARTICLE_NONE;

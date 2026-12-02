@@ -1074,6 +1074,7 @@ void Plant::UpdateProductionPlant()
 		return;
 
 	// ChallengeMod: sunflower +2 sun/s khong gioi han (da bo skill theo yeu cau user)
+	// Noi tai 5 cay: du 5 cay cung hang hoac cung cot thi +10 sun/s thay vi +2
 	if (mSeedType == SeedType::SEED_SUNFLOWER && IsOnBoard() && !mBoard->HasLevelAwardDropped())
 	{
 		if (mChallengeT1 > 0)
@@ -1083,7 +1084,22 @@ void Plant::UpdateProductionPlant()
 		else
 		{
 			mChallengeT1 = ChallengeTune::SUN_TRICKLE_TICKS;
-			mBoard->AddSunMoney(ChallengeTune::SUN_TRICKLE_AMOUNT);
+			int aAmount = ChallengeTune::SUN_TRICKLE_AMOUNT;
+			{
+				int aRow = 0, aCol = 0;
+				for (Plant* aPlant : mBoard->mPlants)
+				{
+					if (aPlant->mDead)
+						continue;
+					if (aPlant->mRow == mRow)
+						aRow++;
+					if (aPlant->mPlantCol == mPlantCol)
+						aCol++;
+				}
+				if (aRow >= ChallengeTune::SUN_LINE_COUNT || aCol >= ChallengeTune::SUN_LINE_COUNT)
+					aAmount = ChallengeTune::SUN_TRICKLE_BONUS;
+			}
+			mBoard->AddSunMoney(aAmount);
 		}
 	}
 
@@ -1119,11 +1135,17 @@ void Plant::UpdateProductionPlant()
 		{
 			if (mState == PlantState::STATE_SUNSHROOM_SMALL)
 			{
-				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT); // cap 1: 25 sun
+			}
+			else if (mState == PlantState::STATE_SUNSHROOM_GROWING)
+			{
+				mBoard->AddCoin(mX, mY, CoinType::COIN_LARGESUN, CoinMotion::COIN_MOTION_FROM_PLANT); // cap 2: 50 sun
 			}
 			else
 			{
-				mBoard->AddCoin(mX, mY, CoinType::COIN_LARGESUN, CoinMotion::COIN_MOTION_FROM_PLANT); // ChallengeMod: nam lon 50 sun
+				// cap 3: 75 sun (50 + 25, game khong co dong 75 san)
+				mBoard->AddCoin(mX, mY, CoinType::COIN_LARGESUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
 			}
 		}
 		else if (mSeedType == SeedType::SEED_SUNFLOWER)
@@ -1201,7 +1223,7 @@ void Plant::UpdateGraveBuster()
 		{
 			aGraveStone->GridItemDie();
 			mBoard->mGravesCleared++;
-		// ChallengeMod: an mo goi 1 bien the thoi mien phe minh
+		// ChallengeMod: an mo goi 1 bien the thoi mien phe minh (ep bien the + x2 mau)
 		{
 			static const ZombieType aPool[6] = { ZombieType::ZOMBIE_NORMAL, ZombieType::ZOMBIE_NEWSPAPER, ZombieType::ZOMBIE_TRAFFIC_CONE, ZombieType::ZOMBIE_PAIL, ZombieType::ZOMBIE_POLEVAULTER, ZombieType::ZOMBIE_FLAG };
 			Zombie* aZ = mBoard->AddZombieInRow(aPool[Sexy::Rand(6)], mRow, mBoard->mCurrentWave);
@@ -1209,6 +1231,7 @@ void Plant::UpdateGraveBuster()
 			{
 				aZ->mPosX = static_cast<float>(mX);
 				aZ->mX = mX;
+				aZ->ChallengeEnsureVariant();
 				aZ->StartMindControlled();
 			}
 		}
