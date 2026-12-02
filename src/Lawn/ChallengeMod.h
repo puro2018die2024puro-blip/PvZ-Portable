@@ -14,6 +14,7 @@ enum ChallengeZombieMark : int32_t
 	CHALLENGE_MARK_NONE = 0,
 	// ZOMBIE_NORMAL + variant
 	CHALLENGE_MARK_BLACK = 1,          // den: 570 mau, xuyen cay, an nhanh
+	CHALLENGE_MARK_GRAVESEED = 2,      // hinh cay an mo: nhanh hon co, an cay thi chet + de lai mo, chet co ti le de trung
 	// ZOMBIE_NEWSPAPER + variant
 	CHALLENGE_MARK_MAD = 1,            // dien: 400 mau, toc 2x, nhan dame x2
 	// ZOMBIE_FLAG + variant (random 50/50)
@@ -28,12 +29,15 @@ enum ChallengeZombieMark : int32_t
 	CHALLENGE_MARK_GOLD = 2,           // vang: chuyen dame + bat tu khi con dan
 	// ZOMBIE_POLEVAULTER + variant
 	CHALLENGE_MARK_BLACKVAULT = 1,     // sao den: nhay 2 lan, keo dan theo
+	CHALLENGE_MARK_REDEYE_VAULT = 2,   // mat do: spawn nhay ngay, bay keo ca dan truot theo, chet 25% hoi sinh nhay lai
 	// ZOMBIE_NEWSPAPER bien the 2
 	CHALLENGE_MARK_POISON = 2,            // doc: rut sun + goi du + mo khi rach bao
 	// ZOMBIE_FLAG bien the 3
 	CHALLENGE_MARK_PEAHEAD = 3,           // dau peashooter: ban dan lua + aura 10%
 	// ZOMBIE_DANCER + variant
 	CHALLENGE_MARK_DANCER_ICE = 1,        // dau bang: giua san + cot nhay + bang cay
+	CHALLENGE_MARK_DANCER_GRAVE = 2,      // hinh mo: +50% toc dan + xoa hieu ung + tu mien khong 5s, goi he + 2 he no ngay
+	CHALLENGE_MARK_DANCER_WHITE = 3,      // toc mai trang: goi 1 dot mo troi len
 	// ZOMBIE_BACKUP_DANCER + variant
 	CHALLENGE_MARK_BOMB = 1,              // bom: chet no 3x3 diet cay
 	CHALLENGE_MARK_BACKUP_HEAL = 2,       // hoi phuc: dung im hoi 2%/s cho mua
@@ -56,7 +60,7 @@ namespace ChallengeTune
 	// Zombie
 	constexpr int BLACK_BODY = 570;
 	constexpr float BLACK_SPEED = 1.15f;
-	constexpr int BLACK_PIERCE_DMG = 8;        // dame/tick khi di xuyen (300 mau ~ 37 tick)
+	constexpr int BLACK_PIERCE_DMG = 9;        // dame/tick khi di xuyen (300 mau ~ 37 tick)
 	constexpr int MAD_BODY = 400;
 	constexpr float MAD_SPEED = 2.0f;
 	constexpr int FLAG_BODY = 2000;
@@ -91,13 +95,14 @@ namespace ChallengeTune
 	constexpr int PEA_DMG = 25;
 	constexpr int PEA_KNOCK_PCT = 15;
 	constexpr float PEA_KNOCK_PX = 15.0f;
-	constexpr int PEA_STUN_PCT = 10;
-	constexpr int PEA_STUN_TICKS = 50;         // ~0.5s (repeater ban 2 vien nen proc nhieu hon)
+	constexpr int PEA_STUN_PCT = 5;            // 5% (neff tu 10: repeater ban doi de chain-stun)
+	constexpr int PEA_STUN_TICKS = 30;         // choang 0.3s (neff tu 0.5s)
+	constexpr int PEA_STUN_IMMUNE = 250;       // mien nhiem 2.5s sau moi lan dinh choang
 	constexpr int PEA_DEATHSPAWN_PCT = 30;
 	constexpr float PUFF_KNOCK_PX = 80.0f;      // nam lun ban day lui 1 o
 	constexpr int PEA_SPAWN_HP = 250;          // zombie dau sinh ra heu yeu
 	constexpr int SUN_TRICKLE_TICKS = 100;     // 1s
-	constexpr int SUN_TRICKLE_AMOUNT = 2;      // +2 sun/s (skill sunflower da bo theo yeu cau user)
+	constexpr int SUN_TRICKLE_AMOUNT = 5;      // +2 sun/s (skill sunflower da bo theo yeu cau user)
 	constexpr int SUN_TRICKLE_BONUS = 10;      // noi tai 5 cay: +10 sun/s khi du 5 cay cung hang/cot
 	constexpr int SUN_LINE_COUNT = 5;          // nguong kich hoat noi tai sunflower
 	constexpr int CHERRY_DMG = 1800;
@@ -130,14 +135,24 @@ namespace ChallengeTune
 	constexpr int SCAREDY_HP = 1200;           // mau nhat
 	constexpr int SCAREDY_STUN_PULSE = 10;     // moi 10 tick gay choang 1 lan
 	constexpr int SCAREDY_STUN_TICKS = 10;     // choang 0.1s
-	constexpr int ICESHROOM_DMG = 170;         // dame nam bang
-	constexpr int ICESHROOM_FREEZE = 1000;     // dong bang 10s
-	constexpr int ICESHROOM_SLOW = 2000;       // cham 20s
+	constexpr int ICESHROOM_DMG = 230;         // dame nam bang (buff tu 170)
+	constexpr int ICESHROOM_FREEZE = 1500;     // dong bang 15s (buff +50%)
+	constexpr int ICESHROOM_SLOW = 3000;       // cham 30s (buff +50%)
 	constexpr int DOOM_DMG = 3600;             // dame doom gap doi
 	constexpr int DAY_GRAVES = 5;              // so mo moc them ban ngay
 
 	// Toc do tuyet doi cho bien the (ap o cuoi PickRandomSpeed de khong bi reset)
 	constexpr float BLACK_SPD = 0.62f;         // den: rat nhanh
+	constexpr float GRAVESEED_SPD = 0.70f;     // hinh an mo: nhanh hon ca co
+	constexpr int GRAVESEED_SPAWN_PCT = 30;    // chet 30% de trung ban sao
+	constexpr float REDEYE_VAULT_SLIDE = 1.5f;  // mat do bay: ca dan truot theo moi tick
+	constexpr int REDEYE_VAULT_REVIVE_PCT = 25;// chet 25% hoi sinh nhay lai (khong gioi han)
+	constexpr int DANCER_GRAVE_IMMUNE = 500;   // tu mien khong 5s
+	constexpr int DANCER_WHITE_GRAVES = 5;      // toc trang goi 5 mo
+	constexpr int CHOMPER_BITE_DMG = 300;      // can (khong nuot): 300 dame
+	constexpr float CHOMPER_KNOCK_PX = 60.0f;  // can day lui
+	constexpr int WALLNUT_DEATH_DMG = 400;     // oc cho chet: 400 dame toan map
+	constexpr int WALLNUT_DEATH_STUN = 200;    // + choang toan map 2s
 	constexpr float MAD_SPD = 0.85f;           // dien: cuc nhanh (neff tu 0.95)
 	constexpr float FLAG_SPD = 0.55f;          // co + bien the: nhanh
 	constexpr float KAMIKAZE_SPD = 1.05f;      // dau cat co: sieu nhanh

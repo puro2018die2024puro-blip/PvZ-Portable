@@ -49,7 +49,7 @@
 constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_PEASHOOTER,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PEASHOOTER,    .mPacketIndex = 0,  .mSeedCost = 75, .mRefreshTime = 500,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "PEASHOOTER" },
 	{ .mSeedType = SeedType::SEED_SUNFLOWER,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SUNFLOWER,     .mPacketIndex = 1,  .mSeedCost = 25,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "SUNFLOWER" },
-	{ .mSeedType = SeedType::SEED_CHERRYBOMB,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CHERRYBOMB,    .mPacketIndex = 3,  .mSeedCost = 125, .mRefreshTime = 2500,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "CHERRY_BOMB" },
+	{ .mSeedType = SeedType::SEED_CHERRYBOMB,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CHERRYBOMB,    .mPacketIndex = 3,  .mSeedCost = 75,  .mRefreshTime = 1250,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "CHERRY_BOMB" },
 	{ .mSeedType = SeedType::SEED_WALLNUT,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 50,  .mRefreshTime = 2000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "WALL_NUT" },
 	{ .mSeedType = SeedType::SEED_POTATOMINE,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_POTATOMINE,    .mPacketIndex = 37, .mSeedCost = 15,  .mRefreshTime = 1500,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "POTATO_MINE" },
 	{ .mSeedType = SeedType::SEED_SNOWPEA,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SNOWPEA,       .mPacketIndex = 4,  .mSeedCost = 125, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SNOW_PEA" },
@@ -1962,18 +1962,17 @@ void Plant::UpdateChomper()
 			}
 			else
 			{
-				// ChallengeMod: can gay 300 dame + day lui, chet thi nhau nhu thuong
-				aZombie->TakeDamage(300, 0U);
-				aZombie->mPosX += 60.0f;
+				// ChallengeMod: can gay 300 dame + day lui + choang, KHONG nuot/nhai (can xong san sang can tiep)
+				aZombie->TakeDamage(ChallengeTune::CHOMPER_BITE_DMG, 0U);
+				aZombie->mPosX += ChallengeTune::CHOMPER_KNOCK_PX;
 				aZombie->mX = static_cast<int>(aZombie->mPosX);
-				if (aZombie->mDead || aZombie->IsDeadOrDying())
+				if (!aZombie->mDead && !aZombie->IsDeadOrDying() && aZombie->mButteredCounter <= 0)
 				{
-					mState = PlantState::STATE_CHOMPER_BITING_GOT_ONE;
+					aZombie->ApplyButter();
+					if (aZombie->mButteredCounter > 0)
+						aZombie->mButteredCounter = std::min(aZombie->mButteredCounter, ChallengeTune::CHOMPER_STUN_TICKS);
 				}
-				else
-				{
-					mState = PlantState::STATE_CHOMPER_BITING_MISSED;
-				}
+				mState = PlantState::STATE_CHOMPER_BITING_MISSED;
 			}
 		}
 	}
@@ -4973,6 +4972,11 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		aProjectile->mChallengePierce = ChallengeTune::THREEPEATER_PIERCE;
 		aProjectile->mChallengePierceID = ZombieID::ZOMBIEID_NULL;
 	}
+	// ChallengeMod: chi puff-shroom (nam beo) day lui 1 o; scaredy/sea-shroom khong day lui
+	if (mSeedType == SeedType::SEED_PUFFSHROOM)
+	{
+		aProjectile->mChallengeKnockPx = ChallengeTune::PUFF_KNOCK_PX;
+	}
 
 	if (mSeedType == SeedType::SEED_CABBAGEPULT || mSeedType == SeedType::SEED_KERNELPULT ||
 		mSeedType == SeedType::SEED_MELONPULT || mSeedType == SeedType::SEED_WINTERMELON)
@@ -5287,38 +5291,38 @@ void Plant::ChallengeUpdate()
 			mChallengeT3--;
 		mChallengeLastHP = mPlantHealth;
 	}
-	// ---- Chomper: sau khi can phat khoi gay choang 0.75s ----
-	if (mSeedType == SeedType::SEED_CHOMPER)
-	{
-		if (mState == PlantState::STATE_CHOMPER_DIGESTING)
-		{
-			if (mChallengeT1 == 0)
-			{
-				mChallengeT1 = 1;
-				for (Zombie* aZombie : mBoard->mZombies)
-				{
-					if (aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mRow != mRow)
-						continue;
-					if (aZombie->mX < static_cast<float>(mX) || aZombie->mX > static_cast<float>(mX + 120))
-						continue;
-					if (aZombie->mButteredCounter <= 0)
-					{
-						aZombie->ApplyButter();
-						if (aZombie->mButteredCounter > 0)
-							aZombie->mButteredCounter = std::min(aZombie->mButteredCounter, ChallengeTune::CHOMPER_STUN_TICKS);
-					}
-				}
-			}
-		}
-		else
-		{
-			mChallengeT1 = 0;
-		}
-	}
 }
+
 
 void Plant::Die()
 {
+	// ChallengeMod: an mo bat tu trong luc dang an (xeng goi Die luc mau van >0 nen van xuc duoc)
+	if (!mDead && mSeedType == SeedType::SEED_GRAVEBUSTER && mState == PlantState::STATE_GRAVEBUSTER_EATING && mPlantHealth <= 0)
+	{
+		mPlantHealth = mPlantMaxHealth;
+		return;
+	}
+	// ChallengeMod: oc cho chet gay choang + 400 dame toan map (chi khi bi danh chet, xeng khong kich)
+	if (!mDead && IsOnBoard() && mSeedType == SeedType::SEED_WALLNUT && mBoard && mPlantHealth <= 0)
+	{
+		int aWallnutDmgFlags = GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY);
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || aZombie->IsDeadOrDying())
+				continue;
+			if (!aZombie->EffectedByDamage(aWallnutDmgFlags))
+				continue;
+			aZombie->TakeDamage(ChallengeTune::WALLNUT_DEATH_DMG, aWallnutDmgFlags);
+			if (!aZombie->mDead && !aZombie->IsDeadOrDying() && aZombie->mButteredCounter <= 0)
+			{
+				aZombie->ApplyButter();
+				if (aZombie->mButteredCounter > 0)
+					aZombie->mButteredCounter = std::min(aZombie->mButteredCounter, ChallengeTune::WALLNUT_DEATH_STUN);
+			}
+		}
+		mApp->AddPvzpParticle(mX + 40, mY + 80, mRenderOrder + 1, ParticleEffect::PARTICLE_DUST_SQUASH);
+		mBoard->ShakeBoard(1, 4);
+	}
 	// ChallengeMod: peashooter bi an chet co ti le moc thanh zombie dau ngay cho cay bi an (heu yeu + anh xanh de nhan dien)
 	if (!mDead && IsOnBoard() && mSeedType == SeedType::SEED_PEASHOOTER && mBoard && Sexy::Rand(100) < ChallengeTune::PEA_DEATHSPAWN_PCT)
 	{
