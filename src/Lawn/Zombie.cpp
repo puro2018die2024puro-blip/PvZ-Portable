@@ -196,6 +196,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 	mTargetCol = -1;
 	mChallengeT1 = 0;
 	mChallengeT2 = 0;
+	mChallengeStunCD = 0;
 	mChallengeN = 0;
 	mChallengeN2 = 0;
 	mChallengeShrink = 0;
@@ -1221,6 +1222,10 @@ static void ChallengeAttachBadge(Zombie* aZombie, ReanimationType theBadge)
 		aBadge->PlayReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
 	else if (aBadge->TrackExists("anim_head_idle"))
 		aBadge->PlayReanim("anim_head_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+	else if (aBadge->TrackExists("anim_walk"))
+		aBadge->PlayReanim("anim_walk", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+	else
+		aBadge->PlayReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
 }
 
 void Zombie::ApplyChallengeVariantStats(bool theForce)
@@ -1765,6 +1770,8 @@ void Zombie::ChallengeUpdate()
 		return;
 	if (mChallengeT2 > 0)
 		mChallengeT2--;
+	if (mChallengeStunCD > 0)
+		mChallengeStunCD--;
 
 	// ---- Sao: keo dan theo khi nhay ----
 	if (mZombieType == ZombieType::ZOMBIE_POLEVAULTER)
@@ -1781,6 +1788,8 @@ void Zombie::ChallengeUpdate()
 					continue;
 				if (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS || aZombie->mZombieType == ZombieType::ZOMBIE_BUNGEE)
 					continue;
+				if (aZombie->mZombieHeight != ZombieHeight::HEIGHT_ZOMBIE_NORMAL)
+					continue; // bo qua don bay/dang dao (digger/bong) keo lech vi tri
 				aZombie->mPosX = std::max(aZombie->mPosX - aDrag, aMinX);
 			}
 		}
@@ -1794,6 +1803,8 @@ void Zombie::ChallengeUpdate()
 					continue;
 				if (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS || aZombie->mZombieType == ZombieType::ZOMBIE_BUNGEE)
 					continue;
+				if (aZombie->mZombieHeight != ZombieHeight::HEIGHT_ZOMBIE_NORMAL)
+					continue; // bo qua don bay/dang dao (digger/bong) keo lech vi tri
 				aZombie->mPosX = std::max(aZombie->mPosX - ChallengeTune::POLE_BLACK_DRAG2, aMinX);
 			}
 		}
@@ -1814,6 +1825,8 @@ void Zombie::ChallengeUpdate()
 					continue;
 				if (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS || aZombie->mZombieType == ZombieType::ZOMBIE_BUNGEE)
 					continue;
+				if (aZombie->mZombieHeight != ZombieHeight::HEIGHT_ZOMBIE_NORMAL)
+					continue; // bo qua don bay/dang dao (digger/bong) keo lech vi tri
 				float aSlideMinX = static_cast<float>(mBoard->GridToPixelX(1, aZombie->mRow));
 				aZombie->mPosX = std::max(aZombie->mPosX - ChallengeTune::REDEYE_VAULT_SLIDE, aSlideMinX);
 			}
@@ -1861,6 +1874,33 @@ void Zombie::ChallengeUpdate()
 			}
 		}
 		return;
+	}
+
+	// ---- Co bien the (mui ten/goi du/dau dau): de chet cay truoc mat + tru 100 sun moi 5s ----
+	if (mZombieType == ZombieType::ZOMBIE_FLAG && mChallengeN != CHALLENGE_MARK_NONE && !mMindControlled)
+	{
+		if (mChallengeN2 <= 0)
+		{
+			mChallengeN2 = ChallengeTune::FLAG_SUN_DRAIN_TICKS;
+			if (mBoard)
+			{
+				mBoard->TakeSunMoney(ChallengeTune::FLAG_SUN_DRAIN);
+				int aFrontCol = mBoard->PixelToGridXKeepOnBoard(mX, mY);
+				for (Plant* aPlant : mBoard->mPlants)
+				{
+					if (aPlant->mDead || aPlant->mRow != mRow || aPlant->mPlantCol != aFrontCol)
+						continue;
+					aPlant->mPlantHealth -= Plant::GuardDamage(aPlant, ChallengeTune::FLAG_CRUSH_DMG);
+					aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
+					if (aPlant->mPlantHealth <= 0)
+						aPlant->Die();
+				}
+			}
+		}
+		else
+		{
+			mChallengeN2--;
+		}
 	}
 
 	// ---- Loa lua: moi 8s khac lua 3x3 vao cay (thoi mien thi thoi, khong dot cay nha) ----
@@ -2123,6 +2163,19 @@ void Zombie::ChallengeUpdate()
 			}
 		}
 		return;
+	}
+
+	// ---- Chong lot dich chuyen vao nha: giu ngoai cot 1 (tru bungee/digger/bong/boss/pogo) ----
+	if (mZombieType != ZombieType::ZOMBIE_BUNGEE && mZombieType != ZombieType::ZOMBIE_DIGGER &&
+		mZombieType != ZombieType::ZOMBIE_BALLOON && mZombieType != ZombieType::ZOMBIE_BOSS &&
+		mZombieType != ZombieType::ZOMBIE_POGO && !mDead && mBoard)
+	{
+		float aMinXPx = static_cast<float>(mBoard->GridToPixelX(1, mRow));
+		if (mPosX < aMinXPx)
+		{
+			mPosX = aMinXPx;
+			mX = static_cast<int>(mPosX);
+		}
 	}
 }
 

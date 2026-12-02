@@ -104,6 +104,7 @@ public:
 	int32_t                         mPhaseCounter;
 	int32_t                         mChallengeT1;
 	int32_t                         mChallengeT2;
+	int32_t                         mChallengeStunCD; // mien nhiem choang sau khi dinh choang (chong pea khoa cung)
 	int32_t                         mChallengeN;
 	int32_t                         mChallengeN2;
 	int32_t                         mChallengeShrink; // so tang thu nho bi den long gay ra (toi da 3)

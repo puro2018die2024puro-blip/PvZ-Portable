@@ -35,6 +35,7 @@
 #include "../PvzpLib/Attachment.h"
 #include "Widget/AchievementsScreen.h"
 #include <algorithm>
+#include <cmath>
 
 constinit const ProjectileDefinition gProjectileDefinition[] = {
 	{ .mProjectileType = ProjectileType::PROJECTILE_PEA, .mImageRow = 0, .mDamage = 25 },
@@ -82,6 +83,10 @@ void Projectile::ProjectileInitialize(int theX, int theY, int theRenderOrder, in
 	mChallengeHypno = false;
 	mChallengeChill = 0;
 	mChallengeCattail = false;
+	mChallengeHoming = false;
+	mChallengeLife = 0;
+	mChallengeBurn = 0;
+	mChallengeStack = 0;
 	mMotionType = ProjectileMotion::MOTION_STRAIGHT;
 	mFrame = 0;
 	mNumFrames = 1;
@@ -682,6 +687,43 @@ void Projectile::UpdateNormalMotion()
 	}
 	else if (mMotionType == ProjectileMotion::MOTION_STAR)
 	{
+		if (mChallengeLife > 0)
+		{
+			mChallengeLife--;
+			if (mChallengeLife <= 0)
+			{
+				mDead = true;
+				return;
+			}
+		}
+		if (mChallengeHoming && mBoard)
+		{
+			Zombie* aBest = nullptr;
+			float aBestD = 1e12f;
+			for (Zombie* aZ : mBoard->mZombies)
+			{
+				if (aZ->mDead || aZ->IsDeadOrDying() || aZ->mMindControlled)
+					continue;
+				if (aZ->mZombieType == ZombieType::ZOMBIE_BOSS)
+					continue;
+				float aDx = static_cast<float>(aZ->mX + 40) - mPosX;
+				float aDy = static_cast<float>(aZ->mY + 40) - mPosY;
+				float aD = aDx * aDx + aDy * aDy;
+				if (aD < aBestD)
+				{
+					aBestD = aD;
+					aBest = aZ;
+				}
+			}
+			if (aBest)
+			{
+				float aDx = static_cast<float>(aBest->mX + 40) - mPosX;
+				float aDy = static_cast<float>(aBest->mY + 40) - mPosY;
+				float aLen = sqrtf(aDx * aDx + aDy * aDy) + 0.001f;
+				mVelX += (aDx / aLen * 3.33f - mVelX) * 0.08f;
+				mVelY += (aDy / aLen * 3.33f - mVelY) * 0.08f;
+			}
+		}
 		mPosY += mVelY;
 		mPosX += mVelX;
 		mShadowY += mVelY;
@@ -849,7 +891,7 @@ void Projectile::DoImpact(Zombie* theZombie)
 	{
 		unsigned int aDamageFlags = GetDamageFlags(theZombie);
 		// ChallengeMod: dame rieng theo nguoi ban (xuong rong 800, meo one shoot)
-		int aDmg = mChallengeDmg > 0 ? mChallengeDmg : GetProjectileDef().mDamage;
+		int aDmg = (mChallengeDmg > 0 ? mChallengeDmg : GetProjectileDef().mDamage) + mChallengeStack;
 		theZombie->TakeDamage(aDmg, aDamageFlags);
 		// ChallengeMod: dan dau 4 nong thoi mien ke dich (tru boss)
 		if (mChallengeHypno && !theZombie->mDead && !theZombie->IsDeadOrDying() && !theZombie->mMindControlled && theZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
@@ -860,6 +902,19 @@ void Projectile::DoImpact(Zombie* theZombie)
 		if (mChallengeChill > 0 && !theZombie->mDead && !theZombie->IsDeadOrDying() && theZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
 		{
 			theZombie->mChilledCounter = std::max(theZombie->mChilledCounter, mChallengeChill);
+		}
+		// ChallengeMod: dau sau split ban dan lua (xoa cham + them dame + hieu ung lua)
+		if (mChallengeBurn > 0 && !theZombie->mDead && !theZombie->IsDeadOrDying() && theZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
+		{
+			theZombie->RemoveColdEffects();
+			theZombie->TakeDamage(mChallengeBurn, aDamageFlags);
+			Reanimation* aBurnReanim = mApp->AddReanimation(static_cast<float>(theZombie->mX) + 38.0f, static_cast<float>(theZombie->mY) - 20.0f, mRenderOrder + 1, ReanimationType::REANIM_JALAPENO_FIRE);
+			if (aBurnReanim)
+			{
+				aBurnReanim->mAnimTime = 0.25f;
+				aBurnReanim->mAnimRate = 24.0f;
+				aBurnReanim->OverrideScale(0.4f, 0.4f);
+			}
 		}
 		// ChallengeMod: meo kill hoi 1/15 refresh cho goi cattail (15 con la day)
 		if (mChallengeCattail && (theZombie->mDead || theZombie->IsDeadOrDying()) && mBoard && mBoard->mSeedBank)
@@ -875,19 +930,30 @@ void Projectile::DoImpact(Zombie* theZombie)
 				}
 			}
 		}
-		// ChallengeMod: pea co ti le day lui + gay choang (repeater ban doi nen proc nhieu hon)
+		// ChallengeMod v17: pea 1+2 nong chong dung hinh - knock & stun chung CD, bo qua phase dac biet
 		if (mProjectileType == ProjectileType::PROJECTILE_PEA && !theZombie->mDead && !theZombie->IsDeadOrDying())
 		{
-			if (theZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
+			if (theZombie->mZombieType != ZombieType::ZOMBIE_BOSS
+				&& theZombie->mZombieHeight == ZombieHeight::HEIGHT_ZOMBIE_NORMAL
+				&& !theZombie->mBlowingAway
+				&& theZombie->mZombiePhase != ZombiePhase::PHASE_POLEVAULTER_IN_VAULT
+				&& theZombie->mZombiePhase != ZombiePhase::PHASE_BUNGEE_DIVING
+				&& theZombie->mZombiePhase != ZombiePhase::PHASE_RISING_FROM_GRAVE)
 			{
-				if (Rand(100) < ChallengeTune::PEA_KNOCK_PCT)
+				if (theZombie->mChallengeStunCD <= 0 && Rand(100) < ChallengeTune::PEA_KNOCK_PCT)
+				{
 					theZombie->mPosX += ChallengeTune::PEA_KNOCK_PX;
-				if (Rand(100) < ChallengeTune::PEA_STUN_PCT && theZombie->mButteredCounter <= 0)
+					mApp->AddPvzpParticle(static_cast<float>(theZombie->mX) + 40.0f, static_cast<float>(theZombie->mY) + 40.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_STAR_SPLAT);
+					theZombie->mChallengeStunCD = ChallengeTune::PEA_KNOCK_CD;
+				}
+				if (theZombie->mChallengeStunCD <= 0 && Rand(100) < ChallengeTune::PEA_STUN_PCT && theZombie->mButteredCounter <= 0)
 				{
 					theZombie->ApplyButter();
 					if (theZombie->mButteredCounter > 0)
 					{
 						theZombie->mButteredCounter = std::min(theZombie->mButteredCounter, ChallengeTune::PEA_STUN_TICKS);
+						theZombie->mChallengeStunCD = ChallengeTune::PEA_STUN_IMMUNE;
+						mApp->AddPvzpParticle(static_cast<float>(theZombie->mX) + 40.0f, static_cast<float>(theZombie->mY) + 40.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_BUTTER_SPLAT);
 					}
 				}
 			}
@@ -896,7 +962,10 @@ void Projectile::DoImpact(Zombie* theZombie)
 		if (mChallengeKnockPx > 0.0f && !theZombie->mDead && !theZombie->IsDeadOrDying())
 		{
 			if (theZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
+			{
 				theZombie->mPosX += mChallengeKnockPx;
+				mApp->AddPvzpParticle(static_cast<float>(theZombie->mX) + 40.0f, static_cast<float>(theZombie->mY) + 40.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_STAR_SPLAT);
+			}
 		}
 	}
 	float aLastPosX = mPosX - mVelX;

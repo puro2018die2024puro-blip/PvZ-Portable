@@ -1340,11 +1340,12 @@ void Board::InitLevel()
 	mLevel = mApp->IsAdventureMode() ? mApp->mPlayerInfo->mLevel : 0;
 	PickBackground();
 	InitZombieWaves();
-	// ---- ChallengeMod: ban ngay (map>=2) moc san mo de an mo + thoi mien co dat dung ----
-	if (mApp->IsAdventureMode() && !StageIsNight() && mLevel >= 2)
+	// ---- ChallengeMod v18: mo ban ngay (map>=2) NHUNG bo qua man dac biet 5/10 moi map + man bang chuyen (belt ko cho cay an mo) ----
+	bool aIsSpecialStage = (mLevel % 10 == 5) || (mLevel % 10 == 0); // 5/10/15/20/25/30/35/40/45/50
+	if (mApp->IsAdventureMode() && !StageIsNight() && mLevel >= 2 && !aIsSpecialStage && !HasConveyorBeltSeedBank())
 	{
 		int aGraves = 0;
-		for (int i = 0; i < 40 && aGraves < ChallengeTune::DAY_GRAVES; i++)
+		for (int i = 0; i < ChallengeTune::DAY_GRAVE_TRIES && aGraves < ChallengeTune::DAY_GRAVES; i++)
 		{
 			int aCol = 4 + Sexy::Rand(5);
 			int aRow = Sexy::Rand(6);

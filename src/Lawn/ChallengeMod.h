@@ -93,11 +93,11 @@ namespace ChallengeTune
 
 	// Cay
 	constexpr int PEA_DMG = 25;
-	constexpr int PEA_KNOCK_PCT = 15;
-	constexpr float PEA_KNOCK_PX = 15.0f;
-	constexpr int PEA_STUN_PCT = 5;            // 5% (neff tu 10: repeater ban doi de chain-stun)
-	constexpr int PEA_STUN_TICKS = 30;         // choang 0.3s (neff tu 0.5s)
-	// (BO co che mien nhiem choang theo yeu cau user 02/12 - xoa PEA_STUN_IMMUNE)
+	constexpr int PEA_KNOCK_PCT = 10;          // v17: 15->10 (pea 1+2 nong spam knock gay dung hinh)
+	constexpr float PEA_KNOCK_PX = 10.0f;      // v17: 15->10 (day nhe hon)
+	constexpr int PEA_KNOCK_CD = 45;           // v17: knock xong mien 0.45s (chung CD voi stun)
+	constexpr int PEA_STUN_PCT = 5;            // giu 5%
+	constexpr int PEA_STUN_TICKS = 30;         // choang 0.3s
 	constexpr int PEA_DEATHSPAWN_PCT = 30;
 	constexpr float PUFF_KNOCK_PX = 80.0f;      // nam lun ban day lui 1 o
 	constexpr int PEA_SPAWN_HP = 250;          // zombie dau sinh ra heu yeu
@@ -172,8 +172,8 @@ namespace ChallengeTune
 	constexpr int ICE_TRAIL_PERIOD = 150;      // (khong dung nua)
 	constexpr int ICE_TRAIL_COUNTER = 1500;    // (khong dung nua)
 
-	// Bang chuyen adventure (1-10/2-10/3-5/3-10/4-10/5-5/5-10): chay nhanh gap 2 lan
-	constexpr int CONVEYOR_FAST_X100 = 50;     // dem counter nhan 50% -> ra cay nhanh gap doi
+	// Bang chuyen adventure (1-10/2-10/3-5/3-10/4-10/5-5/5-10): chay nhanh gap 4 lan (v18, user yeu cau tang toc)
+	constexpr int CONVEYOR_FAST_X100 = 25;     // dem counter nhan 25% -> ra cay nhanh gap 4
 
 	// ---- Map be boi (y tuong ChatGPT, da can bang) ----
 	// La beo: bat tu (tru xeng), gia 0, hoi 0
@@ -235,4 +235,17 @@ namespace ChallengeTune
 	constexpr int PUMPKIN_MAX_HP = 1000000000; // tran tranh tran so
 	constexpr int PLANTERN_GROW_X100 = 110;    // neu ben trong la den long: +10% moi 15s
 	constexpr int PLANTERN_GROW_TICKS = 1500;
+	constexpr int FLAG_SUN_DRAIN = 100;        // co bien the: tru 100 sun moi dot
+	constexpr int FLAG_SUN_DRAIN_TICKS = 500;  // moi 5s tru 1 lan
+	constexpr int FLAG_CRUSH_DMG = 1800;       // co bien the de chet cay truoc mat
+	constexpr int SPLIT_EXTRA_PEAS = 6;        // dau truoc: them 6 vien (tong 7 nhu 3 nong)
+	constexpr int SPLIT_BACK_DMG = 50;         // dau sau: dan lua +50 dame + xoa cham
+	constexpr int STAR_HOMING_TICKS = 500;     // khe: dan tu duoi 5s
+	constexpr int FUME_KNOCK_PX = 40;          // nam beo (fume) phun day lui nhe
+	constexpr int SHROOM_STACK_BONUS = 2;      // nam lun/nuoc: +2 dame moi phat ban
+	constexpr int SHROOM_STACK_CAP = 40;        // tran tich noi tai
+	constexpr int PEA_STUN_IMMUNE = 150;       // pea gay choang xong mien 1.5s (chong khoa cung)
+	constexpr int GRAVEBUSTER_EAT_TICKS = 250; // v17: an nhanh hon (cu 400 cung) de thay ro tren pool/suong/mai
+	constexpr float GRAVEBUSTER_SCALE = 1.2f;  // v17: phong to 1.2x cho de thay map 3+
+	constexpr int DAY_GRAVE_TRIES = 200;       // v17: thu 200 lan (cu 40) de du 5 mo tren pool co nuoc
 }

@@ -394,6 +394,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		{
 			aBodyReanim->SetFramesForLayer("anim_land");
 			aBodyReanim->mLoopType = ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD;
+			aBodyReanim->OverrideScale(ChallengeTune::GRAVEBUSTER_SCALE, ChallengeTune::GRAVEBUSTER_SCALE); // v17: to ro tren pool/suong/mai (map 3+)
 
 			mState = PlantState::STATE_GRAVEBUSTER_LANDING;
 			mApp->PlayFoley(FoleyType::FOLEY_GRAVEBUSTERCHOMP);
@@ -996,6 +997,8 @@ void Plant::StarFruitFire()
 		Projectile* aProjectile = mBoard->AddProjectile(mX + 25, mY + 25, mRenderOrder - 1, mRow, ProjectileType::PROJECTILE_STAR);
 		aProjectile->mDamageRangeFlags = GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY);
 		aProjectile->mMotionType = ProjectileMotion::MOTION_STAR;
+		aProjectile->mChallengeHoming = true;
+		aProjectile->mChallengeLife = ChallengeTune::STAR_HOMING_TICKS;
 
 		switch (i)
 		{
@@ -1233,7 +1236,7 @@ void Plant::UpdateGraveBuster()
 		if (mApp->ReanimationGet(mBodyReanimID)->mLoopCount > 0)
 		{
 			PlayBodyReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 10, 12.0f);
-			mStateCountdown = 400;
+			mStateCountdown = ChallengeTune::GRAVEBUSTER_EAT_TICKS; // v17: 250, an nhanh hon
 			mState = PlantState::STATE_GRAVEBUSTER_EATING;
 			AddAttachedParticle(mX + 40, mY + 40, mRenderOrder + 4, ParticleEffect::PARTICLE_GRAVE_BUSTER);
 		}
@@ -1498,6 +1501,7 @@ void Plant::UpdateScaredyShroom()
 				if (abs(aZombie->mRow - mRow) > 1 || abs(aZombie->mX - mX) > 120)
 					continue;
 				aZombie->TakeDamage(ChallengeTune::SCAREDY_STUN_DMG, aDamageRangeFlags);
+				mApp->AddPvzpParticle(static_cast<float>(aZombie->mX) + 40.0f, static_cast<float>(aZombie->mY) + 40.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_PUFFSHROOM_MUZZLE);
 				if (aZombie->mDead || aZombie->IsDeadOrDying())
 					continue;
 				if (aZombie->mButteredCounter <= 0)
@@ -1990,6 +1994,7 @@ void Plant::UpdateChomper()
 			{
 				// ChallengeMod: can gay 300 dame + day lui + choang, KHONG nuot/nhai (can xong san sang can tiep)
 				aZombie->TakeDamage(ChallengeTune::CHOMPER_BITE_DMG, 0U);
+				mApp->AddPvzpParticle(static_cast<float>(aZombie->mX) + 40.0f, static_cast<float>(aZombie->mY) + 40.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_DUST_SQUASH);
 				aZombie->mPosX += ChallengeTune::CHOMPER_KNOCK_PX;
 				aZombie->mX = static_cast<int>(aZombie->mPosX);
 				if (!aZombie->mDead && !aZombie->IsDeadOrDying() && aZombie->mButteredCounter <= 0)
@@ -4891,6 +4896,16 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 			if (aZombie->mDead || aZombie->IsDeadOrDying())
 				aDying[aDyingCount++] = mBoard->ZombieGetID(aZombie);
 		}
+		// ChallengeMod: nam beo phun day lui nhe hang truoc
+		for (Zombie* aFumeZ : mBoard->mZombies)
+		{
+			if (aFumeZ->mDead || aFumeZ->IsDeadOrDying() || aFumeZ->mRow != mRow)
+				continue;
+			if (aFumeZ->mZombieType == ZombieType::ZOMBIE_BOSS)
+				continue;
+			if (aFumeZ->mX > mX && aFumeZ->mX - mX < 250)
+				aFumeZ->mPosX += static_cast<float>(ChallengeTune::FUME_KNOCK_PX);
+		}
 		DoRowAreaDamage(20 + aBonus, 2U);
 		for (Zombie* aZombie : mBoard->mZombies)
 		{
@@ -4969,6 +4984,11 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 	default:
 		PVZP_ASSERT(false);
 		break;
+	}
+	// ChallengeMod: dau truoc split ban dan bang (cham + cham la)
+	if (mSeedType == SeedType::SEED_SPLITPEA && thePlantWeapon == PlantWeapon::WEAPON_PRIMARY)
+	{
+		aProjectileType = ProjectileType::PROJECTILE_SNOWPEA;
 	}
 	if (mSeedType == SeedType::SEED_KERNELPULT && thePlantWeapon == PlantWeapon::WEAPON_SECONDARY)
 	{
@@ -5113,6 +5133,35 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 
 	Projectile* aProjectile = mBoard->AddProjectile(aOriginX, aOriginY, mRenderOrder - 1, theRow, aProjectileType);
 	aProjectile->mDamageRangeFlags = GetDamageRangeFlags(thePlantWeapon);
+	// ChallengeMod: split 2 dau - truoc dan bang xuyen + de them 6 vien, sau dan lua dot chay
+	if (mSeedType == SeedType::SEED_SPLITPEA)
+	{
+		if (thePlantWeapon == PlantWeapon::WEAPON_PRIMARY)
+		{
+			aProjectile->mChallengePierce = ChallengeTune::THREEPEATER_PIERCE;
+			aProjectile->mChallengePierceID = ZombieID::ZOMBIEID_NULL;
+			for (int i = 0; i < ChallengeTune::SPLIT_EXTRA_PEAS; i++)
+			{
+				Projectile* aExtra = mBoard->AddProjectile(aOriginX - 20 * (i + 1), aOriginY, mRenderOrder - 1, theRow, ProjectileType::PROJECTILE_PEA);
+				if (aExtra)
+				{
+					aExtra->mDamageRangeFlags = aProjectile->mDamageRangeFlags;
+					aExtra->mChallengePierce = ChallengeTune::THREEPEATER_PIERCE;
+					aExtra->mChallengePierceID = ZombieID::ZOMBIEID_NULL;
+				}
+			}
+		}
+		else
+		{
+			aProjectile->mChallengeBurn = ChallengeTune::SPLIT_BACK_DMG;
+		}
+	}
+	// ChallengeMod: nam lun / nam bien tich noi tai +dame moi phat ban
+	if ((mSeedType == SeedType::SEED_PUFFSHROOM || mSeedType == SeedType::SEED_SEASHROOM) && mChallengeT3 < 1000000)
+	{
+		mChallengeT3++;
+		aProjectile->mChallengeStack = std::min(ChallengeTune::SHROOM_STACK_CAP, mChallengeT3 * ChallengeTune::SHROOM_STACK_BONUS);
+	}
 	// ChallengeMod: dan dau 3 nong xuyen toi da 3 con
 	if (mSeedType == SeedType::SEED_THREEPEATER && aProjectileType == ProjectileType::PROJECTILE_PEA)
 	{
@@ -5537,6 +5586,12 @@ void Plant::Die()
 			if (std::abs(aZCol - mPlantCol) > 1)
 				continue;
 			aZombie->TakeDamage(ChallengeTune::TALLNUT_DEATH_DMG, aDamageRangeFlags);
+			if (!aZombie->mDead && !aZombie->IsDeadOrDying() && aZombie->mButteredCounter <= 0)
+			{
+				aZombie->ApplyButter();
+				if (aZombie->mButteredCounter > 0)
+					aZombie->mButteredCounter = std::min(aZombie->mButteredCounter, ChallengeTune::WALLNUT_DEATH_STUN);
+			}
 		}
 		mApp->AddPvzpParticle(mX + 40, mY + 80, mRenderOrder + 1, ParticleEffect::PARTICLE_DUST_SQUASH);
 		mBoard->ShakeBoard(1, 4);
