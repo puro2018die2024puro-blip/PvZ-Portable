@@ -25,6 +25,7 @@
 #include "Cutscene.h"
 #include "Projectile.h"
 #include "ChallengeMod.h"
+#include "SeedPacket.h"
 #include "../LawnApp.h"
 #include "../Resources.h"
 #include "../GameConstants.h"

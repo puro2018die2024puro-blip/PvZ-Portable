@@ -102,8 +102,8 @@ namespace ChallengeTune
 	constexpr float PUFF_KNOCK_PX = 80.0f;      // nam lun ban day lui 1 o
 	constexpr int PEA_SPAWN_HP = 250;          // zombie dau sinh ra heu yeu
 	constexpr int SUN_TRICKLE_TICKS = 100;     // 1s
-	constexpr int SUN_TRICKLE_AMOUNT = 2;      // +2 sun/s (skill sunflower da bo theo yeu cau user)
-	constexpr int SUN_TRICKLE_BONUS = 10;      // noi tai 5 cay: +10 sun/s khi du 5 cay cung hang/cot
+	constexpr int SUN_TRICKLE_AMOUNT = 12;      // +2 sun/s (skill sunflower da bo theo yeu cau user)
+	constexpr int SUN_TRICKLE_BONUS = 100;      // noi tai 5 cay: +10 sun/s khi du 5 cay cung hang/cot
 	constexpr int SUN_LINE_COUNT = 5;          // nguong kich hoat noi tai sunflower
 	constexpr int CHERRY_DMG = 1800;
 	constexpr int CHERRY_RADIUS = 150;         // 3x3
@@ -231,6 +231,7 @@ namespace ChallengeTune
 	constexpr int PLANTERN_STUN = 500;         // cham la choang 5s + day 2 o
 	constexpr float PLANTERN_PUSH_PX = 160.0f;  // day lui 2 o
 	constexpr int PUMPKIN_GROW_X100 = 102;     // bi ngo + cay trong: +2% mau toi da moi giay
+	constexpr int PUMPKIN_TAKE_X100 = 25;      // bi ngo chi nhan 25% dame (giam 75%)
 	constexpr int PUMPKIN_MAX_HP = 1000000000; // tran tranh tran so
 	constexpr int PLANTERN_GROW_X100 = 110;    // neu ben trong la den long: +10% moi 15s
 	constexpr int PLANTERN_GROW_TICKS = 1500;

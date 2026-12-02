@@ -4516,10 +4516,10 @@ int Plant::GuardDamage(Plant* aVictim, int theDamage)
 	if (aVictim == nullptr || aVictim->mBoard == nullptr || theDamage <= 0)
 		return theDamage;
 	if (aVictim->mSeedType == SeedType::SEED_PUMPKINSHELL)
-		return std::max(1, (int)(theDamage * ChallengeTune::PUMPKIN_TAKE_X100 / 100.0f));
+		return std::max(1, theDamage * ChallengeTune::PUMPKIN_TAKE_X100 / 100);
 	Plant* aPumpkin = aVictim->mBoard->GetTopPlantAt(aVictim->mPlantCol, aVictim->mRow, PlantPriority::TOPPLANT_ONLY_PUMPKIN);
 	if (aPumpkin != nullptr && !aPumpkin->mDead)
-		return std::max(1, (int)(theDamage * ChallengeTune::PUMPKIN_TAKE_X100 / 100.0f));
+		return std::max(1, theDamage * ChallengeTune::PUMPKIN_TAKE_X100 / 100);
 	return theDamage;
 }
 
