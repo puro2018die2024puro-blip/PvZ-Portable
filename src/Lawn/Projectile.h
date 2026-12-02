@@ -68,6 +68,8 @@ public:
 	bool                    mOnHighGround;
 	int32_t                 mDamageRangeFlags;
 	int32_t                 mHitTorchwoodGridX;
+	int32_t                 mChallengePierce;     // dan xuyen: so zombie con lai co the xuyen qua
+	ZombieID                mChallengePierceID;   // zombie vua trung (tranh trung lap 2 lan)
 	AttachmentID            mAttachmentID;
 	float                   mCobTargetX;
 	int32_t                 mCobTargetRow;

@@ -74,6 +74,8 @@ void Projectile::ProjectileInitialize(int theX, int theY, int theRenderOrder, in
 	mAccZ = 0.0f;
 	mShadowY = mBoard->GridToPixelY(aGridX, theRow) + 67.0f;
 	mHitTorchwoodGridX = -1;
+	mChallengePierce = 0;
+	mChallengePierceID = ZombieID::ZOMBIEID_NULL;
 	mMotionType = ProjectileMotion::MOTION_STRAIGHT;
 	mFrame = 0;
 	mNumFrames = 1;
@@ -234,6 +236,9 @@ Zombie* Projectile::FindCollisionTarget()
 	for (Zombie* aZombie : mBoard->mZombies)
 	{
 		if (aZombie->mDead)
+			continue;
+		// ChallengeMod: dan xuyen bo qua zombie vua trung (tranh trung lap)
+		if (mChallengePierceID != ZombieID::ZOMBIEID_NULL && mBoard->ZombieGetID(aZombie) == mChallengePierceID)
 			continue;
 		if ((aZombie->mZombieType == ZombieType::ZOMBIE_BOSS || aZombie->mRow == mRow) && aZombie->EffectedByDamage(static_cast<unsigned int>(mDamageRangeFlags)))
 		{
@@ -948,6 +953,15 @@ void Projectile::DoImpact(Zombie* theZombie)
 		{
 			mApp->AddPvzpParticle(aSplatPosX, aSplatPosY, mRenderOrder + 1, aEffect);
 		}
+	}
+
+	// ChallengeMod: dan dau 3 nong xuyen qua toi da N con thay vi bien mat
+	if (theZombie && mProjectileType == ProjectileType::PROJECTILE_PEA && mChallengePierce > 0)
+	{
+		mChallengePierce--;
+		mChallengePierceID = mBoard->ZombieGetID(theZombie);
+		mPosX += 30.0f; // day dan ve truoc de thoat khoi zombie vua trung
+		return;
 	}
 
 	Die();

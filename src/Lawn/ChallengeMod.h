@@ -39,6 +39,15 @@ enum ChallengeZombieMark : int32_t
 	CHALLENGE_MARK_BACKUP_HEAL = 2,       // hoi phuc: dung im hoi 2%/s cho mua
 	// ZOMBIE_FOOTBALL + variant
 	CHALLENGE_MARK_COIN = 1,              // dau xu: an xa 2 o + di xuyen cay gan
+	// ZOMBIE_ZAMBONI + variant
+	CHALLENGE_MARK_ZAMBONI_BLACK = 1,    // den: toc do ban tho + de 4 o + chi rai/may cat co can duoc
+	CHALLENGE_MARK_ZAMBONI_ICE = 2,      // dau nam bang: spawn dong bang cay 3x5
+	// ZOMBIE_SNORKEL + variant
+	CHALLENGE_MARK_SNORKEL_GRAVE = 1,    // tho lan: spawn goi 7 mo
+	CHALLENGE_MARK_SNORKEL_GRAVEHEAD = 2,// dau mo: 1 mau + 15 mo + mo lien tuc goi
+	// ZOMBIE_DOLPHIN_RIDER + variant
+	CHALLENGE_MARK_DOLPHIN_CLEAR = 1,    // ca heo: spawn xoa sach dan
+	CHALLENGE_MARK_DOLPHIN_PEAHEAD = 2,  // dau peashooter: spawn goi 5 con
 };
 
 // ---- Dac ta che do thuong (thay doi o day de can bang lai) ----
@@ -141,4 +150,42 @@ namespace ChallengeTune
 	// Den bang: vet bang chan trong cay
 	constexpr int ICE_TRAIL_PERIOD = 150;      // moi 1.5s tha 1 vet
 	constexpr int ICE_TRAIL_COUNTER = 1500;    // vet ton tai 15s
+
+	// ---- Map be boi (y tuong ChatGPT, da can bang) ----
+	// La beo: bat tu (tru xeng), gia 0, hoi 0
+	constexpr int LILY_HP = 30000;             // coi nhu bat tu tru xeng
+	// Bi dao: de 3x3 + choang + hat vang ra sau 3 o
+	constexpr int SQUASH_DMG = 1800;
+	constexpr int SQUASH_STUN_TICKS = 300;     // choang 3s
+	constexpr float SQUASH_KNOCK_PX = 240.0f;  // hat lui 3 o
+	// Rong bien: +100 sun moi lan keo
+	constexpr int TANGLE_SUN = 100;
+	// Dau 3 nong: dan xuyen toi da 3 con
+	constexpr int THREEPEATER_PIERCE = 3;
+	// Goc lua: aura 3x3 dot chay
+	constexpr int TORCH_AURA_PERIOD = 100;      // moi 1s dot 1 lan
+	constexpr int TORCH_AURA_DMG = 20;
+	// Oc cho cao: trong gay choang 5s, bi an choang 0.75s, chet hoa bi dao
+	constexpr int TALLNUT_PLANT_STUN = 500;    // 5s
+	constexpr int TALLNUT_EAT_STUN = 75;        // 0.75s
+	constexpr int TALLNUT_DEATH_DMG = 1800;    // dame bi dao khi chet
+	// Ot: cham toan map 20s
+	constexpr int JALAPENO_SLOW = 2000;
+	// Rai (spikeweed): 25% choang / 25% day lui / 25% cham / 25% dong bang
+	constexpr int SPIKE_STUN_TICKS = 75;        // choang 0.75s
+	constexpr float SPIKE_KNOCK_PX = 40.0f;    // day lui nua o
+	constexpr int SPIKE_CHILL_TICKS = 1000;    // cham 10s
+	// Xe zamboni: de 4 o phia truoc
+	constexpr int ZAMBONI_CRUSH_AHEAD = 4;
+	constexpr float ZAMBONI_BLACK_SPD = 8.0f;  // toc do ban tho (~1s qua man hinh)
+	// Dau nam bang: dong bang cay 3x5
+	constexpr int ZAMBONI_ICE_FREEZE = 500;    // dung hinh 5s
+	constexpr int ZAMBONI_ICE_SLOW = 1500;     // cham 15s
+	// Tho lan: mo + goi lien tuc
+	constexpr int SNORKEL_GRAVES = 7;
+	constexpr int SNORKEL_GRAVEHEAD_GRAVES = 15;
+	constexpr int SNORKEL_GRAVEHEAD_HP = 1;
+	constexpr int SNORKEL_SUMMON_PERIOD = 1500;// moi 15s mo nha 1 con
+	// Ca heo: bien the dau goi 5 con
+	constexpr int DOLPHIN_SUMMON_COUNT = 5;
 }
