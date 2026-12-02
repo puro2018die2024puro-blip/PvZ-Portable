@@ -174,6 +174,10 @@ namespace ChallengeTune
 
 	// Bang chuyen adventure (1-10/2-10/3-5/3-10/4-10/5-5/5-10): chay nhanh gap 4 lan (v18, user yeu cau tang toc)
 	constexpr int CONVEYOR_FAST_X100 = 25;     // dem counter nhan 25% -> ra cay nhanh gap 4
+	// v19: game kho + nhanh hon (user: zombie it + cham nhu rua)
+	constexpr int WAVE_POINTS_X100 = 150;      // diem zombie moi wave adventure x1.5 -> dong hon ~50%
+	constexpr int GLOBAL_SPEED_X100 = 140;     // toc do di chuyen tat ca zombie x1.4 (tru boss/zamboni den)
+	constexpr int FIRST_WAVE_TICKS = 1200;     // dot dau ra sau 12s (cu 18s)
 
 	// ---- Map be boi (y tuong ChatGPT, da can bang) ----
 	// La beo: bat tu (tru xeng), gia 0, hoi 0

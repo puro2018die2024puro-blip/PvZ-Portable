@@ -2267,6 +2267,12 @@ void Zombie::PickRandomSpeed()
 		else if (mZombieType == ZombieType::ZOMBIE_ZAMBONI && mChallengeN == CHALLENGE_MARK_ZAMBONI_BLACK)
 			mVelX = ChallengeTune::ZAMBONI_BLACK_SPD; // den: toc do ban tho, khong bien thien
 	}
+	// ---- ChallengeMod v19: tang toc toan cuc (user: zombie cham nhu rua; tru boss/zamboni den giu nguyen) ----
+	if (mZombieType != ZombieType::ZOMBIE_BOSS
+		&& !(mZombieType == ZombieType::ZOMBIE_ZAMBONI && mChallengeN == CHALLENGE_MARK_ZAMBONI_BLACK))
+	{
+		mVelX = mVelX * static_cast<float>(ChallengeTune::GLOBAL_SPEED_X100) / 100.0f;
+	}
 	UpdateAnimSpeed();
 }
 

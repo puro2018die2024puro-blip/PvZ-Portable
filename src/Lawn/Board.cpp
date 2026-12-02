@@ -689,6 +689,14 @@ void Board::PickZombieWaves()
 			aZombiePoints *= 2;
 		}
 
+		// ChallengeMod v19: tang mat do adventure (them % diem moi wave)
+		if (mApp->IsAdventureMode())
+		{
+			aZombiePoints = aZombiePoints * ChallengeTune::WAVE_POINTS_X100 / 100;
+			if (aZombiePoints < 2)
+				aZombiePoints = 2;
+		}
+
 		// Newly introduced zombies have fixed spawns in specific waves
 		if (aIntroZombieType != ZombieType::ZOMBIE_INVALID && aIntroZombieType != ZombieType::ZOMBIE_DUCKY_TUBE)
 		{
@@ -1212,6 +1220,9 @@ void Board::InitZombieWaves()
 	else
 	{
 		mZombieCountDown = ZOMBIE_COUNTDOWN_FIRST_WAVE;
+		// ChallengeMod v19: dot dau ra nhanh hon o adventure
+		if (mApp->IsAdventureMode())
+			mZombieCountDown = ChallengeTune::FIRST_WAVE_TICKS;
 	}
 
 	mZombieHealthWaveStart = 0;
