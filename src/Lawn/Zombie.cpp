@@ -3066,7 +3066,7 @@ void Zombie::UpdateZombieJackInTheBox()
 				int aPlantsInBlast = 0;
 				for (Plant* aPlant : mBoard->mPlants)
 				{
-					if (!aPlant->mDead && mBoard->GetCircleRectOverlap(aPosX, aPosY, JACK_IN_THE_BOX_PLANT_RADIUS, aPlant->GetPlantRect()))
+					if (!aPlant->mDead && GetCircleRectOverlap(aPosX, aPosY, JACK_IN_THE_BOX_PLANT_RADIUS, aPlant->GetPlantRect()))
 						aPlantsInBlast++;
 				}
 				mBoard->KillAllPlantsInRadius(aPosX, aPosY, JACK_IN_THE_BOX_PLANT_RADIUS);
@@ -3133,7 +3133,7 @@ void Zombie::UpdateZombieGargantuar()
 					{
 						SquishAllInSquare(aPlant->mPlantCol, aPlant->mRow, ZombieAttackType::ATTACKTYPE_CHEW);
 						// ChallengeMod: gong vo cay gan nhat thi trieu hoi 1 zombie ngau nhien (tru ban than + boss)
-						static const ZombieType aGargPool[] = { ZombieType::ZOMBIE_NORMAL, ZombieType::ZOMBIE_FLAG, ZombieType::ZOMBIE_TRAFFIC_CONE, ZombieType::ZOMBIE_POLEVAULTER, ZombieType::ZOMBIE_PAIL, ZombieType::ZOMBIE_NEWSPAPER, ZombieType::ZOMBIE_SCREEN_DOOR, ZombieType::ZOMBIE_FOOTBALL, ZombieType::ZOMBIE_DANCER, ZombieType::ZOMBIE_JACK_IN_THE_BOX, ZombieType::ZOMBIE_POGO, ZombieType::ZOMBIE_LADDER };
+						static const ZombieType aGargPool[] = { ZombieType::ZOMBIE_NORMAL, ZombieType::ZOMBIE_FLAG, ZombieType::ZOMBIE_TRAFFIC_CONE, ZombieType::ZOMBIE_POLEVAULTER, ZombieType::ZOMBIE_PAIL, ZombieType::ZOMBIE_NEWSPAPER, ZombieType::ZOMBIE_DOOR, ZombieType::ZOMBIE_FOOTBALL, ZombieType::ZOMBIE_DANCER, ZombieType::ZOMBIE_JACK_IN_THE_BOX, ZombieType::ZOMBIE_POGO, ZombieType::ZOMBIE_LADDER };
 						Zombie* aSummon = mBoard->AddZombieInRow(aGargPool[Sexy::Rand(12)], mRow, mFromWave);
 						if (aSummon)
 						{

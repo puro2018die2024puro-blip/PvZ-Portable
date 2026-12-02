@@ -102,8 +102,8 @@ namespace ChallengeTune
 	constexpr float PUFF_KNOCK_PX = 80.0f;      // nam lun ban day lui 1 o
 	constexpr int PEA_SPAWN_HP = 250;          // zombie dau sinh ra heu yeu
 	constexpr int SUN_TRICKLE_TICKS = 100;     // 1s
-	constexpr int SUN_TRICKLE_AMOUNT = 12;      // +2 sun/s (skill sunflower da bo theo yeu cau user)
-	constexpr int SUN_TRICKLE_BONUS = 100;      // noi tai 5 cay: +10 sun/s khi du 5 cay cung hang/cot
+	constexpr int SUN_TRICKLE_AMOUNT = 2;      // +2 sun/s (skill sunflower da bo theo yeu cau user)
+	constexpr int SUN_TRICKLE_BONUS = 10;      // noi tai 5 cay: +10 sun/s khi du 5 cay cung hang/cot
 	constexpr int SUN_LINE_COUNT = 5;          // nguong kich hoat noi tai sunflower
 	constexpr int CHERRY_DMG = 1800;
 	constexpr int CHERRY_RADIUS = 150;         // 3x3
