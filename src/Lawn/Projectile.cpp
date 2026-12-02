@@ -76,6 +76,7 @@ void Projectile::ProjectileInitialize(int theX, int theY, int theRenderOrder, in
 	mHitTorchwoodGridX = -1;
 	mChallengePierce = 0;
 	mChallengePierceID = ZombieID::ZOMBIEID_NULL;
+	mChallengeKnockPx = 0.0f;
 	mMotionType = ProjectileMotion::MOTION_STRAIGHT;
 	mFrame = 0;
 	mNumFrames = 1;
@@ -850,19 +851,22 @@ void Projectile::DoImpact(Zombie* theZombie)
 			{
 				if (Rand(100) < ChallengeTune::PEA_KNOCK_PCT)
 					theZombie->mPosX += ChallengeTune::PEA_KNOCK_PX;
-				if (Rand(100) < ChallengeTune::PEA_STUN_PCT && theZombie->mButteredCounter <= 0)
+				if (Rand(100) < ChallengeTune::PEA_STUN_PCT && theZombie->mButteredCounter <= 0 && theZombie->mChallengeStunCD <= 0)
 				{
 					theZombie->ApplyButter();
 					if (theZombie->mButteredCounter > 0)
+					{
 						theZombie->mButteredCounter = std::min(theZombie->mButteredCounter, ChallengeTune::PEA_STUN_TICKS);
+						theZombie->mChallengeStunCD = ChallengeTune::PEA_STUN_IMMUNE;
+					}
 				}
 			}
 		}
-		// ChallengeMod: nam lun ban day lui 1 o (100%, tru boss)
-		if (mProjectileType == ProjectileType::PROJECTILE_PUFF && !theZombie->mDead && !theZombie->IsDeadOrDying())
+		// ChallengeMod: chi dan do puff-shroom ban moi day lui 1 o (scaredy/sea la ho tro, khong day lui)
+		if (mChallengeKnockPx > 0.0f && !theZombie->mDead && !theZombie->IsDeadOrDying())
 		{
 			if (theZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
-				theZombie->mPosX += ChallengeTune::PUFF_KNOCK_PX;
+				theZombie->mPosX += mChallengeKnockPx;
 		}
 	}
 	float aLastPosX = mPosX - mVelX;

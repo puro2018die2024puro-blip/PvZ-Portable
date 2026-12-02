@@ -70,6 +70,7 @@ public:
 	int32_t                 mHitTorchwoodGridX;
 	int32_t                 mChallengePierce;     // dan xuyen: so zombie con lai co the xuyen qua
 	ZombieID                mChallengePierceID;   // zombie vua trung (tranh trung lap 2 lan)
+	float                   mChallengeKnockPx;    // day lui theo nguoi ban (chi puff-shroom set)
 	AttachmentID            mAttachmentID;
 	float                   mCobTargetX;
 	int32_t                 mCobTargetRow;
