@@ -1187,6 +1187,11 @@ bool Zombie::ChallengeIsGold() const
 }
 
 // Dat mau overlay de nhan dien bien the (overlay khong bi Draw ghi de moi frame)
+// Forward declarations (dinh nghia o duoi, sau PickRandomSpeed).
+static int ChallengeAliveCount(Board* aBoard);
+static void ChallengeForceVariant(Zombie* aZombie);
+static void ChallengeBungeeWave(Board* aBoard, int theFromWave);
+static void ChallengeGraveWave(Board* aBoard, int theFromWave);
 static void ChallengeTint(Zombie* aZombie, int theR, int theG, int theB, int theA)
 {
 	if (!aZombie || !aZombie->mBoard)
