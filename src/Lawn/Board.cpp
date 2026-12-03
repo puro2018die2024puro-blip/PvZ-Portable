@@ -1356,15 +1356,46 @@ void Board::InitLevel()
 	if (mApp->IsAdventureMode() && !StageIsNight() && mLevel >= 2 && !aIsSpecialStage && !HasConveyorBeltSeedBank())
 	{
 		int aGraves = 0;
+		int aMaxRow = StageHasRoof() ? 5 : 6; // v20: mai chi co 5 hang
 		for (int i = 0; i < ChallengeTune::DAY_GRAVE_TRIES && aGraves < ChallengeTune::DAY_GRAVES; i++)
 		{
 			int aCol = 4 + Sexy::Rand(5);
-			int aRow = Sexy::Rand(6);
+			int aRow = Sexy::Rand(aMaxRow);
 			if (CanAddGraveStoneAt(aCol, aRow))
 			{
 				AddAGraveStone(aCol, aRow);
 				aGraves++;
 			}
+		}
+		// v20: neu van thieu (o nuoc/ma) thi ep them vao o trong dau tien tim duoc
+		for (int aCol = 4; aCol < MAX_GRID_SIZE_X && aGraves < ChallengeTune::DAY_GRAVES; aCol++)
+		{
+			for (int aRow = 0; aRow < aMaxRow && aGraves < ChallengeTune::DAY_GRAVES; aRow++)
+			{
+				if (CanAddGraveStoneAt(aCol, aRow))
+				{
+					AddAGraveStone(aCol, aRow);
+					aGraves++;
+				}
+			}
+		}
+	}
+	// ---- ChallengeMod v21: su kien yeti - dem dem (map>=2, tru man dac biet) spawn 1 con thuong lon ----
+	if (mApp->IsAdventureMode() && StageIsNight() && mLevel >= 2 && !aIsSpecialStage)
+	{
+		int aYetiMaxRow = StageHasRoof() ? 5 : 6;
+		int aYetiRow = -1;
+		for (int i = 0; i < 20 && aYetiRow < 0; i++)
+		{
+			int aRow = Sexy::Rand(aYetiMaxRow);
+			if (mPlantRow[aRow] == PlantRowType::PLANTROW_POOL)
+				continue; // yeti khong boi, chi di bo hang dat
+			aYetiRow = aRow;
+		}
+		if (aYetiRow >= 0)
+		{
+			Zombie* aYeti = AddZombieInRow(ZombieType::ZOMBIE_YETI, aYetiRow, 0);
+			(void)aYeti; // ApplyChallengeVariantStats tu gan mark + toc + hen gio
 		}
 	}
 	if (aGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED || aGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||

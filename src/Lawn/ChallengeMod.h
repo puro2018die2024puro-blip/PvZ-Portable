@@ -27,9 +27,15 @@ enum ChallengeZombieMark : int32_t
 	// ZOMBIE_PAIL: base = healer; + variant (random 50/50)
 	CHALLENGE_MARK_REDEYE = 1,         // mat do: tank + hut dame + chan shock
 	CHALLENGE_MARK_GOLD = 2,           // vang: chuyen dame + bat tu khi con dan
+	CHALLENGE_MARK_POLEHEAL = 3,       // v20: xo gay sao: dung cot 7 hoi 3%/5s
 	// ZOMBIE_POLEVAULTER + variant
 	CHALLENGE_MARK_BLACKVAULT = 1,     // sao den: nhay 2 lan, keo dan theo
 	CHALLENGE_MARK_REDEYE_VAULT = 2,   // mat do: spawn nhay ngay, bay keo ca dan truot theo, chet 25% hoi sinh nhay lai
+	CHALLENGE_MARK_FIREVAULT = 3,      // v21: sao lua: nhay 1 lan, dot chay cay bi nhay qua (180 dame + lua), huy hieu ot
+	// ZOMBIE_POGO + variant
+	CHALLENGE_MARK_POGO_STEAL = 1,     // v21: trom sun: moi lan nhay qua cay trom 25 sun, toi da 3 lan roi an nhu thuong
+	// ZOMBIE_YETI (su kien dem)
+	CHALLENGE_MARK_YETI_EVENT = 1,     // v21: yeti thuong lon: dem dem spawn 1 con, ha trong 20s +1000 sun, het gio tu bien mat
 	// ZOMBIE_NEWSPAPER bien the 2
 	CHALLENGE_MARK_POISON = 2,            // doc: rut sun + goi du + mo khi rach bao
 	// ZOMBIE_FLAG bien the 3
@@ -173,11 +179,30 @@ namespace ChallengeTune
 	constexpr int ICE_TRAIL_COUNTER = 1500;    // (khong dung nua)
 
 	// Bang chuyen adventure (1-10/2-10/3-5/3-10/4-10/5-5/5-10): chay nhanh gap 4 lan (v18, user yeu cau tang toc)
-	constexpr int CONVEYOR_FAST_X100 = 25;     // dem counter nhan 25% -> ra cay nhanh gap 4
+	constexpr int CONVEYOR_FAST_X100 = 10;     // v20: dem counter nhan 10% -> ra cay nhanh gap 10 (user: belt chua nhanh)
 	// v19: game kho + nhanh hon (user: zombie it + cham nhu rua)
 	constexpr int WAVE_POINTS_X100 = 150;      // diem zombie moi wave adventure x1.5 -> dong hon ~50%
 	constexpr int GLOBAL_SPEED_X100 = 140;     // toc do di chuyen tat ca zombie x1.4 (tru boss/zamboni den)
 	constexpr int FIRST_WAVE_TICKS = 1200;     // dot dau ra sau 12s (cu 18s)
+	// v20: file fix cua user (10 muc)
+	constexpr int BUNGEE_MIN_COL = 4;          // du day chi trom/tha tu cot 4 (o thu 5) tro ve phia zombie
+	constexpr int FIREVAULT_BODY = 800;        // v21: sao lua mau
+	constexpr int FIREVAULT_SPD_X100 = 55;     // v21: sao lua toc 0.55 (nhu sao den)
+	constexpr int FIREVAULT_BURN_DMG = 180;    // v21: dot cay bi nhay qua (60 dame/s x 3s, don 1 lan)
+	constexpr int POGO_STEAL_BODY = 900;       // v21: pogo trom mau
+	constexpr int POGO_STEAL_SUN = 25;         // v21: trom 25 sun moi lan nhay qua cay
+	constexpr int POGO_STEAL_MAX = 3;          // v21: trom toi da 3 lan roi an nhu thuong
+	constexpr int YETI_BODY = 3000;            // v21: yeti su kien mau
+	constexpr int YETI_SPD_X100 = 90;          // v21: yeti chay nhanh 0.9
+	constexpr int YETI_TIMEOUT = 2000;         // v21: het 20s tu bien mat (khong thuong)
+	constexpr int YETI_REWARD = 1000;          // v21: ha yeti +1000 sun
+	constexpr int SPIKE_POP_MAX = 3;           // gai choc xe toi da 3 lan roi moi hong
+	constexpr int FIREPEA_HP_PCT = 5;          // dan lua +5% mau toi da zombie
+	constexpr int POLEHEAL_BODY = 2500;        // bien the xo gay sao: mau
+	constexpr int POLEHEAL_HELM = 2500;        // giap
+	constexpr int POLEHEAL_PERIOD = 500;       // hoi moi 5s
+	constexpr int POLEHEAL_PCT = 3;            // hoi 3% moi lan
+	constexpr int POLEHEAL_STOP_COL = 7;       // dung o cot 7 (o thu 2 tu phe zombie)
 
 	// ---- Map be boi (y tuong ChatGPT, da can bang) ----
 	// La beo: bat tu (tru xeng), gia 0, hoi 0

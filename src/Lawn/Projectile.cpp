@@ -903,11 +903,12 @@ void Projectile::DoImpact(Zombie* theZombie)
 		{
 			theZombie->mChilledCounter = std::max(theZombie->mChilledCounter, mChallengeChill);
 		}
-		// ChallengeMod: dau sau split ban dan lua (xoa cham + them dame + hieu ung lua)
+		// ChallengeMod v20: dan lua = dame goc + 5% mau toi da zombie
 		if (mChallengeBurn > 0 && !theZombie->mDead && !theZombie->IsDeadOrDying() && theZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
 		{
 			theZombie->RemoveColdEffects();
-			theZombie->TakeDamage(mChallengeBurn, aDamageFlags);
+			int aBurnTotal = mChallengeBurn + (theZombie->mBodyMaxHealth + theZombie->mHelmMaxHealth) * ChallengeTune::FIREPEA_HP_PCT / 100;
+			theZombie->TakeDamage(aBurnTotal, aDamageFlags);
 			Reanimation* aBurnReanim = mApp->AddReanimation(static_cast<float>(theZombie->mX) + 38.0f, static_cast<float>(theZombie->mY) - 20.0f, mRenderOrder + 1, ReanimationType::REANIM_JALAPENO_FIRE);
 			if (aBurnReanim)
 			{

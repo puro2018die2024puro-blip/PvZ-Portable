@@ -748,7 +748,10 @@ void Plant::DoRowAreaDamage(int theDamage, unsigned int theDamageFlags)
 					}
 					else
 					{
-						Die();
+						// ChallengeMod v20: gai choc xe toi da 3 lan roi moi hong (dame van multi-target)
+						mChallengeT3++;
+						if (mChallengeT3 >= ChallengeTune::SPIKE_POP_MAX)
+							Die();
 					}
 				}
 
@@ -1394,13 +1397,15 @@ void Plant::UpdateTanglekelp()
 
 		if (mStateCountdown == 0)
 		{
-			Die();
-
 			Zombie* aZombie = mBoard->ZombieTryToGet(mTargetZombieID);
 			if (aZombie)
 			{
 				aZombie->DieWithLoot();
 			}
+			// ChallengeMod v20: rong bien keo vo han - song tiep, san moc tiep
+			mTargetZombieID = ZombieID::ZOMBIEID_NULL;
+			mState = PlantState::STATE_NOTREADY;
+			mStateCountdown = 0;
 		}
 	}
 }
@@ -3463,7 +3468,8 @@ void Plant::UpdateShooting()
 			}
 		}
 	}
-	else if (mShootingCounter == 1)
+	// ChallengeMod v20: ba dau ban 3 lan/luot (moc counter 15/8/1)
+	else if (mShootingCounter == 1 || (mSeedType == SeedType::SEED_THREEPEATER && (mShootingCounter == 15 || mShootingCounter == 8)))
 	{
 		if (mSeedType == SeedType::SEED_THREEPEATER)
 		{
@@ -5569,8 +5575,8 @@ void Plant::Die()
 			aZombie->DieWithLoot();
 		}
 	}
-	// ChallengeMod: oc cho cao chet hoa thanh bi dao de 3x3
-	if (!mDead && IsOnBoard() && mSeedType == SeedType::SEED_TALLNUT && mBoard)
+	// ChallengeMod: oc cho cao chet hoa thanh bi dao de 3x3 (chi khi bi danh chet, xeng khong kich)
+	if (!mDead && IsOnBoard() && mSeedType == SeedType::SEED_TALLNUT && mBoard && mPlantHealth <= 0)
 	{
 		int aDamageRangeFlags = GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY);
 		for (Zombie* aZombie : mBoard->mZombies)

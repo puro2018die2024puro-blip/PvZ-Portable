@@ -1150,12 +1150,14 @@ void SeedBank::UpdateConveyorBelt()
 	mConveyorBeltCounter++;
 	if (mConveyorBeltCounter % CONVEYOR_SPEED == 0)
 	{
+		// ChallengeMod v20: belt cuon nhanh gap doi o adventure (user: belt chua nhanh)
+		int aStep = (mBoard && mBoard->mApp && mBoard->mApp->IsAdventureMode()) ? 2 : 1;
 		for (int i = 0; i < mNumPackets; i++)
 		{
 			SeedPacket* aSeedPacket = &mSeedPackets[i];
 			if (aSeedPacket->mOffsetX > 0)
 			{
-				aSeedPacket->mOffsetX = std::max(aSeedPacket->mOffsetX - 1, 0);
+				aSeedPacket->mOffsetX = std::max(aSeedPacket->mOffsetX - aStep, 0);
 			}
 		}
 
