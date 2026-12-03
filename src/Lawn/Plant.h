@@ -235,6 +235,8 @@ public:
 	void                    UpdateChallengeLantern(); // den long: sun + aura cham/day/choang + tang mau bi ngo
 	void                    UpdateChallengePumpkin(); // bi ngo + cay trong tang mau toi da
 	static int              GuardDamage(Plant* aVictim, int theDamage); // bi ngo giam 75% dame
+	static bool             sChallengeShovelDie; // v22: true luc xeng goi Die (de hoi sinh bank>6000 bo qua xeng)
+	static void             ChallengeLanternTeamBuff(Board* aBoard, int theBonus); // v22: moc 1000/5000 tat ca cay +mau
 	void                    UpdateShooter();
 	bool                    FindTargetAndFire(int theRow, PlantWeapon thePlantWeapon = PlantWeapon::WEAPON_PRIMARY);
 	void                    LaunchThreepeater();

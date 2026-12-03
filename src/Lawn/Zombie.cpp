@@ -1240,8 +1240,8 @@ static void ChallengeAttachBadge(Zombie* aZombie, ReanimationType theBadge)
 // ---- ChallengeMod v21: thong bao bien the moi 1 lan moi man (text ASCII cho chac font) ----
 static void ChallengeAnnounceOnce(Board* aBoard, int theSlot, const char* theMsg)
 {
-	static int aSeenLevel[3] = { -1, -1, -1 };
-	if (!aBoard || !theMsg || theSlot < 0 || theSlot > 2)
+	static int aSeenLevel[4] = { -1, -1, -1, -1 };
+	if (!aBoard || !theMsg || theSlot < 0 || theSlot > 3)
 		return;
 	if (aSeenLevel[theSlot] == aBoard->mLevel)
 		return;
@@ -1670,10 +1670,11 @@ void Zombie::ApplyChallengeVariantStats(bool theForce)
 			}
 			else
 			{
-				// Dau peashooter: spawn goi ngau nhien 5 con
+				// Dau peashooter: spawn goi ngau nhien 5 con TU MEP PHAI (v22: het backdoor moc giua san)
 				mChallengeN = CHALLENGE_MARK_DOLPHIN_PEAHEAD;
 				ChallengeTint(this, 60, 200, 60, 120);
 				ChallengeAttachBadge(this, ReanimationType::REANIM_PEASHOOTER); // ca dau = dau ha lan
+				ChallengeAnnounceOnce(mBoard, 3, "CA HEO GOI DAN - CHUNG DEN TU PHIA PHAI!");
 				if (mBoard)
 				{
 					static const ZombieType aPool[5] = { ZombieType::ZOMBIE_NORMAL, ZombieType::ZOMBIE_TRAFFIC_CONE,
@@ -1684,7 +1685,8 @@ void Zombie::ApplyChallengeVariantStats(bool theForce)
 						Zombie* aSpawned = mBoard->AddZombieInRow(aPool[Sexy::Rand(5)], aRow, mFromWave);
 						if (aSpawned)
 						{
-							aSpawned->mPosX = static_cast<float>(mX) + 40.0f * (i - 2);
+							// v22: moc o mep phai (cot 8) nhu dot thuong, khong moc giua san nua
+							aSpawned->mPosX = static_cast<float>(mBoard->GridToPixelX(8, aRow)) + 40.0f * (i - 2);
 							aSpawned->mX = static_cast<int>(aSpawned->mPosX);
 							ChallengeForceVariant(aSpawned);
 						}

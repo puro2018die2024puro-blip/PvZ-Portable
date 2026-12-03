@@ -4072,7 +4072,9 @@ void Board::MouseDownWithTool(int x, int y, int theClickCount, CursorType theCur
 		mPlantsShoveled++;
 		// ChallengeMod: xeng hoan 50% gia cay
 		AddSunMoney(Plant::GetCost(aPlant->mSeedType, aPlant->mImitaterType) * ChallengeTune::SHOVEL_REFUND_PCT / 100);
+		Plant::sChallengeShovelDie = true; // v22: danh dau de hoi sinh bank>6000 bo qua
 		aPlant->Die();
+		Plant::sChallengeShovelDie = false;
 
 		if (aPlant->mSeedType == SeedType::SEED_CATTAIL && GetTopPlantAt(aPlant->mPlantCol, aPlant->mRow, PlantPriority::TOPPLANT_ONLY_PUMPKIN))
 		{

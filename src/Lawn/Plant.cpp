@@ -72,7 +72,7 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_TORCHWOOD,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_TORCHWOOD,     .mPacketIndex = 29, .mSeedCost = 175, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "TORCHWOOD" },
 	{ .mSeedType = SeedType::SEED_TALLNUT,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_TALLNUT,       .mPacketIndex = 28, .mSeedCost = 125, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "TALL_NUT" },
 	{ .mSeedType = SeedType::SEED_SEASHROOM,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SEASHROOM,     .mPacketIndex = 39, .mSeedCost = 0,   .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SEA_SHROOM" },
-	{ .mSeedType = SeedType::SEED_PLANTERN,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PLANTERN,      .mPacketIndex = 38, .mSeedCost = 50,  .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "PLANTERN" },
+	{ .mSeedType = SeedType::SEED_PLANTERN,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PLANTERN,      .mPacketIndex = 38, .mSeedCost = 50,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "PLANTERN" }, // v22: hoi chieu = sunflower (cu 3000)
 	{ .mSeedType = SeedType::SEED_CACTUS,            .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CACTUS,        .mPacketIndex = 15, .mSeedCost = 125, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 300,  .mPlantName = "CACTUS" },
 	{ .mSeedType = SeedType::SEED_BLOVER,            .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_BLOVER,        .mPacketIndex = 18, .mSeedCost = 100, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "BLOVER" },
 	{ .mSeedType = SeedType::SEED_SPLITPEA,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SPLITPEA,      .mPacketIndex = 32, .mSeedCost = 125, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SPLIT_PEA" },
@@ -4523,6 +4523,26 @@ void Plant::BlowAwayFliers()
 
 // ChallengeMod: bi ngo giam 75% dame nhan vao (ban than hoac cay duoc bao ve)
 int Plant::GuardDamage(Plant* aVictim, int theDamage)
+
+// v22: co xeng dang xuc (de hoi sinh bank>6000 khong kich khi xeng)
+bool Plant::sChallengeShovelDie = false;
+
+// v22: moc bank 1000/5000: tat ca cay song +mau toi da + mau hien tai (bank giu nguyen)
+void Plant::ChallengeLanternTeamBuff(Board* aBoard, int theBonus)
+{
+	if (!aBoard || theBonus <= 0)
+		return;
+	for (Plant* aPlant : aBoard->mPlants)
+	{
+		if (!aPlant || aPlant->mDead)
+			continue;
+		long long aNewMax = (long long)aPlant->mPlantMaxHealth + theBonus;
+		if (aNewMax > ChallengeTune::PUMPKIN_MAX_HP)
+			aNewMax = ChallengeTune::PUMPKIN_MAX_HP;
+		aPlant->mPlantMaxHealth = (int)aNewMax;
+		aPlant->mPlantHealth = std::min(aPlant->mPlantMaxHealth, aPlant->mPlantHealth + theBonus);
+	}
+}
 {
 	if (aVictim == nullptr || aVictim->mBoard == nullptr || theDamage <= 0)
 		return theDamage;
@@ -4563,7 +4583,27 @@ void Plant::UpdateChallengeLantern()
 	if (mChallengeT1 <= 0)
 	{
 		mChallengeT1 = 100;
-		mBoard->AddSunMoney(ChallengeTune::PLANTERN_SUN + ChallengeTune::PLANTERN_SUN * (mBoard->mSunMoney / ChallengeTune::PLANTERN_SUN_STEP));
+		// v22: base 5 + 5 sun/s moi 100 sun trong bank
+		mBoard->AddSunMoney(ChallengeTune::PLANTERN_SUN + ChallengeTune::PLANTERN_SUN_PER_100 * (mBoard->mSunMoney / 100));
+	}
+	// ---- ChallengeMod v22: moc bank 1000/5000 (1 lan/man): tat ca cay +bank/2 mau toi da + hien tai ----
+	{
+		static int aLanternBuff1000Level = -1;
+		static int aLanternBuff5000Level = -1;
+		int aBank = mBoard->mSunMoney;
+		int aLevel = mBoard->mLevel;
+		if (aBank >= 1000 && aLanternBuff1000Level != aLevel)
+		{
+			aLanternBuff1000Level = aLevel;
+			Plant::ChallengeLanternTeamBuff(mBoard, aBank / ChallengeTune::LANTERN_BUFF_DIV);
+			mBoard->DisplayAdvice("DEN LONG: SUN>1000! TAT CA CAY +MAU!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+		}
+		if (aBank >= 5000 && aLanternBuff5000Level != aLevel)
+		{
+			aLanternBuff5000Level = aLevel;
+			Plant::ChallengeLanternTeamBuff(mBoard, aBank / ChallengeTune::LANTERN_BUFF_DIV);
+			mBoard->DisplayAdvice("DEN LONG: SUN>5000! TAT CA CAY +MAU LAN NUA!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+		}
 	}
 	if (mBoard->mMainCounter % 10 == 0)
 	{
@@ -5526,6 +5566,27 @@ void Plant::Die()
 	{
 		mPlantHealth = mPlantMaxHealth;
 		return;
+	}
+	// ---- ChallengeMod v22: bank>6000 + con den long song: cay chet 50% hoi sinh ngay (de, can, no deu kich; xeng xuc thi khong) ----
+	if (!mDead && IsOnBoard() && mBoard && !Plant::sChallengeShovelDie
+		&& mBoard->mSunMoney > 6000 && Sexy::Rand(100) < ChallengeTune::LANTERN_REVIVE_PCT)
+	{
+		bool aHasLantern = false;
+		for (Plant* aP : mBoard->mPlants)
+		{
+			if (aP != this && !aP->mDead && aP->mSeedType == SeedType::SEED_PLANTERN)
+			{
+				aHasLantern = true;
+				break;
+			}
+		}
+		if (aHasLantern)
+		{
+			mPlantHealth = std::max(1, mPlantMaxHealth * ChallengeTune::LANTERN_REVIVE_HP_PCT / 100);
+			mEatenFlashCountdown = std::max(mEatenFlashCountdown, 25);
+			mApp->AddPvzpParticle(mX + 40, mY - 30, mRenderOrder + 1, ParticleEffect::PARTICLE_DUST_SQUASH);
+			return;
+		}
 	}
 	// ChallengeMod: oc cho chet gay choang + 400 dame toan map (chi khi bi danh chet, xeng khong kich)
 	if (!mDead && IsOnBoard() && mSeedType == SeedType::SEED_WALLNUT && mBoard && mPlantHealth <= 0)

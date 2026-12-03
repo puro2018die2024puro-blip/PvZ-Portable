@@ -244,6 +244,10 @@ namespace ChallengeTune
 
 	// ---- Batch yeu cau moi (hh.md) ----
 	constexpr int SUN_VALUE = 100;             // 1 mat troi = 100 sun
+	constexpr int PLANTERN_SUN_PER_100 = 5;    // v22: den long +5 sun/s moi 100 sun trong bank (giua nguyen base PLANTERN_SUN)
+	constexpr int LANTERN_BUFF_DIV = 2;        // v22: moc 1000/5000: tat ca cay +bank/2 mau (bank khong doi)
+	constexpr int LANTERN_REVIVE_PCT = 50;     // v22: bank>6000: cay chet 50% hoi sinh ngay (tru xeng xuc)
+	constexpr int LANTERN_REVIVE_HP_PCT = 50;  // v22: hoi sinh voi 50% mau toi da
 	constexpr int SMALLSUN_VALUE = 50;
 	constexpr int LARGESUN_VALUE = 200;
 	constexpr int SILVER_VALUE = 2000;         // 1 bac = 2000$
