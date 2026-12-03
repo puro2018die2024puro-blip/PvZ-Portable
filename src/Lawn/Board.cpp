@@ -1398,6 +1398,24 @@ void Board::InitLevel()
 			(void)aYeti; // ApplyChallengeVariantStats tu gan mark + toc + hen gio
 		}
 	}
+	// ---- ChallengeMod v25: Florentino - map 5+ spawn 1 con mo man (xo sat khong boi) ----
+	if (mApp->IsAdventureMode() && mLevel >= 5 && !aIsSpecialStage)
+	{
+		int aFloMaxRow = StageHasRoof() ? 5 : 6;
+		int aFloRow = -1;
+		for (int i = 0; i < 20 && aFloRow < 0; i++)
+		{
+			int aRow = Sexy::Rand(aFloMaxRow);
+			if (mPlantRow[aRow] == PlantRowType::PLANTROW_POOL)
+				continue;
+			aFloRow = aRow;
+		}
+		if (aFloRow >= 0)
+		{
+			Zombie* aFlo = AddZombieInRow(ZombieType::ZOMBIE_FLORENTINO, aFloRow, 0);
+			(void)aFlo; // ApplyChallengeVariantStats tu gan stat + huy hieu + thong bao
+		}
+	}
 	if (aGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED || aGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
 		mApp->IsScaryPotterLevel() || mApp->IsWhackAZombieLevel())
 	{
@@ -2793,7 +2811,10 @@ PlantingReason Board::CanPlantAt(int theGridX, int theGridY, SeedType theSeedTyp
 			return PlantingReason::PLANTING_NOT_HERE;
 		}
 
-		if (!aPlantOnLawn.mNormalPlant || !aPlantOnLawn.mNormalPlant->mIsAsleep || aPlantOnLawn.mNormalPlant->mWakeUpCounter > 0 ||
+		// v23: ca phe cho duoc thuong tinh (ke ca khi duoc dang thuc) -> OK
+		bool aTorchReady = aPlantOnLawn.mNormalPlant && aPlantOnLawn.mNormalPlant->mSeedType == SeedType::SEED_TORCHWOOD &&
+			aPlantOnLawn.mNormalPlant->mChallengeT3 == 0;
+		if (!aPlantOnLawn.mNormalPlant || (!aPlantOnLawn.mNormalPlant->mIsAsleep && !aTorchReady) || aPlantOnLawn.mNormalPlant->mWakeUpCounter > 0 ||
 			aPlantOnLawn.mNormalPlant->mOnBungeeState == PlantOnBungeeState::GETTING_GRABBED_BY_BUNGEE)
 		{
 			return PlantingReason::PLANTING_NEEDS_SLEEPING;
@@ -3225,7 +3246,8 @@ void Board::UpdateMousePosition()
 		int aGridY = PlantingPixelToGridY(mApp->mWidgetManager->mLastMouseX, mApp->mWidgetManager->mLastMouseY, aCursorSeedType);
 
 		Plant* aPlant = GetTopPlantAt(aGridX, aGridY, PlantPriority::TOPPLANT_ONLY_NORMAL_POSITION);
-		if (aPlant && aPlant->mIsAsleep && CanPlantAt(aGridX, aGridY, SeedType::SEED_INSTANT_COFFEE) == PlantingReason::PLANTING_OK)
+		bool aTorchReady = aPlant && aPlant->mSeedType == SeedType::SEED_TORCHWOOD && aPlant->mChallengeT3 == 0; // v23
+		if (aPlant && (aPlant->mIsAsleep || aTorchReady) && CanPlantAt(aGridX, aGridY, SeedType::SEED_INSTANT_COFFEE) == PlantingReason::PLANTING_OK)
 		{
 			aPlant->mHighlighted = true;
 		}

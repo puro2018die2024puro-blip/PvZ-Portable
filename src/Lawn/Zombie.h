@@ -107,6 +107,7 @@ public:
 	int32_t                         mChallengeStunCD; // mien nhiem choang sau khi dinh choang (chong pea khoa cung)
 	int32_t                         mChallengeN;
 	int32_t                         mChallengeN2;
+	int32_t                         mChallengeEatMul; // v23: he so toc do an (nam thoi mien buff x2)
 	int32_t                         mChallengeShrink; // so tang thu nho bi den long gay ra (toi da 3)
 	int32_t                         mFromWave;
 	bool                            mDroppedLoot;
@@ -265,6 +266,7 @@ public:
 	void                            ApplyChallengeVariantStats(bool theForce = false);
 	void                            ChallengeEnsureVariant();
 	void                            ChallengeUpdate();
+	void                            FlorentinoUpdate(); // v25: vong choc + mua AOE + doi hang xo sat
 	bool                            ChallengeIsFragile() const;
 	bool                            ChallengeIsRedEye() const;
 	bool                            ChallengeIsGold() const;

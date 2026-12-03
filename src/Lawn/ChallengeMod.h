@@ -49,6 +49,7 @@ enum ChallengeZombieMark : int32_t
 	CHALLENGE_MARK_BACKUP_HEAL = 2,       // hoi phuc: dung im hoi 2%/s cho mua
 	// ZOMBIE_FOOTBALL + variant
 	CHALLENGE_MARK_COIN = 1,              // dau xu: an xa 2 o + di xuyen cay gan
+	CHALLENGE_MARK_RAM = 2,               // v24: BO HUC: moi 8s hut cay truoc mat lui 1 o ve phia nha + lao theo, met 2s
 	// ZOMBIE_ZAMBONI + variant
 	CHALLENGE_MARK_ZAMBONI_BLACK = 1,    // den: toc do ban tho + de 4 o + chi rai/may cat co can duoc
 	CHALLENGE_MARK_ZAMBONI_ICE = 2,      // dau nam bang: spawn dong bang cay 3x5
@@ -248,6 +249,29 @@ namespace ChallengeTune
 	constexpr int LANTERN_BUFF_DIV = 2;        // v22: moc 1000/5000: tat ca cay +bank/2 mau (bank khong doi)
 	constexpr int LANTERN_REVIVE_PCT = 50;     // v22: bank>6000: cay chet 50% hoi sinh ngay (tru xeng xuc)
 	constexpr int LANTERN_REVIVE_HP_PCT = 50;  // v22: hoi sinh voi 50% mau toi da
+	// v23: tuyet pea + thoi mien + duoc thuc tinh (user + cay bi mat)
+	constexpr int HYPNO_HP = 600;              // nam thoi mien x2 mau (goc 300)
+	constexpr int SNOWPEA_REFRESH = 5000;      // dau bang hoi chieu = nam bang (can bang voi sinh nam khi chet)
+	constexpr int AWAKEN_TORCH_DMG = 60;       // duoc thuc tinh: aura 60 dame (goc 20)
+	constexpr int AWAKEN_TORCH_PERIOD = 50;    // dot 2 lan/s (goc 1 lan/s)
+	constexpr int AWAKEN_TORCH_RANGE = 2;      // aura 5x5 (goc 3x3)
+	// v24: loai moi - Bo Huc + Oc Thep (user hoi co tao loai moi duoc khong)
+	constexpr int RAM_BODY = 1500;             // bo huc mau
+	constexpr int RAM_HELM = 1200;             // giap dau
+	constexpr int RAM_PERIOD = 800;            // moi 8s huc 1 lan
+	constexpr int RAM_TIRED = 200;             // huc xong met dung yen 2s
+	constexpr int STEEL_WALLNUT_HP = 8000;     // oc thep 8000 mau (goc 4000)
+	constexpr int STEEL_WALLNUT_BANK = 2000;    // trong oc khi bank>=2000 thi hoa thep
+	constexpr int STEEL_THORN_DMG = 100;       // ke nao can oc thep bi phan 100 dame/can
+	// v25: FLORENTINO - xo sat mua kiem (map 5+, tai dung rig polevaulter, khong art moi)
+	constexpr int FLORENTINO_BODY = 4000;      // mau toi da
+	constexpr int FLORENTINO_SPD_X100 = 42;    // 0.42 toc vua
+	constexpr int FLORENTINO_POKE_DMG = 150;   // choc don
+	constexpr int FLORENTINO_AOE_DMG = 300;    // mua dien rong 3x2
+	constexpr int FLORENTINO_HEAL_PCT = 3;     // moi lan choc trung hoi 3% max
+	constexpr int FLORENTINO_REDUCE_PCT = 25;  // dut tay (duoi 50%) giam 25% dame nhan
+	constexpr int FLORENTINO_INVULN_TICKS = 150; // bat tu 1.5s o 20% mau (1 lan/man)
+	constexpr int FLORENTINO_JUMP_CD = 500;    // 5s 1 vong choc + mua
 	constexpr int SMALLSUN_VALUE = 50;
 	constexpr int LARGESUN_VALUE = 200;
 	constexpr int SILVER_VALUE = 2000;         // 1 bac = 2000$
