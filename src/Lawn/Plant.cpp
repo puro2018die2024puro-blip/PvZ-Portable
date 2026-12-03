@@ -46,6 +46,18 @@
 #include <algorithm>
 #include <format>
 
+// ---- ChallengeMod v26: o du buff toc ban (reset moi man, khai bao som de UpdateShooter dung duoc) ----
+static int sUmbrellaBoost = 0;
+static int sUmbrellaBoostLevel = -1;
+static void UmbrellaBoostReset(Board* aBoard)
+{
+	if (aBoard && sUmbrellaBoostLevel != aBoard->mLevel)
+	{
+		sUmbrellaBoostLevel = aBoard->mLevel;
+		sUmbrellaBoost = 0;
+	}
+}
+
 constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_PEASHOOTER,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PEASHOOTER,    .mPacketIndex = 0,  .mSeedCost = 75, .mRefreshTime = 500,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "PEASHOOTER" },
 	{ .mSeedType = SeedType::SEED_SUNFLOWER,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SUNFLOWER,     .mPacketIndex = 1,  .mSeedCost = 25,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "SUNFLOWER" },
@@ -4622,18 +4634,6 @@ int Plant::GuardDamage(Plant* aVictim, int theDamage)
 
 // v22: co xeng dang xuc (de hoi sinh bank>6000 khong kich khi xeng)
 bool Plant::sChallengeShovelDie = false;
-
-// ---- ChallengeMod v26: o du buff toc ban (reset moi man) ----
-static int sUmbrellaBoost = 0;
-static int sUmbrellaBoostLevel = -1;
-static void UmbrellaBoostReset(Board* aBoard)
-{
-	if (aBoard && sUmbrellaBoostLevel != aBoard->mLevel)
-	{
-		sUmbrellaBoostLevel = aBoard->mLevel;
-		sUmbrellaBoost = 0;
-	}
-}
 
 // v22: moc bank 1000/5000: tat ca cay song +mau toi da + mau hien tai (bank giu nguyen)
 void Plant::ChallengeLanternTeamBuff(Board* aBoard, int theBonus)
