@@ -75,10 +75,12 @@ public:
 	bool                    mChallengeHypno;      // dan dau 4 nong: thoi mien ke dich trung dan
 	int32_t                 mChallengeChill;      // dan cham: so tick chill (nam lun nuoc)
 	bool                    mChallengeCattail;    // dan meo: kill hoi refresh cho goi cattail
+	bool                    mChallengeFreeze;     // v23: dan dau bang: dong bang (butter) ke dich trung dan
 	bool                    mChallengeHoming;     // khe: sao tu duoi dich
 	int32_t                 mChallengeLife;       // khe: so tick ton tai con lai (0 = thuong)
 	int32_t                 mChallengeBurn;       // dau sau split: +dame lua + xoa cham
 	int32_t                 mChallengeStack;      // nam lun/nuoc: dame tich luy cong them
+	bool                    mChallengeNuke;       // v26: bap ngo: no toan map khi cham dich
 	AttachmentID            mAttachmentID;
 	float                   mCobTargetX;
 	int32_t                 mCobTargetRow;

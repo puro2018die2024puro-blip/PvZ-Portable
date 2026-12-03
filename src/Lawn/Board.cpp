@@ -8636,7 +8636,7 @@ void Board::ProcessDeleteQueue()
 bool Board::HasConveyorBeltSeedBank()
 {
 	return
-		mApp->IsFinalBossLevel() ||
+		// v26: zomboss cho nguoi choi tu chon cay (khong dung bang truyen nua)
 		mApp->IsMiniBossLevel() ||
 		mApp->IsShovelLevel() ||
 		mApp->IsWallnutBowlingLevel() ||

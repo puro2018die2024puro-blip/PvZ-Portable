@@ -272,6 +272,17 @@ namespace ChallengeTune
 	constexpr int FLORENTINO_REDUCE_PCT = 25;  // dut tay (duoi 50%) giam 25% dame nhan
 	constexpr int FLORENTINO_INVULN_TICKS = 150; // bat tu 1.5s o 20% mau (1 lan/man)
 	constexpr int FLORENTINO_JUMP_CD = 500;    // 5s 1 vong choc + mua
+	// v26: 8 mon user yeu cau (03/12)
+	constexpr int CABBAGE_GLOBAL_DMG = 40;     // bap cai: moi trai no gay dame toan bo zombies
+	constexpr int KERNEL_BUTTER_PCT = 95;      // bap: 95% nem bo, 5% nem bap ngo no toan map
+	constexpr int BUTTER_AOE_TICKS = 1000;     // bo: choang 3x3 trong 10s
+	constexpr int CORN_NUKE_DMG = 1800;        // bap ngo: no toan map
+	constexpr int MARIGOLD_GIFT = 500;         // cuc van tho: trong xuong +500 sun roi bien mat
+	constexpr int UMBRELLA_BOOST_PCT = 8;      // o du: moi lan chan duoc +8% toc ban toan san
+	constexpr int UMBRELLA_BOOST_MAX = 8;      // tran 8 tang (nhanh qua loi game)
+	constexpr int UMBRELLA_BOOST_MIN_RATE = 100; // toc ban khong nhanh hon 100 tick/lan
+	constexpr int GARGA_BOMB_HP_PCT = 30;      // khong lo: duoi 30% mau nem 3 con nho no 3x3
+	constexpr int BOSS_HP_X100 = 300;          // zomboss: mau x3 (trau nhat game)
 	constexpr int SMALLSUN_VALUE = 50;
 	constexpr int LARGESUN_VALUE = 200;
 	constexpr int SILVER_VALUE = 2000;         // 1 bac = 2000$

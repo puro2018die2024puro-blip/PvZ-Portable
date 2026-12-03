@@ -721,7 +721,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		mZombieRect = Rect(700, 80, 90, 430);
 		mZombieAttackRect = Rect(0, 0, 0, 0);
 		aRenderLayer = RenderLayer::RENDER_LAYER_TOP;
-		mBodyHealth = mApp->IsAdventureMode() ? 40000 : 60000;
+		mBodyHealth = (mApp->IsAdventureMode() ? 40000 : 60000) * ChallengeTune::BOSS_HP_X100 / 100; // v26: mau x3 trau nhat game
 		if (IsOnBoard())
 		{
 			PlayZombieReanim("anim_enter", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 0, 12.0f);
@@ -2041,6 +2041,33 @@ void Zombie::ChallengeUpdate()
 		return;
 	}
 
+	// ---- ChallengeMod v26: khong lo thap mau (duoi 30%) nem 3 con nho no 3x3 o hang 1-3-5 ----
+	if ((mZombieType == ZombieType::ZOMBIE_GARGANTUAR || mZombieType == ZombieType::ZOMBIE_REDEYE_GARGANTUAR)
+		&& !mMindControlled && mChallengeN2 == 0 && mBodyMaxHealth > 0
+		&& mBodyHealth <= mBodyMaxHealth * ChallengeTune::GARGA_BOMB_HP_PCT / 100)
+	{
+		mChallengeN2 = 1; // chi kich 1 lan
+		static const int aBombRows[3] = { 0, 2, 4 }; // hang 1-3-5
+		for (int i = 0; i < 3; i++)
+		{
+			int aRow = aBombRows[i];
+			if (mBoard->mPlantRow[aRow] == PlantRowType::PLANTROW_POOL)
+				continue;
+			if (ChallengeAliveCount(mBoard) >= 40)
+				break;
+			Zombie* aSpawned = mBoard->AddZombieInRow(ZombieType::ZOMBIE_BACKUP_DANCER, aRow, mFromWave);
+			if (aSpawned)
+			{
+				aSpawned->mPosX = std::max(static_cast<float>(mBoard->GridToPixelX(1, aRow)), mPosX - 100.0f - 80.0f * i);
+				aSpawned->mX = static_cast<int>(aSpawned->mPosX);
+				aSpawned->mChallengeN = CHALLENGE_MARK_BOMB;
+				ChallengeTint(aSpawned, 255, 80, 0, 130);
+				ChallengeAttachBadge(aSpawned, ReanimationType::REANIM_POTATOMINE);
+			}
+		}
+		mBoard->DisplayAdvice("KHONG LO NOI GIAN! 3 CON NHO NO 3X3 DANG DEN!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+	}
+
 	// ---- Sao: keo dan theo khi nhay ----
 	if (mZombieType == ZombieType::ZOMBIE_POLEVAULTER)
 	{
@@ -2645,8 +2672,8 @@ void Zombie::BungeeStealTarget()
 	{
 		PVZP_ASSERT(aPlant->mSeedType != SeedType::SEED_GRAVEBUSTER);
 
-		// ChallengeMod: bungee khong trom la beo (bat tu)
-		if (aPlant->mSeedType == SeedType::SEED_LILYPAD)
+		// ChallengeMod: bungee khong trom la beo + chau hoa (bat tu)
+		if (aPlant->mSeedType == SeedType::SEED_LILYPAD || aPlant->mSeedType == SeedType::SEED_FLOWERPOT)
 			return;
 		if (aPlant->mSeedType != SeedType::SEED_COBCANNON && aPlant->mSeedType != SeedType::SEED_GRAVEBUSTER)
 		{
@@ -5750,7 +5777,7 @@ void Zombie::CheckForZombieStep()
 				{
 					if (aPlant->mDead || aPlant->mRow != mRow || aPlant->mPlantCol != aCol)
 						continue;
-					if (aPlant->IsSpiky() || aPlant->mSeedType == SeedType::SEED_LILYPAD)
+					if (aPlant->IsSpiky() || aPlant->mSeedType == SeedType::SEED_LILYPAD || aPlant->mSeedType == SeedType::SEED_FLOWERPOT || aPlant->mChallengeCoffee > 0)
 						continue;
 					if (!CanTargetPlant(aPlant, ZombieAttackType::ATTACKTYPE_DRIVE_OVER))
 						continue;
@@ -7865,8 +7892,8 @@ bool Zombie::CanTargetPlant(Plant* thePlant, ZombieAttackType theAttackType)
 	if (thePlant->NotOnGround() || thePlant->mSeedType == SeedType::SEED_TANGLEKELP)
 		return false;
 
-	// ChallengeMod: la beo bat tu, zombie di xuyen qua khong an
-	if (thePlant->mSeedType == SeedType::SEED_LILYPAD)
+	// ChallengeMod: la beo + chau hoa bat tu, zombie di xuyen qua khong an
+	if (thePlant->mSeedType == SeedType::SEED_LILYPAD || thePlant->mSeedType == SeedType::SEED_FLOWERPOT)
 		return false;
 
 	if (!mInPool && mBoard->IsPoolSquare(thePlant->mPlantCol, thePlant->mRow))
@@ -8002,8 +8029,8 @@ void Zombie::SquishAllInSquare(int theX, int theY, ZombieAttackType theAttackTyp
 			continue;
 		if (aPlant->mRow == theY && aPlant->mPlantCol == theX)
 		{
-			// ChallengeMod: la beo bat tu, xe can khong chet
-			if (aPlant->mSeedType == SeedType::SEED_LILYPAD)
+			// ChallengeMod: la beo + chau hoa bat tu, xe can khong chet
+			if (aPlant->mSeedType == SeedType::SEED_LILYPAD || aPlant->mSeedType == SeedType::SEED_FLOWERPOT)
 				continue;
 			// ChallengeMod: hoa 2 dau khong the bi de/ecan chet
 			if (aPlant->mSeedType == SeedType::SEED_TWINSUNFLOWER)

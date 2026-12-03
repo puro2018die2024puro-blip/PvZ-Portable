@@ -41,7 +41,7 @@ constinit const ProjectileDefinition gProjectileDefinition[] = {
 	{ .mProjectileType = ProjectileType::PROJECTILE_PEA, .mImageRow = 0, .mDamage = 25 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_SNOWPEA, .mImageRow = 0, .mDamage = 25 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_CABBAGE, .mImageRow = 0, .mDamage = 40 },
-	{ .mProjectileType = ProjectileType::PROJECTILE_MELON, .mImageRow = 0, .mDamage = 80 },
+	{ .mProjectileType = ProjectileType::PROJECTILE_MELON, .mImageRow = 0, .mDamage = 1200 }, // v26: dua hau dame to nhat
 	{ .mProjectileType = ProjectileType::PROJECTILE_PUFF, .mImageRow = 0, .mDamage = 20 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_WINTERMELON, .mImageRow = 0, .mDamage = 80 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_FIREBALL, .mImageRow = 0, .mDamage = 50 },
@@ -83,10 +83,12 @@ void Projectile::ProjectileInitialize(int theX, int theY, int theRenderOrder, in
 	mChallengeHypno = false;
 	mChallengeChill = 0;
 	mChallengeCattail = false;
+	mChallengeFreeze = false; // v23
 	mChallengeHoming = false;
 	mChallengeLife = 0;
 	mChallengeBurn = 0;
 	mChallengeStack = 0;
+	mChallengeNuke = false; // v26: bap ngo no toan map
 	mMotionType = ProjectileMotion::MOTION_STRAIGHT;
 	mFrame = 0;
 	mNumFrames = 1;
@@ -186,7 +188,8 @@ Plant* Projectile::FindCollisionTargetPlant()
 				aPlant->mSeedType == SeedType::SEED_POTATOMINE ||
 				aPlant->mSeedType == SeedType::SEED_SPIKEWEED ||
 				aPlant->mSeedType == SeedType::SEED_SPIKEROCK ||
-				aPlant->mSeedType == SeedType::SEED_LILYPAD)  // zombie peas cannot hit low plants
+				aPlant->mSeedType == SeedType::SEED_LILYPAD ||  // zombie peas cannot hit low plants
+				aPlant->mSeedType == SeedType::SEED_FLOWERPOT)  // v26: chau hoa bat tu nhu la beo
 				continue;
 		}
 
@@ -903,6 +906,11 @@ void Projectile::DoImpact(Zombie* theZombie)
 		{
 			theZombie->mChilledCounter = std::max(theZombie->mChilledCounter, mChallengeChill);
 		}
+		// ChallengeMod v23: dan dau bang dong bang ke dich (khong butter phe minh)
+		if (mChallengeFreeze && !theZombie->mDead && !theZombie->IsDeadOrDying() && !theZombie->mMindControlled)
+		{
+			theZombie->ApplyButter();
+		}
 		// ChallengeMod v20: dan lua = dame goc + 5% mau toi da zombie
 		if (mChallengeBurn > 0 && !theZombie->mDead && !theZombie->IsDeadOrDying() && theZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
 		{
@@ -917,7 +925,36 @@ void Projectile::DoImpact(Zombie* theZombie)
 				aBurnReanim->OverrideScale(0.4f, 0.4f);
 			}
 		}
-		// ChallengeMod: meo kill hoi 1/15 refresh cho goi cattail (15 con la day)
+		// ChallengeMod v26: bap ngo no toan map khi cham dich (ke thoi mien duoc mien)
+	if (mChallengeNuke && theZombie && !theZombie->mDead && !theZombie->IsDeadOrDying() && mBoard)
+	{
+		unsigned int aNukeFlags = GetDamageFlags(theZombie);
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+				continue;
+			if (!aZombie->EffectedByDamage(aNukeFlags))
+				continue;
+			aZombie->TakeDamage(ChallengeTune::CORN_NUKE_DMG, aNukeFlags);
+		}
+		mApp->PlaySample(SOUND_DOOMSHROOM);
+		mApp->AddPvzpParticle(mPosX, mPosY, mRenderOrder + 1, ParticleEffect::PARTICLE_DOOM);
+		mBoard->ShakeBoard(3, -4);
+	}
+	// ChallengeMod: meo kill hoi 1/15 refresh cho goi cattail (15 con la day)
+	// ChallengeMod v26: bap cai gay dame toan bo zombies (tru con vua trung truc tiep)
+	if (mProjectileType == ProjectileType::PROJECTILE_CABBAGE && theZombie && !theZombie->mDead && !theZombie->IsDeadOrDying() && mBoard)
+	{
+		unsigned int aGlobalFlags = GetDamageFlags(theZombie);
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie == theZombie || aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+				continue;
+			if (!aZombie->EffectedByDamage(aGlobalFlags))
+				continue;
+			aZombie->TakeDamage(ChallengeTune::CABBAGE_GLOBAL_DMG, aGlobalFlags);
+		}
+	}
 		if (mChallengeCattail && (theZombie->mDead || theZombie->IsDeadOrDying()) && mBoard && mBoard->mSeedBank)
 		{
 			for (int i = 0; i < mBoard->mSeedBank->mNumPackets; i++)
@@ -1030,6 +1067,21 @@ void Projectile::DoImpact(Zombie* theZombie)
 		if (theZombie)
 		{
 			theZombie->ApplyButter();
+			// v26: bo choang 3x3 trong 10s
+			int aHitCol = mBoard->PixelToGridXKeepOnBoard(theZombie->mX, theZombie->mY);
+			for (Zombie* aZombie : mBoard->mZombies)
+			{
+				if (aZombie->mDead || aZombie->IsDeadOrDying())
+					continue;
+				if (abs(aZombie->mRow - theZombie->mRow) > 1)
+					continue;
+				int aCol = mBoard->PixelToGridXKeepOnBoard(aZombie->mX, aZombie->mY);
+				if (abs(aCol - aHitCol) > 1)
+					continue;
+				aZombie->ApplyButter();
+				if (aZombie->mButteredCounter > 0) // ApplyButter tu choi boss/xe (counter van 0) thi bo qua
+					aZombie->mButteredCounter = std::max(aZombie->mButteredCounter, ChallengeTune::BUTTER_AOE_TICKS);
+			}
 		}
 		break;
 	default:

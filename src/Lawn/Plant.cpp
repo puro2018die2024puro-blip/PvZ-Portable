@@ -52,7 +52,7 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_CHERRYBOMB,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CHERRYBOMB,    .mPacketIndex = 3,  .mSeedCost = 75,  .mRefreshTime = 1250,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "CHERRY_BOMB" },
 	{ .mSeedType = SeedType::SEED_WALLNUT,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 50,  .mRefreshTime = 2000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "WALL_NUT" },
 	{ .mSeedType = SeedType::SEED_POTATOMINE,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_POTATOMINE,    .mPacketIndex = 37, .mSeedCost = 15,  .mRefreshTime = 1500,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "POTATO_MINE" },
-	{ .mSeedType = SeedType::SEED_SNOWPEA,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SNOWPEA,       .mPacketIndex = 4,  .mSeedCost = 125, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SNOW_PEA" },
+	{ .mSeedType = SeedType::SEED_SNOWPEA,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SNOWPEA,       .mPacketIndex = 4,  .mSeedCost = 125, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SNOW_PEA" }, // v23: hoi chieu = nam bang 5000 (cu 750)
 	{ .mSeedType = SeedType::SEED_CHOMPER,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CHOMPER,       .mPacketIndex = 31, .mSeedCost = 100, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "CHOMPER" },
 	{ .mSeedType = SeedType::SEED_REPEATER,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_REPEATER,      .mPacketIndex = 5,  .mSeedCost = 150, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "REPEATER" },
 	{ .mSeedType = SeedType::SEED_PUFFSHROOM,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PUFFSHROOM,    .mPacketIndex = 6,  .mSeedCost = 0,   .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 125,  .mPlantName = "PUFF_SHROOM" },
@@ -86,7 +86,7 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_GARLIC,            .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_GARLIC,        .mPacketIndex = 8,  .mSeedCost = 50,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "GARLIC" },
 	{ .mSeedType = SeedType::SEED_UMBRELLA,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_UMBRELLALEAF,  .mPacketIndex = 23, .mSeedCost = 100, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "UMBRELLA_LEAF" },
 	{ .mSeedType = SeedType::SEED_MARIGOLD,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_MARIGOLD,      .mPacketIndex = 24, .mSeedCost = 50,  .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "MARIGOLD" },
-	{ .mSeedType = SeedType::SEED_MELONPULT,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_MELONPULT,     .mPacketIndex = 14, .mSeedCost = 300, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 300,  .mPlantName = "MELON_PULT" },
+	{ .mSeedType = SeedType::SEED_MELONPULT,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_MELONPULT,     .mPacketIndex = 14, .mSeedCost = 3000, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 300,  .mPlantName = "MELON_PULT" }, // v26: dua hau dame to nhat 1200, gia 3000
 	{ .mSeedType = SeedType::SEED_GATLINGPEA,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_GATLINGPEA,    .mPacketIndex = 5,  .mSeedCost = 250, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "GATLING_PEA" },
 	{ .mSeedType = SeedType::SEED_TWINSUNFLOWER,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_TWIN_SUNFLOWER,.mPacketIndex = 1,  .mSeedCost = 150, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "TWIN_SUNFLOWER" },
 	{ .mSeedType = SeedType::SEED_GLOOMSHROOM,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_GLOOMSHROOM,   .mPacketIndex = 27, .mSeedCost = 125, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "GLOOM_SHROOM" },
@@ -237,6 +237,48 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 				aHeadReanim->AttachToAnotherReanimation(aBodyReanim, "anim_idle");
 		}
 		break;
+	case SeedType::SEED_HYPNOSHROOM:
+	{
+		// v23: buff nam thoi mien - x2 mau + vua trong xuong thoi mien ngay zombie dich gan nhat phia truoc cung hang
+		mPlantHealth = ChallengeTune::HYPNO_HP;
+		if (mBoard)
+		{
+			Zombie* aBest = nullptr;
+			int aBestX = 1000000;
+			for (Zombie* aZ : mBoard->mZombies)
+			{
+				if (!aZ || aZ->mDead || aZ->IsDeadOrDying() || aZ->mMindControlled)
+					continue;
+				if (aZ->mRow != mRow)
+					continue;
+				if (aZ->mZombieType == ZombieType::ZOMBIE_BOSS || aZ->mZombieType == ZombieType::ZOMBIE_BUNGEE || aZ->IsFlying())
+					continue;
+				if (aZ->mX <= mX)
+					continue;
+				if (aZ->mX < aBestX)
+				{
+					aBestX = aZ->mX;
+					aBest = aZ;
+				}
+			}
+			if (aBest)
+			{
+				aBest->StartMindControlled();
+				aBest->mChallengeEatMul = 2;
+				aBest->mBodyHealth *= 2;
+				aBest->mBodyMaxHealth *= 2;
+				aBest->mHelmHealth *= 2;
+				aBest->mHelmMaxHealth *= 2;
+				static int aHypnoAdvLevel = -1;
+				if (aHypnoAdvLevel != mBoard->mLevel)
+				{
+					aHypnoAdvLevel = mBoard->mLevel;
+					mBoard->DisplayAdvice("NAM THOI MIEN: THOI MIEN NGAY + AN NHANH X2 + MAU X2!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+				}
+			}
+		}
+		break;
+	}
 	case SeedType::SEED_SPLITPEA:
 	{
 		PVZP_ASSERT(aBodyReanim);
@@ -291,6 +333,20 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		mBlinkCountdown = 1000 + Sexy::Rand(1000);
 		if (IsInPlay())
 		{
+			// v24: OC THEP - trong khi bank>=2000 thi hoa thep: 8000 mau + vo xam + gai phan dame
+			if (mBoard && mBoard->mSunMoney >= ChallengeTune::STEEL_WALLNUT_BANK)
+			{
+				mPlantHealth = ChallengeTune::STEEL_WALLNUT_HP;
+				mChallengeT3 = 1; // danh dau oc thep (gai phan dame khi bi can)
+				if (aBodyReanim)
+					aBodyReanim->mColorOverride = Color(150, 150, 160);
+				static int aSteelAdvLevel = -1;
+				if (aSteelAdvLevel != mBoard->mLevel)
+				{
+					aSteelAdvLevel = mBoard->mLevel;
+					mBoard->DisplayAdvice("OC THEP! 8000 MAU + GAI PHAN DAME KE CAN!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+				}
+			}
 			// ChallengeMod: trong ra day lui toan bo zombie cung hang ve sau 2 o (1 lan)
 			for (Zombie* aZombie : mBoard->mZombies)
 			{
@@ -463,6 +519,13 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	case SeedType::SEED_MARIGOLD:
 		PVZP_ASSERT(aBodyReanim);
 		aBodyReanim->mAnimRate = RandRangeFloat(15.0f, 20.0f);
+		// v26: cuc van tho: trong xuong +500 sun roi bien mat ngay
+		if (mBoard)
+		{
+			mBoard->AddSunMoney(ChallengeTune::MARIGOLD_GIFT);
+			mApp->AddPvzpParticle(static_cast<float>(mX) + 40.0f, static_cast<float>(mY), mRenderOrder + 1, ParticleEffect::PARTICLE_TROPHY_SPARKLE);
+			Die();
+		}
 		break;
 	case SeedType::SEED_CACTUS:
 		mState = PlantState::STATE_CACTUS_LOW;
@@ -530,6 +593,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	mChallengeT1 = 0;
 	mChallengeT2 = 0;
 	mChallengeT3 = 0;
+	mChallengeCoffee = 0; // v26: chua uong ca phe
 	mChallengeLastHP = mPlantHealth;
 	mChallengeFreeze = 0;
 	mChallengeSlow = 0;
@@ -867,7 +931,7 @@ bool Plant::FindTargetAndFire(int theRow, PlantWeapon thePlantWeapon)
 		case SeedType::SEED_WINTERMELON:    mShootingCounter = 36;  break;
 		case SeedType::SEED_KERNELPULT:
 		{
-			if (Sexy::Rand(4) == 0)
+			if (Sexy::Rand(100) < ChallengeTune::KERNEL_BUTTER_PCT) // v26: 95% bo
 			{
 				aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
 				aBodyReanim->AssignRenderGroupToPrefix("Cornpult_butter", RENDER_GROUP_NORMAL);
@@ -1020,7 +1084,18 @@ void Plant::UpdateShooter()
 	mLaunchCounter--;
 	if (mLaunchCounter <= 0)
 	{
-		mLaunchCounter = mLaunchRate - Sexy::Rand(15);
+		// v26: o du buff toc ban toan san (co tran, reset moi man)
+		int aRate = mLaunchRate;
+		if (aRate > 0 && mBoard)
+		{
+			UmbrellaBoostReset(mBoard);
+			if (sUmbrellaBoost > 0)
+			{
+				aRate = aRate * (100 - std::min(sUmbrellaBoost, ChallengeTune::UMBRELLA_BOOST_MAX) * ChallengeTune::UMBRELLA_BOOST_PCT) / 100;
+				aRate = std::max(aRate, ChallengeTune::UMBRELLA_BOOST_MIN_RATE);
+			}
+		}
+		mLaunchCounter = aRate - Sexy::Rand(15);
 
 		if (mSeedType == SeedType::SEED_THREEPEATER)
 		{
@@ -1562,13 +1637,20 @@ void Plant::UpdateTorchwood()
 				}
 				else if (aProjectile->mProjectileType == ProjectileType::PROJECTILE_SNOWPEA)
 				{
-					aProjectile->ConvertToPea(mPlantCol);
+					// v23: duoc thuc tinh bien ca dan bang thanh dan lua
+					if (mChallengeT3 != 0)
+						aProjectile->ConvertToFireball(mPlantCol);
+					else
+						aProjectile->ConvertToPea(mPlantCol);
 				}
 			}
 		}
 	}
-	// ChallengeMod: goc lua dot chay lien tuc zombie gan trong 3x3
-	if (mBoard->mMainCounter % ChallengeTune::TORCH_AURA_PERIOD == 0)
+	// ChallengeMod: goc lua dot chay lien tuc zombie gan trong 3x3 (thuc tinh: 5x5, nhanh gap doi, dame x3)
+	int aAuraPeriod = (mChallengeT3 != 0) ? ChallengeTune::AWAKEN_TORCH_PERIOD : ChallengeTune::TORCH_AURA_PERIOD;
+	int aAuraDmg = (mChallengeT3 != 0) ? ChallengeTune::AWAKEN_TORCH_DMG : ChallengeTune::TORCH_AURA_DMG;
+	int aAuraRange = (mChallengeT3 != 0) ? ChallengeTune::AWAKEN_TORCH_RANGE : 1;
+	if (mBoard->mMainCounter % aAuraPeriod == 0)
 	{
 		int aDamageRangeFlags = GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY);
 		int aCol = mPlantCol;
@@ -1579,9 +1661,9 @@ void Plant::UpdateTorchwood()
 			if (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS)
 				continue;
 			int aZCol = mBoard->PixelToGridXKeepOnBoard(aZombie->mX, aZombie->mY);
-			if (std::abs(aZCol - aCol) <= 1 && std::abs(aZombie->mRow - mRow) <= 1)
+			if (std::abs(aZCol - aCol) <= aAuraRange && std::abs(aZombie->mRow - mRow) <= aAuraRange)
 			{
-				aZombie->TakeDamage(ChallengeTune::TORCH_AURA_DMG, aDamageRangeFlags);
+				aZombie->TakeDamage(aAuraDmg, aDamageRangeFlags);
 			}
 		}
 	}
@@ -2525,6 +2607,10 @@ void Plant::RemoveEffects()
 void Plant::Squish()
 {
 	if (NotOnGround())
+		return;
+
+	// v26: cay uong ca phe mien de/nghien nat (xe can, zomboss dam)
+	if (mChallengeCoffee > 0)
 		return;
 
 	if (!mIsAsleep)
@@ -4537,6 +4623,18 @@ int Plant::GuardDamage(Plant* aVictim, int theDamage)
 // v22: co xeng dang xuc (de hoi sinh bank>6000 khong kich khi xeng)
 bool Plant::sChallengeShovelDie = false;
 
+// ---- ChallengeMod v26: o du buff toc ban (reset moi man) ----
+static int sUmbrellaBoost = 0;
+static int sUmbrellaBoostLevel = -1;
+static void UmbrellaBoostReset(Board* aBoard)
+{
+	if (aBoard && sUmbrellaBoostLevel != aBoard->mLevel)
+	{
+		sUmbrellaBoostLevel = aBoard->mLevel;
+		sUmbrellaBoost = 0;
+	}
+}
+
 // v22: moc bank 1000/5000: tat ca cay song +mau toi da + mau hien tai (bank giu nguyen)
 void Plant::ChallengeLanternTeamBuff(Board* aBoard, int theBonus)
 {
@@ -4800,6 +4898,13 @@ void Plant::DoSpecial()
 			mStateCountdown = 5;
 
 			PlayBodyReanim("anim_block", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 0, 22.0f);
+			// v26: chan duoc 1 dot bungee: tat ca cay ban nhanh hon (co tran 8 tang)
+			UmbrellaBoostReset(mBoard);
+			if (sUmbrellaBoost < ChallengeTune::UMBRELLA_BOOST_MAX)
+			{
+				sUmbrellaBoost++;
+				mBoard->DisplayAdvice("O DU CHAN DUOC! TAT CA CAY BAN NHANH HON!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+			}
 		}
 
 		break;
@@ -4844,6 +4949,21 @@ void Plant::DoSpecial()
 		if (aPlant && aPlant->mIsAsleep)
 		{
 			aPlant->mWakeUpCounter = 100;
+		}
+		// v23: cay bi mat - ca phe cho duoc thuong: DUOC THUC TINH (aura 5x5, dot 2 lan/s, dan bang qua cung hoa lua)
+		else if (aPlant && aPlant->mSeedType == SeedType::SEED_TORCHWOOD && aPlant->mChallengeT3 == 0)
+		{
+			aPlant->mChallengeT3 = 1;
+			mApp->AddReanimation(aPlant->mX + 40.0f, aPlant->mY - 30.0f, aPlant->mRenderOrder + 1, ReanimationType::REANIM_JALAPENO_FIRE);
+			mApp->PlayFoley(FoleyType::FOLEY_IGNITE);
+			mBoard->DisplayAdvice("DUOC THUC TINH! AURA LUA 5x5 + DAN HOA MANH GAP 3!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+		}
+		// v26: ca phe cho cay thuong uong: +1 mang + mien de/nghien nat
+		else if (aPlant && !aPlant->mIsAsleep && aPlant->mChallengeCoffee <= 0)
+		{
+			aPlant->mChallengeCoffee = 1;
+			mApp->AddPvzpParticle(aPlant->mX + 40.0f, aPlant->mY - 30.0f, aPlant->mRenderOrder + 1, ParticleEffect::PARTICLE_TROPHY_SPARKLE);
+			mBoard->DisplayAdvice("CA PHE: +1 MANG + MIEN DE/NGHIEN NAT!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
 		}
 
 		mState = PlantState::STATE_DOINGSPECIAL;
@@ -5236,11 +5356,22 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 	{
 		aProjectile->mChallengeChill = ChallengeTune::SEASHROOM_CHILL;
 	}
+	// ChallengeMod v23: dau bang ban dan dong bang (butter 4s, tru boss/di bay theo ham ApplyButter)
+	if (mSeedType == SeedType::SEED_SNOWPEA)
+	{
+		aProjectile->mChallengeFreeze = true;
+	}
 	// ChallengeMod: meo one shoot + kill hoi refresh
 	if (mSeedType == SeedType::SEED_CATTAIL)
 	{
 		aProjectile->mChallengeDmg = ChallengeTune::CATTAIL_DMG;
 		aProjectile->mChallengeCattail = true;
+	}
+	// ChallengeMod v26: 5% bap ngo no toan map (dan kernel thuong moi roll)
+	if (mSeedType == SeedType::SEED_KERNELPULT && aProjectileType == ProjectileType::PROJECTILE_KERNEL)
+	{
+		if (Sexy::Rand(100) < 5)
+			aProjectile->mChallengeNuke = true;
 	}
 
 	if (mSeedType == SeedType::SEED_CABBAGEPULT || mSeedType == SeedType::SEED_KERNELPULT ||
@@ -5586,6 +5717,27 @@ void Plant::Die()
 			mEatenFlashCountdown = std::max(mEatenFlashCountdown, 25);
 			mApp->AddPvzpParticle(mX + 40, mY - 30, mRenderOrder + 1, ParticleEffect::PARTICLE_DUST_SQUASH);
 			return;
+		}
+	}
+	// ---- ChallengeMod v26: ca phe +1 mang (chet hoi sinh day mau, xeng xuc thi khong) ----
+	if (!mDead && IsOnBoard() && mBoard && !Plant::sChallengeShovelDie
+		&& mChallengeCoffee > 0 && mPlantHealth <= 0)
+	{
+		mChallengeCoffee = 0;
+		mPlantHealth = mPlantMaxHealth;
+		mEatenFlashCountdown = std::max(mEatenFlashCountdown, 25);
+		mApp->AddPvzpParticle(mX + 40, mY - 30, mRenderOrder + 1, ParticleEffect::PARTICLE_TROPHY_SPARKLE);
+		mBoard->DisplayAdvice("CA PHE CUU 1 MANG!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+		return;
+	}
+	// ---- ChallengeMod v23: dau bang chet (bi an HP<=0 hoac xeng xuc) de lai 1 nam bang tai cho ----
+	if (!mDead && IsOnBoard() && mSeedType == SeedType::SEED_SNOWPEA && mBoard
+		&& (Plant::sChallengeShovelDie || mPlantHealth <= 0))
+	{
+		Plant* aShroom = mBoard->NewPlant(mPlantCol, mRow, SeedType::SEED_ICESHROOM, SeedType::SEED_NONE);
+		if (aShroom)
+		{
+			mApp->AddPvzpParticle(mX + 40, mY - 30, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_TRAIL);
 		}
 	}
 	// ChallengeMod: oc cho chet gay choang + 400 dame toan map (chi khi bi danh chet, xeng khong kich)

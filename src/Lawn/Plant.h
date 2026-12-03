@@ -184,6 +184,7 @@ public:
 	int32_t                     mChallengeLastHP;
 	int32_t                     mChallengeFreeze;   // dong bang: dung hinh, dem nguoc theo tick
 	int32_t                     mChallengeSlow;     // cham: chi update vao tick chan
+	int32_t                     mChallengeCoffee;   // v26: ca phe: +1 mang + mien de/nghien nat (0 = khong co)
 	int32_t                 mLaunchCounter;
 	int32_t                 mLaunchRate;
 	Rect                    mPlantRect;

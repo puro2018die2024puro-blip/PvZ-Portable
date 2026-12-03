@@ -129,7 +129,7 @@ void Challenge::InitLevel()
 		mChallengeStateCounter = 100;
 		mApp->PlayFoley(FOLEY_RAIN);
 	}
-	if (mApp->IsFinalBossLevel())
+	if (mApp->IsFinalBossLevel() && mBoard->HasConveyorBeltSeedBank()) // v26: neu van conveyor thi giu nhu cu
 	{
 		mBoard->mSeedBank->AddSeed(SEED_CABBAGEPULT);
 		mBoard->mSeedBank->AddSeed(SEED_JALAPENO);
