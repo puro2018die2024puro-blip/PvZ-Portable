@@ -252,7 +252,11 @@ void AlmanacDialog::Update()
 
 ZombieType AlmanacDialog::GetZombieType(int theIndex)
 {
-	return theIndex < NUM_ZOMBIE_TYPES ? (ZombieType)theIndex : ZOMBIE_INVALID;
+	if (theIndex < 0 || theIndex >= NUM_ALMANAC_ZOMBIES)
+		return ZOMBIE_INVALID;
+	if (theIndex == 26) // v25: o cuoi danh cho Florentino (thay vi PEA_HEAD khong hien)
+		return ZombieType::ZOMBIE_FLORENTINO;
+	return (ZombieType)theIndex;
 }
 
 void AlmanacDialog::DrawIndex(Graphics* g)
@@ -393,6 +397,7 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 				case ZombieType::ZOMBIE_POLEVAULTER:
 					aZombieGraphics.TranslateF(2, -3);
 					aZombieTypeToDraw = ZombieType::ZOMBIE_CACHED_POLEVAULTER_WITH_POLE;		break;
+				case ZombieType::ZOMBIE_FLORENTINO:	aZombieGraphics.TranslateF(2, -3);	break; // v25: khung hinh nhu sao
 				case ZombieType::ZOMBIE_FLAG:			aZombieGraphics.TranslateF(2, 10);	break;
 				case ZombieType::ZOMBIE_TRAFFIC_CONE:	aZombieGraphics.TranslateF(0, 12);	break;
 				case ZombieType::ZOMBIE_PAIL:			aZombieGraphics.TranslateF(0, 9);		break;
@@ -570,7 +575,7 @@ bool AlmanacDialog::ZombieIsShown(ZombieType theZombieType)
 		return mApp->CanSpawnYetis() || ZombieHasSilhouette(ZombieType::ZOMBIE_YETI);
 
 	// zombies encountered in adventure mode
-	if (theZombieType <= ZombieType::ZOMBIE_BOSS)
+	if (theZombieType <= ZombieType::ZOMBIE_BOSS || theZombieType == ZombieType::ZOMBIE_FLORENTINO) // v25: Florentino hien nhu zombie thuong (map 5+)
 	{
 		// once adventure is finished, every zombie is shown
 		if (mApp->HasFinishedAdventure())
@@ -611,6 +616,8 @@ void AlmanacDialog::GetZombiePosition(ZombieType theZombieType, int& x, int& y)
 {
 	if (theZombieType == ZombieType::ZOMBIE_BOSS)
 		x = 192, y = 486;
+	else if (theZombieType == ZombieType::ZOMBIE_FLORENTINO) // v25: o canh Boss
+		x = 107, y = 486;
 	else
 	{
 		x = theZombieType % 5 * 85 + 22;
