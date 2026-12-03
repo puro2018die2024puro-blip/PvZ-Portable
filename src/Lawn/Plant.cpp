@@ -4523,6 +4523,16 @@ void Plant::BlowAwayFliers()
 
 // ChallengeMod: bi ngo giam 75% dame nhan vao (ban than hoac cay duoc bao ve)
 int Plant::GuardDamage(Plant* aVictim, int theDamage)
+{
+	if (aVictim == nullptr || aVictim->mBoard == nullptr || theDamage <= 0)
+		return theDamage;
+	if (aVictim->mSeedType == SeedType::SEED_PUMPKINSHELL)
+		return std::max(1, theDamage * ChallengeTune::PUMPKIN_TAKE_X100 / 100);
+	Plant* aPumpkin = aVictim->mBoard->GetTopPlantAt(aVictim->mPlantCol, aVictim->mRow, PlantPriority::TOPPLANT_ONLY_PUMPKIN);
+	if (aPumpkin != nullptr && !aPumpkin->mDead)
+		return std::max(1, theDamage * ChallengeTune::PUMPKIN_TAKE_X100 / 100);
+	return theDamage;
+}
 
 // v22: co xeng dang xuc (de hoi sinh bank>6000 khong kich khi xeng)
 bool Plant::sChallengeShovelDie = false;
@@ -4542,16 +4552,6 @@ void Plant::ChallengeLanternTeamBuff(Board* aBoard, int theBonus)
 		aPlant->mPlantMaxHealth = (int)aNewMax;
 		aPlant->mPlantHealth = std::min(aPlant->mPlantMaxHealth, aPlant->mPlantHealth + theBonus);
 	}
-}
-{
-	if (aVictim == nullptr || aVictim->mBoard == nullptr || theDamage <= 0)
-		return theDamage;
-	if (aVictim->mSeedType == SeedType::SEED_PUMPKINSHELL)
-		return std::max(1, theDamage * ChallengeTune::PUMPKIN_TAKE_X100 / 100);
-	Plant* aPumpkin = aVictim->mBoard->GetTopPlantAt(aVictim->mPlantCol, aVictim->mRow, PlantPriority::TOPPLANT_ONLY_PUMPKIN);
-	if (aPumpkin != nullptr && !aPumpkin->mDead)
-		return std::max(1, theDamage * ChallengeTune::PUMPKIN_TAKE_X100 / 100);
-	return theDamage;
 }
 
 // ChallengeMod: den long - san xuat sun, aura cham/day/choang, thu nho dan luc trong
