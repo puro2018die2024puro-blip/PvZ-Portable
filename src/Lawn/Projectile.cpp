@@ -47,7 +47,7 @@ constinit const ProjectileDefinition gProjectileDefinition[] = {
 	{ .mProjectileType = ProjectileType::PROJECTILE_FIREBALL, .mImageRow = 0, .mDamage = 50 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_STAR, .mImageRow = 0, .mDamage = 20 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_SPIKE, .mImageRow = 0, .mDamage = 20 },
-	{ .mProjectileType = ProjectileType::PROJECTILE_BASKETBALL, .mImageRow = 0, .mDamage = 75 },
+	{ .mProjectileType = ProjectileType::PROJECTILE_BASKETBALL, .mImageRow = 0, .mDamage = ChallengeTune::CATAPULT_DMG }, // v27: bong ro 200
 	{ .mProjectileType = ProjectileType::PROJECTILE_KERNEL, .mImageRow = 0, .mDamage = 20 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_COBBIG, .mImageRow = 0, .mDamage = 300 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_BUTTER, .mImageRow = 0, .mDamage = 40 },
@@ -89,6 +89,8 @@ void Projectile::ProjectileInitialize(int theX, int theY, int theRenderOrder, in
 	mChallengeBurn = 0;
 	mChallengeStack = 0;
 	mChallengeNuke = false; // v26: bap ngo no toan map
+	mChallengeNoUmbrella = false; // v27: bong ro dau van tho xuyen o du
+	mChallengePlantDmg = 0; // v27: dame bong rieng (florentino)
 	mMotionType = ProjectileMotion::MOTION_STRAIGHT;
 	mFrame = 0;
 	mNumFrames = 1;
@@ -617,7 +619,8 @@ void Projectile::UpdateLobMotion()
 	if (aPlant)
 	{
 		Plant* aUmbrellaPlant = mBoard->FindUmbrellaPlant(aPlant->mPlantCol, aPlant->mRow);
-		if (aUmbrellaPlant)
+		// v27: bong ro dau van tho xuyen o du (khong bi chan)
+		if (aUmbrellaPlant && !mChallengeNoUmbrella)
 		{
 			if (aUmbrellaPlant->mState == PlantState::STATE_UMBRELLA_REFLECTING)
 			{
@@ -634,7 +637,9 @@ void Projectile::UpdateLobMotion()
 		}
 		else
 		{
-			aPlant->mPlantHealth -= GetProjectileDef().mDamage;
+			// v27: bong nem rieng (florentino) co dame rieng
+			int aPlantDmg = (mChallengePlantDmg > 0) ? mChallengePlantDmg : GetProjectileDef().mDamage;
+			aPlant->mPlantHealth -= aPlantDmg;
 			aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
 			mApp->PlayFoley(FoleyType::FOLEY_SPLAT);
 			Die();

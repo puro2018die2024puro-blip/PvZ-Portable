@@ -109,6 +109,8 @@ public:
 	int32_t                         mChallengeN2;
 	int32_t                         mChallengeEatMul; // v23: he so toc do an (nam thoi mien buff x2)
 	int32_t                         mChallengeShrink; // so tang thu nho bi den long gay ra (toi da 3)
+	int32_t                         mChallengeRail;   // v27: so tang rai sat (spikerock) tich luy
+	int32_t                         mChallengeGoldN;  // v27: so lan bi nam cham vang tru maxHP (tran 4 = 20%)
 	int32_t                         mFromWave;
 	bool                            mDroppedLoot;
 	int32_t                         mZombieFade;

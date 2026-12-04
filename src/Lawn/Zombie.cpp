@@ -202,6 +202,8 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 	mChallengeN2 = 0;
 	mChallengeEatMul = 1; // v23: mac dinh an 1x
 	mChallengeShrink = 0;
+	mChallengeRail = 0;   // v27: tang rai sat
+	mChallengeGoldN = 0;  // v27: so lan tru maxHP
 	mZombiePhase = ZombiePhase::PHASE_ZOMBIE_NORMAL;
 	mZombieHeight = ZombieHeight::HEIGHT_ZOMBIE_NORMAL;
 	mPhaseCounter = 0;
@@ -1263,8 +1265,8 @@ static void ChallengeAttachBadge(Zombie* aZombie, ReanimationType theBadge)
 // ---- ChallengeMod v21: thong bao bien the moi 1 lan moi man (text ASCII cho chac font) ----
 static void ChallengeAnnounceOnce(Board* aBoard, int theSlot, const char* theMsg)
 {
-	static int aSeenLevel[6] = { -1, -1, -1, -1, -1, -1 };
-	if (!aBoard || !theMsg || theSlot < 0 || theSlot > 5)
+	static int aSeenLevel[9] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+	if (!aBoard || !theMsg || theSlot < 0 || theSlot > 8)
 		return;
 	if (aSeenLevel[theSlot] == aBoard->mLevel)
 		return;
@@ -1731,12 +1733,48 @@ void Zombie::ApplyChallengeVariantStats(bool theForce)
 			}
 		}
 		break;
+	case ZombieType::ZOMBIE_BUNGEE:
+		// v27: du day tank - mau x3 + buff dame can toan map +50%
+		if (theForce || Sexy::Rand(100) < ChallengeTune::VARIANT_RATE_PCT)
+		{
+			mChallengeN = CHALLENGE_MARK_BUNGEE_TANK;
+			mBodyHealth = mBodyHealth * ChallengeTune::BUNGEE_TANK_X100 / 100;
+			ChallengeTint(this, 120, 120, 140, 140);
+			ChallengeAttachBadge(this, ReanimationType::REANIM_TALLNUT); // tank = oc cho cao
+			ChallengeAnnounceOnce(mBoard, 6, "BIEN THE MOI: DU DAY TANK - MAU X3 + BUFF DAME TOAN MAP!");
+		}
+		break;
+	case ZombieType::ZOMBIE_CATAPULT:
+		// v27: dau van tho - bong xuyen o du
+		mSummonCounter = ChallengeTune::CATAPULT_TOTAL;
+		if (theForce || Sexy::Rand(100) < ChallengeTune::VARIANT_RATE_PCT)
+		{
+			mChallengeN = CHALLENGE_MARK_CATAPULT_MARIGOLD;
+			ChallengeTint(this, 255, 220, 80, 120);
+			ChallengeAttachBadge(this, ReanimationType::REANIM_MARIGOLD); // dau hoa = van tho
+			ChallengeAnnounceOnce(mBoard, 7, "BIEN THE MOI: BONG RO DAU VAN THO - NEM XUYEN O DU!");
+		}
+		break;
+	case ZombieType::ZOMBIE_GARGANTUAR:
+	case ZombieType::ZOMBIE_REDEYE_GARGANTUAR:
+		// v27: dau kim cuong - mau x3
+		if (theForce || Sexy::Rand(100) < ChallengeTune::VARIANT_RATE_PCT)
+		{
+			mChallengeN = CHALLENGE_MARK_GARGA_DIAMOND;
+			mBodyHealth = mBodyHealth * ChallengeTune::GARGA_DIAMOND_X100 / 100;
+			ChallengeTint(this, 150, 220, 255, 130);
+			ChallengeAttachBadge(this, ReanimationType::REANIM_DIAMOND); // dau kim cuong
+			ChallengeAnnounceOnce(mBoard, 8, "BIEN THE MOI: KHONG LO DAU KIM CUONG - MAU X3 + DAP 3X3!");
+		}
+		break;
 	case ZombieType::ZOMBIE_FLORENTINO:
 		// v25: Xo sat mua kiem - loai that (khong roll bien the), san tu map 5
 		mBodyHealth = ChallengeTune::FLORENTINO_BODY;
 		mChallengeT1 = ChallengeTune::FLORENTINO_JUMP_CD;
+		mChallengeT2 = 0;
 		mChallengeN = 0;
 		mChallengeN2 = 0;
+		mSummonCounter = ChallengeTune::FLORENTINO_THROW_CD; // v27: nem bong rieng
 		ChallengeTint(this, 150, 150, 160, 110); // xam thep
 		ChallengeAttachBadge(this, ReanimationType::REANIM_WALLNUT); // xo sat = oc cho
 		ChallengeAnnounceOnce(mBoard, 5, "ZOMBIE MOI: XO SAT MUA KIEM - CHOC + MUA AOE 3X2!");
@@ -1776,6 +1814,9 @@ void Zombie::ApplyChallengeVariantStats(bool theForce)
 		else if (mZombieType == ZombieType::ZOMBIE_FLORENTINO)
 			mVelX = (static_cast<float>(ChallengeTune::FLORENTINO_SPD_X100) / 100.0f) * aVar;
 	}
+	// v27: map 6 (mai ban dem, level 51+) zombie +20% toc do
+	if (mBoard && mBoard->StageHasRoof() && mBoard->mLevel >= ChallengeTune::MAP6_LEVEL_MIN)
+		mVelX = mVelX * ChallengeTune::MAP6_SPEED_X100 / 100.0f;
 }
 
 static int ChallengeAliveCount(Board* aBoard)
@@ -1893,43 +1934,42 @@ static void ChallengeHealAlly(Zombie* aZombie, int thePct)
 // ---- ChallengeMod v25: Florentino - vong choc + mua AOE + doi hang ----
 // mChallengeN: 0 = di bo / dem hoi, 1 = dang mua canh bao (dung yen)
 // mChallengeT1: hoi chieu vong danh | mChallengeT2: dem nguoc mua
-// mChallengeN2: 0 = chua dung bat tu, >0 = dang bat tu (dem nguoc), -1 = da dung
+// v27: Florentino rework - nem bong rieng + tele chu + combo 200/300/500/900 + hoi theo combo + <50% mien CC/hut 30%/toc x2
+// mChallengeN: 0 = di bo, 1 = mua canh bao, 2 = chuoi tele-danh
+// mChallengeN2: combo hien tai 0..3 (200/300/500/900)
+// mChallengeT1: dem hoi chieu / tele 0.5s ; mChallengeT2: dem mua canh bao (chi tru o day, khong tru chung) ; mSummonCounter: dem nem bong
+static const int FLORENTINO_COMBO_DMG[4] = { 200, 300, 500, 900 };
+static const int FLORENTINO_COMBO_HEAL[4] = { 100, 300, 400, 900 };
 void Zombie::FlorentinoUpdate()
 {
 	if (mDead || !IsOnBoard() || !mBoard)
 		return;
 	if (mMindControlled)
 		return; // thoi mien: danh nhu zombie thuong
-	// Cham 20% mau lan dau: bat tu 1.5s + roi xo
-	if (mChallengeN2 == 0 && mBodyMaxHealth > 0 && mBodyHealth <= mBodyMaxHealth / 5)
-	{
-		mChallengeN2 = ChallengeTune::FLORENTINO_INVULN_TICKS;
-		mApp->AddPvzpParticle(static_cast<float>(mX) + 40.0f, static_cast<float>(mY) + 40.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_ICE_TRAP);
-		mApp->AddPvzpParticle(static_cast<float>(mX) + 40.0f, static_cast<float>(mY) + 60.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_ZOMBIE_PAIL);
-		mApp->PlayFoley(FoleyType::FOLEY_IGNITE);
-	}
-	if (mChallengeN2 > 0)
-	{
-		mChallengeN2--;
-		if (mChallengeN2 <= 0)
-			mChallengeN2 = -1; // da dung, khong kich lai
-		else
-			return; // dang bat tu: dung yen chiu tran
-	}
-	// Dut tay (duoi 50% mau): choang/bang rut ngan (van khac che duoc, den long tru max HP binh thuong)
+	// <50% mau: mien nhiem khong che hoan toan + hut mau + toc do x2 (tinh moi tick)
 	bool aEnraged = (mBodyMaxHealth > 0 && mBodyHealth <= mBodyMaxHealth / 2);
 	if (aEnraged)
 	{
-		if (mIceTrapCounter > 0)
-		{
-			mIceTrapCounter = 0;
-			mChilledCounter = std::max(mChilledCounter, 200); // dong bang -> cham 2s
-		}
-		if (mChilledCounter > 40)
-			mChilledCounter = 40; // lanh -> chi cham nhe
-		if (mButteredCounter > 30)
-			mButteredCounter = 30; // bo -> choang 0.3s
+		mIceTrapCounter = 0;
+		mChilledCounter = 0;
+		mButteredCounter = 0;
 	}
+	// Nem bong rieng (tam xa, khac voi combo tele) moi 4s
+	if (mSummonCounter > 0)
+		mSummonCounter--;
+	if (mSummonCounter <= 0)
+	{
+		mSummonCounter = ChallengeTune::FLORENTINO_THROW_CD;
+		Plant* aThrowTarget = FindPlantTarget(ZombieAttackType::ATTACKTYPE_CHEW);
+		if (aThrowTarget && !aThrowTarget->mDead)
+			ZombieCatapultFire(aThrowTarget);
+	}
+	// Toc do di bo (enraged x2, map6 +20%)
+	float aWalkSpd = (static_cast<float>(ChallengeTune::FLORENTINO_SPD_X100) / 100.0f);
+	if (aEnraged)
+		aWalkSpd = aWalkSpd * ChallengeTune::FLORENTINO_ENRAGE_SPD_X100 / 100.0f;
+	if (mBoard->StageHasRoof() && mBoard->mLevel >= ChallengeTune::MAP6_LEVEL_MIN)
+		aWalkSpd = aWalkSpd * ChallengeTune::MAP6_SPEED_X100 / 100.0f;
 	if (mChallengeN == 1) // dang mua canh bao
 	{
 		mVelX = 0.0f;
@@ -1938,72 +1978,112 @@ void Zombie::FlorentinoUpdate()
 			mChallengeT2--;
 			return;
 		}
-		// Het 1s mua: choc don + no AOE 3x2 + hoi mau + doi hang
-		mChallengeN = 0;
-		mChallengeT1 = aEnraged ? (ChallengeTune::FLORENTINO_JUMP_CD * 7 / 10) : ChallengeTune::FLORENTINO_JUMP_CD;
-		Plant* aTarget = FindPlantTarget(ZombieAttackType::ATTACKTYPE_CHEW);
-		int aHitCol = mBoard->PixelToGridXKeepOnBoard(mX, mY);
-		int aHitRow = mRow;
-		if (aTarget && !aTarget->mDead && aTarget->mRow == mRow)
+		// Het 1s mua: bat dau chuoi tele-danh (4 don, combo leo thang)
+		mChallengeN = 2;
+		mChallengeN2 = 0;
+		mChallengeT2 = 0; // dem so don da danh trong chuoi
+		mChallengeT1 = 1;
+		return;
+	}
+	if (mChallengeN == 2) // chuoi tele-danh theo hinh chu +
+	{
+		mVelX = 0.0f;
+		if (mChallengeT1 > 0)
 		{
-			aHitCol = aTarget->mPlantCol;
-			aTarget->mPlantHealth -= Plant::GuardDamage(aTarget, ChallengeTune::FLORENTINO_POKE_DMG);
-			aTarget->mEatenFlashCountdown = std::max(aTarget->mEatenFlashCountdown, 25);
-			if (aTarget->mPlantHealth <= 0)
-				aTarget->Die();
+			mChallengeT1--;
+			return;
 		}
+		// Tele den nhanh chu + co cay nhat (bo hang nuoc), roi danh tai cho
+		int aCurCol = mBoard->PixelToGridXKeepOnBoard(mX, mY);
+		int aCurRow = mRow;
+		int aArms[4][2] = { { aCurCol + 2, aCurRow }, { aCurCol - 2, aCurRow }, { aCurCol, aCurRow + 2 }, { aCurCol, aCurRow - 2 } };
+		int aBestC = -1, aBestR = -1, aBestN = -1;
+		for (int i = 0; i < 4; i++)
+		{
+			int aC = std::max(0, std::min(MAX_GRID_SIZE_X - 1, aArms[i][0]));
+			int aR = std::max(0, std::min(MAX_GRID_SIZE_Y - 1, aArms[i][1]));
+			if (mBoard->mPlantRow[aR] == PlantRowType::PLANTROW_POOL)
+				continue;
+			int aN = 0;
+			for (Plant* aPlant : mBoard->mPlants)
+			{
+				if (aPlant->mDead)
+					continue;
+				if (abs(aPlant->mRow - aR) <= 1 && abs(aPlant->mPlantCol - aC) <= 1)
+					aN++;
+			}
+			if (aN > aBestN)
+			{
+				aBestN = aN;
+				aBestC = aC;
+				aBestR = aR;
+			}
+		}
+		if (aBestC < 0 || aBestN <= 0)
+		{
+			// Khong con cay trong tam chu +: ket thuc chuoi, hoi chieu day
+			mChallengeN = 0;
+			mChallengeN2 = 0;
+			mChallengeT1 = ChallengeTune::FLORENTINO_JUMP_CD;
+			mVelX = aWalkSpd;
+			return;
+		}
+		// Tele toi nhanh chu + roi danh AOE tai cho
+		mRow = aBestR;
+		mPosX = static_cast<float>(mBoard->GridToPixelX(aBestC, aBestR));
+		mX = static_cast<int>(mPosX);
+		mPosY = GetPosYBasedOnRow(mRow);
+		mY = static_cast<int>(mPosY);
+		mIsEating = false;
+		mTargetCol = -1;
+		mTargetPlantID = PlantID::PLANTID_NULL;
+		mRenderOrder = Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_ZOMBIE, mRow, 4);
+		int aCombo = std::max(0, std::min(3, mChallengeN2));
+		int aDmg = FLORENTINO_COMBO_DMG[aCombo];
+		bool aHit = false;
 		for (Plant* aPlant : mBoard->mPlants)
 		{
-			if (aPlant->mDead || aPlant == aTarget)
+			if (aPlant->mDead)
 				continue;
-			if (aPlant->mRow < aHitRow - 1 || aPlant->mRow > aHitRow + 1)
-				continue;
-			if (aPlant->mPlantCol < aHitCol - 1 || aPlant->mPlantCol > aHitCol + 1)
+			if (abs(aPlant->mRow - aBestR) > 1 || abs(aPlant->mPlantCol - aBestC) > 1)
 				continue;
 			SeedType aSeed = aPlant->mSeedType;
 			if (aSeed == SeedType::SEED_FLOWERPOT || aSeed == SeedType::SEED_LILYPAD || aSeed == SeedType::SEED_PUMPKINSHELL)
 				continue;
-			aPlant->mPlantHealth -= Plant::GuardDamage(aPlant, ChallengeTune::FLORENTINO_AOE_DMG);
+			aPlant->mPlantHealth -= Plant::GuardDamage(aPlant, aDmg);
 			aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
 			if (aPlant->mPlantHealth <= 0)
 				aPlant->Die();
+			aHit = true;
 		}
-		if (aTarget) // choc trung: hoi 3% mau toi da
-			mBodyHealth = std::min(mBodyHealth + mBodyMaxHealth * ChallengeTune::FLORENTINO_HEAL_PCT / 100, mBodyMaxHealth);
-		// Doi sang hang nhieu cay nhat trong 3 hang gan (tru hang nuoc)
-		int aBestRow = mRow;
-		int aBestCount = -1;
-		for (int aRow = std::max(0, mRow - 1); aRow <= std::min(MAX_GRID_SIZE_Y - 1, mRow + 1); aRow++)
+		if (aHit)
 		{
-			if (mBoard->mPlantRow[aRow] == PlantRowType::PLANTROW_POOL)
-				continue;
-			int aCount = 0;
-			for (Plant* aPlant : mBoard->mPlants)
-			{
-				if (aPlant->mDead || aPlant->mRow != aRow)
-					continue;
-				aCount++;
-			}
-			if (aCount > aBestCount)
-			{
-				aBestCount = aCount;
-				aBestRow = aRow;
-			}
-		}
-		if (aBestRow != mRow)
-		{
-			mRow = aBestRow;
-			mPosY = GetPosYBasedOnRow(mRow);
-			mY = static_cast<int>(mPosY);
-			mIsEating = false;
-			mTargetCol = -1;
-			mTargetPlantID = PlantID::PLANTID_NULL;
-			mRenderOrder = Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_ZOMBIE, mRow, 4);
+			int aHeal = FLORENTINO_COMBO_HEAL[aCombo];
+			if (aEnraged)
+				aHeal += aDmg * ChallengeTune::FLORENTINO_LIFESTEAL_PCT / 100;
+			mBodyHealth = std::min(mBodyHealth + aHeal, mBodyMaxHealth);
+			if (mChallengeN2 < 3)
+				mChallengeN2++;
 		}
 		mApp->PlayFoley(FoleyType::FOLEY_BONK);
+		mApp->AddPvzpParticle(static_cast<float>(mX) + 40.0f, static_cast<float>(mY) + 40.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_PORTAL_CIRCLE);
+		mChallengeT2++; // dem don da danh
+		if (mChallengeT2 >= 4)
+		{
+			// Het 4 don: nghi hoi chieu day, reset combo
+			mChallengeN = 0;
+			mChallengeN2 = 0;
+			mChallengeT1 = ChallengeTune::FLORENTINO_JUMP_CD;
+			mVelX = aWalkSpd;
+		}
+		else
+		{
+			mChallengeT1 = ChallengeTune::FLORENTINO_TELEPORT_CD; // 0.5s sau danh tiep
+		}
 		return;
 	}
-	// Di bo: dem hoi chieu, thay cay truoc mat <= 2 o thi bat dau mua
+	// Di bo: dem hoi chieu, thay cay truoc mat <= 2 o thi bat dau mua canh bao
+	mVelX = aWalkSpd; // v27: khoi phuc toc do (fix ket ngoai map)
 	if (mChallengeT1 > 0)
 	{
 		mChallengeT1--;
@@ -2016,7 +2096,8 @@ void Zombie::FlorentinoUpdate()
 		if (aPlant->mPlantCol >= aZombieCol - 2 && aPlant->mPlantCol <= aZombieCol)
 		{
 			mChallengeN = 1;
-			mChallengeT2 = 100; // mua canh bao 1s
+			mChallengeT2 = ChallengeTune::FLORENTINO_WARN; // mua canh bao 1s
+			mVelX = 0.0f;
 			mApp->AddPvzpParticle(static_cast<float>(mX), static_cast<float>(mY) + 40.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_PORTAL_CIRCLE);
 			Reanimation* aBodyReanim = mApp->ReanimationTryToGet(mBodyReanimID);
 			if (aBodyReanim && aBodyReanim->TrackExists("anim_dance"))
@@ -2029,7 +2110,7 @@ void Zombie::ChallengeUpdate()
 {
 	if (mDead || !IsOnBoard())
 		return;
-	if (mChallengeT2 > 0)
+	if (mChallengeT2 > 0 && mZombieType != ZombieType::ZOMBIE_FLORENTINO)
 		mChallengeT2--;
 	if (mChallengeStunCD > 0)
 		mChallengeStunCD--;
@@ -2039,6 +2120,27 @@ void Zombie::ChallengeUpdate()
 	{
 		FlorentinoUpdate();
 		return;
+	}
+	// ---- ChallengeMod v27: chong ket ngoai map (fix loi nang: zombie dung yen hoac troi khoi san, cay khong ban toi) ----
+	// Chi ap cho zombie di bo binh thuong (khong phai bay/dao/bungee/digger, khong dang an, khong bi CC)
+	if (mZombieType != ZombieType::ZOMBIE_BOSS && !mMindControlled &&
+		mZombieHeight == ZombieHeight::HEIGHT_ZOMBIE_NORMAL &&
+		mZombiePhase == ZombiePhase::PHASE_ZOMBIE_NORMAL && !mIsEating &&
+		mIceTrapCounter <= 0 && mButteredCounter <= 0 &&
+		!(mZombieType == ZombieType::ZOMBIE_FLORENTINO && mChallengeN != 0))
+	{
+		if (mVelX == 0.0f && IsOnBoard())
+			PickRandomSpeed(); // dung yen bat thuong -> chay lai
+		if (mPosX > WIDE_BOARD_WIDTH + 150.0f)
+		{
+			mPosX = WIDE_BOARD_WIDTH + 150.0f;
+			mX = static_cast<int>(mPosX);
+		}
+		if (mPosX < -40.0f)
+		{
+			mPosX = -40.0f;
+			mX = static_cast<int>(mPosX);
+		}
 	}
 
 	// ---- ChallengeMod v26: khong lo thap mau (duoi 30%) nem 3 con nho no 3x3 o hang 1-3-5 ----
@@ -2984,6 +3086,11 @@ void Zombie::ZombieCatapultFire(Plant* thePlant)
 	mApp->PlayFoley(FoleyType::FOLEY_BASKETBALL);
 
 	Projectile* aProjectile = mBoard->AddProjectile(aOriginX, aOriginY, mRenderOrder, mRow, ProjectileType::PROJECTILE_BASKETBALL);
+	// v27: dau van tho nem xuyen o du
+	aProjectile->mChallengeNoUmbrella = (mChallengeN == CHALLENGE_MARK_CATAPULT_MARIGOLD);
+	// v27: florentino nem bong rieng 150 (khac combo tele)
+	if (mZombieType == ZombieType::ZOMBIE_FLORENTINO)
+		aProjectile->mChallengePlantDmg = ChallengeTune::FLORENTINO_THROW_DMG;
 	float aRangeX = aOriginX - aTargetX - 20.0f;
 	float aRangeY = aTargetY - aOriginY;
 	if (aRangeX < 40.0f)
@@ -3033,25 +3140,26 @@ void Zombie::UpdateZombieCatapult()
 		Reanimation* aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
 		if (aBodyReanim->ShouldTriggerTimedEvent(0.545f))
 		{
-			Plant* aPlant = FindCatapultTarget();
-			ZombieCatapultFire(aPlant);
+			// v27: nem 7 qua/1 luot (moi qua tru 1 dan)
+			for (int i = 0; i < ChallengeTune::CATAPULT_VOLLEY && mSummonCounter > 0; i++)
+			{
+				Plant* aPlant = FindCatapultTarget();
+				ZombieCatapultFire(aPlant);
+				mSummonCounter--;
+			}
 		}
 		if (aBodyReanim->mLoopCount > 0)
 		{
-			mSummonCounter--;
-			if (mSummonCounter == 4)
+			if (mSummonCounter <= 14)
 			{
 				ReanimShowTrack("Zombie_catapult_basketball", RENDER_GROUP_HIDDEN);
 			}
-			else if (mSummonCounter == 3)
+			if (mSummonCounter <= 7)
 			{
 				ReanimShowTrack("Zombie_catapult_basketball2", RENDER_GROUP_HIDDEN);
-			}
-			else if (mSummonCounter == 2)
-			{
 				ReanimShowTrack("Zombie_catapult_basketball3", RENDER_GROUP_HIDDEN);
 			}
-			else if (mSummonCounter == 1)
+			if (mSummonCounter <= 0)
 			{
 				ReanimShowTrack("Zombie_catapult_basketball4", RENDER_GROUP_HIDDEN);
 			}
@@ -3596,6 +3704,16 @@ void Zombie::UpdateZombieGargantuar()
 					else
 					{
 						SquishAllInSquare(aPlant->mPlantCol, aPlant->mRow, ZombieAttackType::ATTACKTYPE_CHEW);
+						// v27: khong lo dap 3x3 (o giua xu ly rieng o tren, quet them 8 o xung quanh)
+						for (int aDC = -1; aDC <= 1; aDC++)
+						{
+							for (int aDR = -1; aDR <= 1; aDR++)
+							{
+								if (aDC == 0 && aDR == 0)
+									continue;
+								SquishAllInSquare(aPlant->mPlantCol + aDC, aPlant->mRow + aDR, ZombieAttackType::ATTACKTYPE_CHEW);
+							}
+						}
 						// ChallengeMod: gong vo cay gan nhat thi trieu hoi 1 zombie ngau nhien (tru ban than + boss)
 						static const ZombieType aGargPool[] = { ZombieType::ZOMBIE_NORMAL, ZombieType::ZOMBIE_FLAG, ZombieType::ZOMBIE_TRAFFIC_CONE, ZombieType::ZOMBIE_POLEVAULTER, ZombieType::ZOMBIE_PAIL, ZombieType::ZOMBIE_NEWSPAPER, ZombieType::ZOMBIE_DOOR, ZombieType::ZOMBIE_FOOTBALL, ZombieType::ZOMBIE_DANCER, ZombieType::ZOMBIE_JACK_IN_THE_BOX, ZombieType::ZOMBIE_POGO, ZombieType::ZOMBIE_LADDER };
 						Zombie* aSummon = mBoard->AddZombieInRow(aGargPool[Sexy::Rand(12)], mRow, mFromWave);
@@ -8583,6 +8701,21 @@ void Zombie::StartMindControlled()
 	}
 }
 
+// v27: du day tank con song -> tat ca zombie can +50% dame
+static int ChallengeBungeeBuffX100(Board* aBoard)
+{
+	if (!aBoard)
+		return 100;
+	for (Zombie* aZombie : aBoard->mZombies)
+	{
+		if (!aZombie->mDead && !aZombie->IsDeadOrDying() &&
+			aZombie->mZombieType == ZombieType::ZOMBIE_BUNGEE &&
+			aZombie->mChallengeN == CHALLENGE_MARK_BUNGEE_TANK)
+			return ChallengeTune::BUNGEE_BUFF_X100;
+	}
+	return 100;
+}
+
 void Zombie::EatPlant(Plant* thePlant)
 {
 	if (mZombiePhase == ZombiePhase::PHASE_DANCER_DANCING_IN)
@@ -8726,7 +8859,7 @@ if (mZombieType == ZombieType::ZOMBIE_NORMAL && mChallengeN == CHALLENGE_MARK_BL
 		}
 	}
 
-	thePlant->mPlantHealth -= Plant::GuardDamage(thePlant, DAMAGE_PER_EAT * (mChallengeEatMul > 0 ? mChallengeEatMul : 1)); // v23: thoi mien buff an nhanh x2
+	thePlant->mPlantHealth -= Plant::GuardDamage(thePlant, DAMAGE_PER_EAT * (mChallengeEatMul > 0 ? mChallengeEatMul : 1) * ChallengeBungeeBuffX100(mBoard) / 100); // v23: thoi mien buff an nhanh x2; v27: du day tank buff dame
 	thePlant->mRecentlyEatenCountdown = 50;
 	// v24: can oc thep bi gai dam nguoc (tru boss)
 	if (thePlant->mSeedType == SeedType::SEED_WALLNUT && thePlant->mChallengeT3 != 0 && !mMindControlled &&
@@ -8774,7 +8907,7 @@ if (mZombieType == ZombieType::ZOMBIE_NORMAL && mChallengeN == CHALLENGE_MARK_BL
 
 void Zombie::EatZombie(Zombie* theZombie)
 {
-	theZombie->TakeDamage(DAMAGE_PER_EAT * (mChallengeEatMul > 0 ? mChallengeEatMul : 1), 9U); // v23: thoi mien buff an nhanh x2
+	theZombie->TakeDamage(DAMAGE_PER_EAT * (mChallengeEatMul > 0 ? mChallengeEatMul : 1) * ChallengeBungeeBuffX100(mBoard) / 100, 9U); // v23: thoi mien buff an nhanh x2; v27: du day tank buff dame
 	StartEating();
 	if (theZombie->mBodyHealth <= 0)
 	{

@@ -118,6 +118,7 @@ void Challenge::LoadBeghouledBoardState(BeghouledBoardState* theBoardState)
 
 void Challenge::InitLevel()
 {
+	Plant::ChallengeImitaterReset(); // v27: reset giam gia/hoi imitater moi man
 	if (mApp->mGameMode == GAMEMODE_CHALLENGE_RAINING_SEEDS)
 	{
 		mChallengeStateCounter = 100;

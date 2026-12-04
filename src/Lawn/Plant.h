@@ -235,9 +235,14 @@ public:
 	void                    UpdateProductionPlant();
 	void                    UpdateChallengeLantern(); // den long: sun + aura cham/day/choang + tang mau bi ngo
 	void                    UpdateChallengePumpkin(); // bi ngo + cay trong tang mau toi da
+	void                    UpdateChallengeSprout(); // v27: mam buff tran toc ban 15s roi bien mat
 	static int              GuardDamage(Plant* aVictim, int theDamage); // bi ngo giam 75% dame
 	static bool             sChallengeShovelDie; // v22: true luc xeng goi Die (de hoi sinh bank>6000 bo qua xeng)
 	static void             ChallengeLanternTeamBuff(Board* aBoard, int theBonus); // v22: moc 1000/5000 tat ca cay +mau
+	static void             ChallengeImitaterUse(SeedType theSeedType); // v27: sao chep duoc dung 1 lan
+	static void             ChallengeImitaterReset(); // v27: reset giam gia moi man
+	static int              ChallengeImitaterCostCut(SeedType theSeedType); // v27: giam sun
+	static int              ChallengeImitaterRefreshCut(SeedType theSeedType); // v27: giam hoi chieu
 	void                    UpdateShooter();
 	bool                    FindTargetAndFire(int theRow, PlantWeapon thePlantWeapon = PlantWeapon::WEAPON_PRIMARY);
 	void                    LaunchThreepeater();
@@ -294,6 +299,7 @@ public:
 	int                     DistanceToClosestZombie();
 	void                    UpdateSpikeweed();
 	void                    MagnetShroomAttactItem(Zombie* theZombie);
+	void                    MagnetShroomStealAll(); // v27: trong ra hut sach kim loai toan map (ke ca non)
 	void                    UpdateSunShroom();
 	void                    UpdateBowling();
 	void                    AnimatePumpkin();

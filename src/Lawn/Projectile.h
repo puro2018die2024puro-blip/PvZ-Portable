@@ -81,6 +81,8 @@ public:
 	int32_t                 mChallengeBurn;       // dau sau split: +dame lua + xoa cham
 	int32_t                 mChallengeStack;      // nam lun/nuoc: dame tich luy cong them
 	bool                    mChallengeNuke;       // v26: bap ngo: no toan map khi cham dich
+	bool                    mChallengeNoUmbrella; // v27: bong ro dau van tho: xuyen o du
+	int32_t                 mChallengePlantDmg;   // v27: dame rieng khi bong trung cay (0 = dame mac dinh)
 	AttachmentID            mAttachmentID;
 	float                   mCobTargetX;
 	int32_t                 mCobTargetRow;

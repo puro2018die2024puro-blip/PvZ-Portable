@@ -38,6 +38,12 @@ enum ChallengeZombieMark : int32_t
 	CHALLENGE_MARK_YETI_EVENT = 1,     // v21: yeti thuong lon: dem dem spawn 1 con, ha trong 20s +1000 sun, het gio tu bien mat
 	// ZOMBIE_NEWSPAPER bien the 2
 	CHALLENGE_MARK_POISON = 2,            // doc: rut sun + goi du + mo khi rach bao
+	// ZOMBIE_BUNGEE bien the (v27)
+	CHALLENGE_MARK_BUNGEE_TANK = 1,       // v27: du day tank: mau x3 + buff dame toan map +50%
+	// ZOMBIE_CATAPULT bien the (v27)
+	CHALLENGE_MARK_CATAPULT_MARIGOLD = 1, // v27: dau van tho: nem xuyen o du
+	// ZOMBIE_GARGANTUAR bien the (v27)
+	CHALLENGE_MARK_GARGA_DIAMOND = 1,     // v27: dau kim cuong: mau x3
 	// ZOMBIE_FLAG bien the 3
 	CHALLENGE_MARK_PEAHEAD = 3,           // dau peashooter: ban dan lua + aura 10%
 	// ZOMBIE_DANCER + variant
@@ -294,7 +300,7 @@ namespace ChallengeTune
 	constexpr int CACTUS_PIERCE = 999;         // xuyen vo han (moi con dinh 1 lan)
 	constexpr int SEASHROOM_CHILL = 1000;      // nam lun nuoc: dan cham 10s
 	constexpr int CATTAIL_DMG = 99999;         // meo: one shoot
-	constexpr int PLANTERN_SUN = 5;            // den long: +5 sun/s
+	constexpr int PLANTERN_SUN = 10;           // den long: +10 sun/s (v27: 5->10)
 	constexpr int PLANTERN_SUN_STEP = 500;     // cu 500 sun bank +5 sun/s (khong gioi han)
 	constexpr int PLANTERN_STUN = 500;         // cham la choang 5s + day 2 o
 	constexpr float PLANTERN_PUSH_PX = 160.0f;  // day lui 2 o
@@ -316,4 +322,38 @@ namespace ChallengeTune
 	constexpr int GRAVEBUSTER_EAT_TICKS = 250; // v17: an nhanh hon (cu 400 cung) de thay ro tren pool/suong/mai
 	constexpr float GRAVEBUSTER_SCALE = 1.2f;  // v17: phong to 1.2x cho de thay map 3+
 	constexpr int DAY_GRAVE_TRIES = 200;       // v17: thu 200 lan (cu 40) de du 5 mo tren pool co nuoc
+	// ---- v27: batch 23 mon (uu.txt 04/12) ----
+	constexpr int GARLIC_POISON_DMG = 40;        // toi: trong ra doc toan map 40 + 2% max
+	constexpr int GARLIC_POISON_MAXPCT = 2;
+	constexpr int BUNGEE_TANK_X100 = 300;        // du day tank: mau x3
+	constexpr int BUNGEE_BUFF_X100 = 150;        // + buff dame can toan map x1.5
+	constexpr int CATAPULT_VOLLEY = 7;           // bong ro: 7 qua/1 luot
+	constexpr int CATAPULT_TOTAL = 21;           // 3 luot (7x3)
+	constexpr int CATAPULT_DMG = 200;            // dame bong ro
+	constexpr int GARGA_DIAMOND_X100 = 300;      // dau kim cuong: mau x3
+	constexpr int GOLDMAG_PULSE = 1500;          // nam cham vang: 15s kich 1 lan
+	constexpr int GOLDMAG_TEAM_HP_PCT = 20;      // team +20% mau toi da
+	constexpr int GOLDMAG_ZOMBIE_MAX_PCT = 5;    // zombie -5% mau toi da moi lan
+	constexpr int GOLDMAG_ZOMBIE_MAX_CAP = 20;   // tran -20%
+	constexpr int RAIL_STACK_DMG = 15;           // rai sat: moi tang +15 dame (khong gioi han)
+	constexpr int RAIL_CHILL = 200;              // + cham 2s
+	constexpr int RAIL_FREEZE = 15;              // + dong bang ngan
+	constexpr int FLORENTINO_THROW_DMG = 150;    // florentino: nem bong (skill rieng, tam xa)
+	constexpr int FLORENTINO_THROW_CD = 400;     // 4s nem 1 bong
+	constexpr int FLORENTINO_TELEPORT_CD = 50;   // 0.5s danh 1 don tele
+	constexpr int FLORENTINO_WARN = 100;         // mua canh bao 1s
+	constexpr int FLORENTINO_LIFESTEAL_PCT = 30; // <50% mau: hut them 30% dame gay ra
+	constexpr int FLORENTINO_ENRAGE_SPD_X100 = 200; // <50% mau: toc +100%
+	constexpr int IMITATER_COST_STEP = 5;        // sao chep: moi lan dung -5 sun
+	constexpr int IMITATER_REFRESH_STEP = 250;   // -2.5s hoi
+	constexpr int IMITATER_MIN_REFRESH = 100;    // tran hoi
+	constexpr int WINTERMELON_REFRESH_CUT = 500; // dua bang: moi qua -5s hoi (tam thoi)
+	constexpr int GIANT_GIFT_COUNT = 5;          // oc cho to: tao 5 cay ngau nhien
+	constexpr int SPROUT_BUFF_TICKS = 1500;      // mam: buff tran toc ban 15s roi bien mat
+	constexpr int MAP6_LEVEL_MIN = 51;           // map 6: level 51+ (mai ban dem)
+	constexpr int MAP6_SPEED_X100 = 120;         // zombie map 6 +20% toc
+	constexpr int MAP6_TINT_ALPHA = 90;          // map 6: do toi phu nen mai
+	constexpr int MAP2_HP_X100 = 120;            // cay map 2 + nam cham: +20% mau
+	constexpr int MAP2_REFRESH_X100 = 80;        // -20% hoi chieu
+	constexpr int MAP2_DMG_X100 = 120;           // +20% dame
 }

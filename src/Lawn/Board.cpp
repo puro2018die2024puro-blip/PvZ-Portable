@@ -887,7 +887,8 @@ void Board::PickBackground()
 		}
 		else
 		{
-			mBackground = BackgroundType::BACKGROUND_1_DAY;
+			// v27: map 6 - level 51+ van la mai (mai ban dem)
+			mBackground = BackgroundType::BACKGROUND_5_ROOF;
 		}
 		break;
 
@@ -2150,6 +2151,9 @@ void Board::DoPlantingEffects(int theGridX, int theGridY, Plant* thePlant)
 
 Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedType theImitaterType)
 {
+	// v27: sao chep moi lan duoc dung: giam dan gia/hoi cho loai do (reset moi man)
+	if (theSeedType == SeedType::SEED_IMITATER && theImitaterType != SeedType::SEED_NONE)
+		Plant::ChallengeImitaterUse(theImitaterType);
 	Plant* aPlant = NewPlant(theGridX, theGridY, theSeedType, theImitaterType);
 	DoPlantingEffects(theGridX, theGridY, aPlant);
 	mChallenge->PlantAdded(aPlant);
@@ -2812,9 +2816,12 @@ PlantingReason Board::CanPlantAt(int theGridX, int theGridY, SeedType theSeedTyp
 		}
 
 		// v23: ca phe cho duoc thuong tinh (ke ca khi duoc dang thuc) -> OK
+		// v27: ca phe cho MOI cay thuong uong de +1 mang (tru cay da co) -> OK
 		bool aTorchReady = aPlantOnLawn.mNormalPlant && aPlantOnLawn.mNormalPlant->mSeedType == SeedType::SEED_TORCHWOOD &&
 			aPlantOnLawn.mNormalPlant->mChallengeT3 == 0;
-		if (!aPlantOnLawn.mNormalPlant || (!aPlantOnLawn.mNormalPlant->mIsAsleep && !aTorchReady) || aPlantOnLawn.mNormalPlant->mWakeUpCounter > 0 ||
+		bool aCoffeeLife = aPlantOnLawn.mNormalPlant && !aPlantOnLawn.mNormalPlant->mIsAsleep &&
+			aPlantOnLawn.mNormalPlant->mChallengeCoffee <= 0;
+		if (!aPlantOnLawn.mNormalPlant || (!aPlantOnLawn.mNormalPlant->mIsAsleep && !aTorchReady && !aCoffeeLife) || aPlantOnLawn.mNormalPlant->mWakeUpCounter > 0 ||
 			aPlantOnLawn.mNormalPlant->mOnBungeeState == PlantOnBungeeState::GETTING_GRABBED_BY_BUNGEE)
 		{
 			return PlantingReason::PLANTING_NEEDS_SLEEPING;
@@ -3247,7 +3254,8 @@ void Board::UpdateMousePosition()
 
 		Plant* aPlant = GetTopPlantAt(aGridX, aGridY, PlantPriority::TOPPLANT_ONLY_NORMAL_POSITION);
 		bool aTorchReady = aPlant && aPlant->mSeedType == SeedType::SEED_TORCHWOOD && aPlant->mChallengeT3 == 0; // v23
-		if (aPlant && (aPlant->mIsAsleep || aTorchReady) && CanPlantAt(aGridX, aGridY, SeedType::SEED_INSTANT_COFFEE) == PlantingReason::PLANTING_OK)
+		bool aCoffeeLife = aPlant && !aPlant->mIsAsleep && aPlant->mChallengeCoffee <= 0; // v27: cay thuong uong +1 mang
+		if (aPlant && (aPlant->mIsAsleep || aTorchReady || aCoffeeLife) && CanPlantAt(aGridX, aGridY, SeedType::SEED_INSTANT_COFFEE) == PlantingReason::PLANTING_OK)
 		{
 			aPlant->mHighlighted = true;
 		}
@@ -6005,6 +6013,12 @@ void Board::DrawBackdrop(Graphics* g)
 		aClipG.SetColorizeImages(false);
 	}
 	mChallenge->DrawBackdrop(g);
+	// v27: map 6 (mai ban dem) phu mot lop toi len nen mai
+	if (StageHasRoof() && mLevel >= ChallengeTune::MAP6_LEVEL_MIN)
+	{
+		g->SetColor(Color(0, 0, 64, ChallengeTune::MAP6_TINT_ALPHA));
+		g->FillRect(-BOARD_OFFSET, 0, BOARD_WIDTH, BOARD_HEIGHT);
+	}
 	if (mApp->mGameScene == GameScenes::SCENE_LEVEL_INTRO && StageHasGraveStones())
 	{
 		g->DrawImage(Sexy::IMAGE_NIGHT_GRAVE_GRAPHIC, 1092, 40);
@@ -8712,6 +8726,9 @@ int Board::GetNumSeedsInBank()
 
 bool Board::StageIsNight()
 {
+	// v27: map 6 - mai tu level 51+ tinh la dem (cay nam ngu, khong roi sun troi, yeti spawn)
+	if (StageHasRoof() && mLevel >= ChallengeTune::MAP6_LEVEL_MIN)
+		return true;
 	return
 		mBackground == BackgroundType::BACKGROUND_2_NIGHT ||
 		mBackground == BackgroundType::BACKGROUND_4_FOG ||
@@ -9472,6 +9489,9 @@ int Board::GetCurrentPlantCost(SeedType theSeedType, SeedType theImitaterType)
 	{
 		aCost += CountPlantByType(theSeedType) * 50;
 	}
+	// v27: sao chep moi lan dung -5 sun cho loai do (reset moi man)
+	if (theSeedType == SeedType::SEED_IMITATER && theImitaterType != SeedType::SEED_NONE)
+		aCost = std::max(0, aCost - Plant::ChallengeImitaterCostCut(theImitaterType));
 	return aCost;
 }
 

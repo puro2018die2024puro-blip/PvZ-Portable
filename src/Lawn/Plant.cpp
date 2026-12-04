@@ -58,6 +58,57 @@ static void UmbrellaBoostReset(Board* aBoard)
 	}
 }
 
+// ---- ChallengeMod v27: mam buff tran toc ban 15s ----
+static int sSproutBoostEnd = -1;
+static int sSproutBoostLevel = -1;
+static bool ChallengeSproutBoostActive(Board* aBoard)
+{
+	if (!aBoard)
+		return false;
+	if (sSproutBoostLevel != aBoard->mLevel)
+		return false;
+	return aBoard->mMainCounter < sSproutBoostEnd;
+}
+
+// ---- ChallengeMod v27: cay map 2 (dem) + nam cham: buff mau/dame/hoi ----
+static bool ChallengeIsMap2Seed(SeedType theSeedType)
+{
+	return
+		theSeedType == SeedType::SEED_PUFFSHROOM ||
+		theSeedType == SeedType::SEED_SUNSHROOM ||
+		theSeedType == SeedType::SEED_SCAREDYSHROOM ||
+		theSeedType == SeedType::SEED_GRAVEBUSTER ||
+		theSeedType == SeedType::SEED_HYPNOSHROOM ||
+		theSeedType == SeedType::SEED_ICESHROOM ||
+		theSeedType == SeedType::SEED_DOOMSHROOM ||
+		theSeedType == SeedType::SEED_MAGNETSHROOM;
+}
+
+// ---- ChallengeMod v27: sao chep moi lan dung -5 sun & -2.5s hoi (reset moi man) ----
+static int sImitaterUses[NUM_SEED_TYPES];
+void Plant::ChallengeImitaterUse(SeedType theSeedType)
+{
+	if (theSeedType > SeedType::SEED_NONE && theSeedType < NUM_SEED_TYPES)
+		sImitaterUses[theSeedType]++;
+}
+void Plant::ChallengeImitaterReset()
+{
+	for (int i = 0; i < NUM_SEED_TYPES; i++)
+		sImitaterUses[i] = 0;
+}
+int Plant::ChallengeImitaterCostCut(SeedType theSeedType)
+{
+	if (theSeedType <= SeedType::SEED_NONE || theSeedType >= NUM_SEED_TYPES)
+		return 0;
+	return sImitaterUses[theSeedType] * ChallengeTune::IMITATER_COST_STEP;
+}
+int Plant::ChallengeImitaterRefreshCut(SeedType theSeedType)
+{
+	if (theSeedType <= SeedType::SEED_NONE || theSeedType >= NUM_SEED_TYPES)
+		return 0;
+	return sImitaterUses[theSeedType] * ChallengeTune::IMITATER_REFRESH_STEP;
+}
+
 constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_PEASHOOTER,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PEASHOOTER,    .mPacketIndex = 0,  .mSeedCost = 75, .mRefreshTime = 500,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "PEASHOOTER" },
 	{ .mSeedType = SeedType::SEED_SUNFLOWER,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SUNFLOWER,     .mPacketIndex = 1,  .mSeedCost = 25,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "SUNFLOWER" },
@@ -108,9 +159,9 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_SPIKEROCK,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SPIKEROCK,     .mPacketIndex = 27, .mSeedCost = 125, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "SPIKEROCK" },
 	{ .mSeedType = SeedType::SEED_COBCANNON,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_COBCANNON,     .mPacketIndex = 16, .mSeedCost = 500, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 600,  .mPlantName = "COB_CANNON" },
 	{ .mSeedType = SeedType::SEED_IMITATER,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_IMITATER,      .mPacketIndex = 33, .mSeedCost = 0,   .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "IMITATER" },
-	{ .mSeedType = SeedType::SEED_EXPLODE_O_NUT,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 0,   .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "EXPLODE_O_NUT" },
-	{ .mSeedType = SeedType::SEED_GIANT_WALLNUT,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 0,   .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "GIANT_WALLNUT" },
-	{ .mSeedType = SeedType::SEED_SPROUT,            .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_ZENGARDEN_SPROUT, .mPacketIndex = 33, .mSeedCost = 0,   .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "SPROUT" },
+	{ .mSeedType = SeedType::SEED_EXPLODE_O_NUT,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 125, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "EXPLODE_O_NUT" },
+	{ .mSeedType = SeedType::SEED_GIANT_WALLNUT,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 150, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "GIANT_WALLNUT" },
+	{ .mSeedType = SeedType::SEED_SPROUT,            .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_ZENGARDEN_SPROUT, .mPacketIndex = 33, .mSeedCost = 150, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "SPROUT" },
 	{ .mSeedType = SeedType::SEED_LEFTPEATER,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_REPEATER,      .mPacketIndex = 5,  .mSeedCost = 200, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "REPEATER" }
 };
 
@@ -378,6 +429,27 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	case SeedType::SEED_GIANT_WALLNUT:
 		mPlantHealth = 4000;
 		mBlinkCountdown = 1000 + Sexy::Rand(1000);
+		// v27: oc cho to trong ra tao 5 cay ngau nhien tren o trong
+		if (IsInPlay() && mBoard)
+		{
+			static const SeedType aGiftPool[] = { SeedType::SEED_PEASHOOTER, SeedType::SEED_REPEATER, SeedType::SEED_SNOWPEA,
+				SeedType::SEED_SUNFLOWER, SeedType::SEED_WALLNUT, SeedType::SEED_TALLNUT, SeedType::SEED_CHOMPER,
+				SeedType::SEED_SQUASH, SeedType::SEED_SPIKEWEED, SeedType::SEED_STARFRUIT, SeedType::SEED_CACTUS,
+				SeedType::SEED_THREEPEATER };
+			int aMade = 0;
+			for (int i = 0; i < 60 && aMade < ChallengeTune::GIANT_GIFT_COUNT; i++)
+			{
+				int aCol = Sexy::Rand(MAX_GRID_SIZE_X);
+				int aRow = Sexy::Rand(MAX_GRID_SIZE_Y);
+				SeedType aGift = aGiftPool[Sexy::Rand(12)];
+				if (mBoard->CanPlantAt(aCol, aRow, aGift) != PlantingReason::PLANTING_OK)
+					continue;
+				Plant* aNewPlant = mBoard->AddPlant(aCol, aRow, aGift, SeedType::SEED_NONE);
+				if (aNewPlant)
+					aMade++;
+			}
+			mBoard->DisplayAdvice("OC CHO TO: TAO RA 5 CAY NGAU NHIEN!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+		}
 		break;
 	case SeedType::SEED_TALLNUT:
 		mPlantHealth = 8000;
@@ -406,6 +478,21 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		PVZP_ASSERT(aBodyReanim);
 		mPlantHealth = 400;
 		aBodyReanim->SetTruncateDisappearingFrames();
+		// v27: toi trong ra gay doc TOAN MAP: 40 + 2% mau toi da moi zombie (tru dong minh bi thoi mien)
+		if (IsInPlay() && mBoard)
+		{
+			int aDmgFlags = GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY);
+			for (Zombie* aZombie : mBoard->mZombies)
+			{
+				if (aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+					continue;
+				if (!aZombie->EffectedByDamage(aDmgFlags))
+					continue;
+				int aMaxHp = std::max(1, aZombie->mBodyMaxHealth + aZombie->mHelmMaxHealth);
+				aZombie->TakeDamage(ChallengeTune::GARLIC_POISON_DMG + aMaxHp * ChallengeTune::GARLIC_POISON_MAXPCT / 100, (unsigned int)aDmgFlags);
+			}
+			mBoard->DisplayAdvice("TOI: DOC TOAN MAP 40 + 2% MAU TOI DA!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+		}
 		break;
 	case SeedType::SEED_GOLD_MAGNET:
 		PVZP_ASSERT(aBodyReanim);
@@ -602,6 +689,12 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		mPlantHealth *= 2;
 	}
 	mPlantMaxHealth = mPlantHealth;
+	// v27: cay map 2 (dem) + nam cham map 4: +20% mau
+	if (ChallengeIsMap2Seed(mSeedType))
+	{
+		mPlantHealth = mPlantHealth * ChallengeTune::MAP2_HP_X100 / 100;
+		mPlantMaxHealth = mPlantHealth;
+	}
 	mChallengeT1 = 0;
 	mChallengeT2 = 0;
 	mChallengeT3 = 0;
@@ -831,8 +924,19 @@ void Plant::DoRowAreaDamage(int theDamage, unsigned int theDamageFlags)
 					}
 				}
 
+				// v27: rai sat (spikerock): dame cong don theo tang hien tai (khong gioi han)
+				if (mSeedType == SeedType::SEED_SPIKEROCK)
+					aDamage += aZombie->mChallengeRail * ChallengeTune::RAIL_STACK_DMG;
 				aZombie->TakeDamage(aDamage, theDamageFlags);
 				mApp->PlayFoley(FoleyType::FOLEY_SPLAT);
+				// v27: rai sat (spikerock): moi hit +1 tang, tang dame theo tang (khong gioi han) + bang
+				if (mSeedType == SeedType::SEED_SPIKEROCK && !aZombie->mDead && !aZombie->IsDeadOrDying())
+				{
+					aZombie->mChallengeRail++;
+					aZombie->mChilledCounter = std::max(aZombie->mChilledCounter, ChallengeTune::RAIL_CHILL);
+					if (aZombie->mIceTrapCounter >= 0)
+						aZombie->mIceTrapCounter = std::max(aZombie->mIceTrapCounter, ChallengeTune::RAIL_FREEZE);
+				}
 				// ChallengeMod: rai (spikeweed) 25% choang / 25% day lui / 25% cham / 25% dong bang
 				if (mSeedType == SeedType::SEED_SPIKEWEED && !aZombie->mDead && !aZombie->IsDeadOrDying() &&
 					aZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
@@ -949,6 +1053,10 @@ bool Plant::FindTargetAndFire(int theRow, PlantWeapon thePlantWeapon)
 				aBodyReanim->AssignRenderGroupToPrefix("Cornpult_butter", RENDER_GROUP_NORMAL);
 				aBodyReanim->AssignRenderGroupToPrefix("Cornpult_kernal", RENDER_GROUP_HIDDEN);
 				mState = PlantState::STATE_KERNELPULT_BUTTER;
+			}
+			else
+			{
+				mChallengeT1 = 1; // v27: 5% dan bap ngo (danh dau, Fire se tieu thu)
 			}
 
 			mShootingCounter = 30;
@@ -1105,6 +1213,11 @@ void Plant::UpdateShooter()
 			{
 				aRate = aRate * (100 - std::min(sUmbrellaBoost, ChallengeTune::UMBRELLA_BOOST_MAX) * ChallengeTune::UMBRELLA_BOOST_PCT) / 100;
 				aRate = std::max(aRate, ChallengeTune::UMBRELLA_BOOST_MIN_RATE);
+			}
+			// v27: mam dang buff -> len thang tran toc ban
+			else if (ChallengeSproutBoostActive(mBoard))
+			{
+				aRate = ChallengeTune::UMBRELLA_BOOST_MIN_RATE;
 			}
 		}
 		mLaunchCounter = aRate - Sexy::Rand(15);
@@ -1982,6 +2095,22 @@ void Plant::UpdateCobCannon()
 		Reanimation* aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
 		ReanimatorTrackInstance* aCobTrack = aBodyReanim->GetTrackInstanceByName("CobCannon_cob");
 		aCobTrack->mTrackColor = GetFlashingColor(mBoard->mMainCounter, 75);
+		// v27: ngo dai bac tu ban lien tuc khi san con zombie (uu tien cung hang)
+		Zombie* aTarget = nullptr;
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || aZombie->IsDeadOrDying())
+				continue;
+			if (aZombie->mRow == mRow)
+			{
+				aTarget = aZombie;
+				break;
+			}
+			if (aTarget == nullptr)
+				aTarget = aZombie;
+		}
+		if (aTarget != nullptr)
+			CobCannonFire(aTarget->mX + 40, aTarget->mY + 40);
 	}
 	else if (mState == PlantState::STATE_COBCANNON_FIRING)
 	{
@@ -2267,6 +2396,51 @@ void Plant::MagnetShroomAttactItem(Zombie* theZombie)
 	}
 }
 
+// v27: nam cham vua trong ra hut sach tat ca kim loai toan map (non/giap/xa/thang/sao bay + thang dat san)
+void Plant::MagnetShroomStealAll()
+{
+	if (!mBoard)
+		return;
+	for (Zombie* aZombie : mBoard->mZombies)
+	{
+		if (aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+			continue;
+		if (!aZombie->mHasHead)
+			continue;
+		if (aZombie->mZombieHeight != ZombieHeight::HEIGHT_ZOMBIE_NORMAL)
+			continue;
+		if (aZombie->mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE)
+		{
+			// Non: hut thang (game goc khong hut duoc non)
+			aZombie->mHelmHealth = 0;
+			aZombie->mHelmMaxHealth = 0;
+			aZombie->mHelmType = HelmType::HELMTYPE_NONE;
+			aZombie->ReanimShowPrefix("anim_cone", RENDER_GROUP_HIDDEN);
+			aZombie->ReanimShowPrefix("anim_hair", RENDER_GROUP_NORMAL);
+		}
+		else if (aZombie->mHelmType == HelmType::HELMTYPE_PAIL ||
+			aZombie->mHelmType == HelmType::HELMTYPE_FOOTBALL ||
+			aZombie->mShieldType == ShieldType::SHIELDTYPE_DOOR ||
+			aZombie->mShieldType == ShieldType::SHIELDTYPE_LADDER ||
+			(aZombie->mZombieType == ZombieType::ZOMBIE_POGO && aZombie->mHasObject) ||
+			(aZombie->mZombieType == ZombieType::ZOMBIE_DIGGER && aZombie->mHasObject) ||
+			aZombie->mZombiePhase == ZombiePhase::PHASE_JACK_IN_THE_BOX_RUNNING)
+		{
+			MagnetShroomAttactItem(aZombie);
+		}
+	}
+	// Thang da dat san: hut sach toan map
+	for (GridItem* aGridItem : mBoard->mGridItems)
+	{
+		if (aGridItem->mDead)
+			continue;
+		if (aGridItem->mGridItemType == GridItemType::GRIDITEM_LADDER)
+			aGridItem->GridItemDie();
+	}
+	mApp->PlayFoley(FoleyType::FOLEY_MAGNETSHROOM);
+	mBoard->DisplayAdvice("NAM CHAM: HUT SACH TAT CA NON - GIAP - XA - THANG!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+}
+
 bool Plant::DrawMagnetItemsOnTop()
 {
 	if (mSeedType == SeedType::SEED_GOLD_MAGNET)
@@ -2305,6 +2479,12 @@ bool Plant::DrawMagnetItemsOnTop()
 
 void Plant::UpdateMagnetShroom()
 {
+	// v27: vua trong ra hut sach TAT CA non/giap/xa/thang/sao bay toan map ngay lap tuc
+	if (mChallengeT1 == 0)
+	{
+		mChallengeT1 = 1;
+		MagnetShroomStealAll();
+	}
 	for (int i = 0; i < MAX_MAGNET_ITEMS; i++)
 	{
 		MagnetItem* aMagnetItem = &mMagnetItems[i];
@@ -2537,6 +2717,42 @@ void Plant::UpdateGoldMagnetShroom()
 {
 	Reanimation* aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
 
+	// v27: nam cham vang khong can hut tien - moi 15s: team +20% mau toi da, zombie -5% mau toi da (tran 20%)
+	if (mChallengeT1 <= 0)
+	{
+		mChallengeT1 = ChallengeTune::GOLDMAG_PULSE;
+		for (Plant* aPlant : mBoard->mPlants)
+		{
+			if (aPlant->mDead)
+				continue;
+			long long aNewMax = (long long)aPlant->mPlantMaxHealth * (100 + ChallengeTune::GOLDMAG_TEAM_HP_PCT) / 100;
+			if (aNewMax > ChallengeTune::PUMPKIN_MAX_HP)
+				aNewMax = ChallengeTune::PUMPKIN_MAX_HP;
+			int aGain = (int)aNewMax - aPlant->mPlantMaxHealth;
+			if (aGain > 0)
+			{
+				aPlant->mPlantMaxHealth = (int)aNewMax;
+				aPlant->mPlantHealth = std::min(aPlant->mPlantMaxHealth, aPlant->mPlantHealth + aGain);
+			}
+		}
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+				continue;
+			if (aZombie->mChallengeGoldN >= ChallengeTune::GOLDMAG_ZOMBIE_MAX_CAP / ChallengeTune::GOLDMAG_ZOMBIE_MAX_PCT)
+				continue;
+			aZombie->mChallengeGoldN++;
+			aZombie->mBodyMaxHealth = std::max(1, aZombie->mBodyMaxHealth * (100 - ChallengeTune::GOLDMAG_ZOMBIE_MAX_PCT) / 100);
+			aZombie->mBodyHealth = std::min(aZombie->mBodyHealth, aZombie->mBodyMaxHealth);
+			aZombie->mHelmMaxHealth = std::max(0, aZombie->mHelmMaxHealth * (100 - ChallengeTune::GOLDMAG_ZOMBIE_MAX_PCT) / 100);
+			aZombie->mHelmHealth = std::min(aZombie->mHelmHealth, aZombie->mHelmMaxHealth);
+		}
+		mBoard->DisplayAdvice("NAM CHAM VANG: TEAM +20% MAU - ZOMBIE -5% MAU TOI DA!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+	}
+	else
+	{
+		mChallengeT1--;
+	}
 	bool aIsSuckingCoin = false;
 	for (int i = 0; i < MAX_MAGNET_ITEMS; i++)
 	{
@@ -2628,7 +2844,8 @@ void Plant::Squish()
 	if (!mIsAsleep)
 	{
 		if (mSeedType == SeedType::SEED_CHERRYBOMB || mSeedType == SeedType::SEED_JALAPENO ||
-			mSeedType == SeedType::SEED_DOOMSHROOM || mSeedType == SeedType::SEED_ICESHROOM)
+			mSeedType == SeedType::SEED_DOOMSHROOM || mSeedType == SeedType::SEED_ICESHROOM ||
+			mSeedType == SeedType::SEED_EXPLODE_O_NUT) // v27: oc cho do bi de chet no nhu nguyen tu
 		{
 			DoSpecial();
 			return;
@@ -2782,8 +2999,7 @@ void Plant::UpdateBowling()
 			}
 		}
 
-		if (mSeedType != SeedType::SEED_GIANT_WALLNUT)
-		{
+		if (mSeedType != SeedType::SEED_GIANT_WALLNUT)		{
 			if (mRow == 4 || mState == PlantState::STATE_BOWLING_DOWN)
 			{
 				aNewState = PlantState::STATE_BOWLING_UP;
@@ -2879,6 +3095,7 @@ void Plant::UpdateAbilities()
 	else if (mSeedType == SeedType::SEED_SCAREDYSHROOM)                                         UpdateScaredyShroom();
 	else if (mSeedType == SeedType::SEED_PLANTERN)                                             UpdateChallengeLantern();
 	else if (mSeedType == SeedType::SEED_PUMPKINSHELL)                                         UpdateChallengePumpkin();
+	else if (mSeedType == SeedType::SEED_SPROUT)                                              UpdateChallengeSprout();
 
 	if (mSubclass == PlantSubClass::SUBCLASS_SHOOTER)
 	{
@@ -4748,6 +4965,26 @@ void Plant::UpdateChallengePumpkin()
 	}
 }
 
+// v27: mam (oc an): buff TAT CA cay len tran toc ban trong 15s roi bien mat
+void Plant::UpdateChallengeSprout()
+{
+	if (!IsOnBoard() || !mBoard)
+		return;
+	if (mChallengeT1 <= 0)
+	{
+		mChallengeT1 = ChallengeTune::SPROUT_BUFF_TICKS;
+		sSproutBoostLevel = mBoard->mLevel;
+		sSproutBoostEnd = mBoard->mMainCounter + ChallengeTune::SPROUT_BUFF_TICKS;
+		mBoard->DisplayAdvice("MAM: TAT CA CAY BAN NHANH TRAN TRONG 15S!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+	}
+	mChallengeT1--;
+	if (mChallengeT1 <= 0)
+	{
+		mApp->AddPvzpParticle(static_cast<float>(mX) + 40.0f, static_cast<float>(mY), mRenderOrder + 1, ParticleEffect::PARTICLE_TROPHY_SPARKLE);
+		Die();
+	}
+}
+
 void Plant::KillAllPlantsNearDoom()
 {
 	for (Plant* aPlant : mBoard->mPlants)
@@ -4863,6 +5100,30 @@ void Plant::DoSpecial()
 		}
 		mBoard->ShakeBoard(3, -4);
 
+		Die();
+		break;
+	}
+	case SeedType::SEED_EXPLODE_O_NUT:
+	{
+		// v27: oc cho do chet no nhu nguyen tu (dame doom, khong de ho)
+		int aExpX = mX + mWidth / 2;
+		int aExpY = mY + mHeight / 2;
+		mApp->PlaySample(SOUND_DOOMSHROOM);
+		mBoard->KillAllZombiesInRadius(mRow, aExpX, aExpY, 250, 3, true, aDamageRangeFlags);
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead)
+				continue;
+			Rect aZR = aZombie->GetZombieRect();
+			int aCX = std::max(aZR.mX, std::min(aExpX, aZR.mX + aZR.mWidth));
+			int aCY = std::max(aZR.mY, std::min(aExpY, aZR.mY + aZR.mHeight));
+			int aDX = aExpX - aCX, aDY = aExpY - aCY;
+			if (aDX * aDX + aDY * aDY > 250 * 250)
+				continue;
+			aZombie->TakeDamage(ChallengeTune::DOOM_DMG, aDamageRangeFlags);
+		}
+		mApp->AddPvzpParticle(aExpX, aExpY, static_cast<int>(RenderLayer::RENDER_LAYER_TOP), ParticleEffect::PARTICLE_DOOM);
+		mBoard->ShakeBoard(3, -4);
 		Die();
 		break;
 	}
@@ -5351,6 +5612,26 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		aProjectile->mChallengePierce = ChallengeTune::CACTUS_PIERCE;
 		aProjectile->mChallengePierceID = ZombieID::ZOMBIEID_NULL;
 	}
+	// v27: cay map 2 ban (nam lun + nam so hai): +20% dame
+	if ((mSeedType == SeedType::SEED_PUFFSHROOM || mSeedType == SeedType::SEED_SCAREDYSHROOM) && aProjectile->mChallengeDmg <= 0)
+	{
+		aProjectile->mChallengeDmg = aProjectile->GetProjectileDef().mDamage * ChallengeTune::MAP2_DMG_X100 / 100;
+	}
+	// v27: dua hau bang moi qua nem giam 5s hoi (tam thoi trong man)
+	if (mSeedType == SeedType::SEED_WINTERMELON && mBoard && mBoard->mSeedBank)
+	{
+		for (int i = 0; i < mBoard->mSeedBank->mNumPackets; i++)
+		{
+			SeedPacket* aPacket = &mBoard->mSeedBank->mSeedPackets[i];
+			if ((aPacket->mPacketType == SeedType::SEED_WINTERMELON ||
+				(aPacket->mPacketType == SeedType::SEED_IMITATER && aPacket->mImitaterType == SeedType::SEED_WINTERMELON)) &&
+				aPacket->mRefreshCounter > 0)
+			{
+				aPacket->mRefreshCounter = std::max(0, aPacket->mRefreshCounter - ChallengeTune::WINTERMELON_REFRESH_CUT);
+				break;
+			}
+		}
+	}
 	// ChallengeMod: nam lun nuoc ban dan cham
 	if (mSeedType == SeedType::SEED_SEASHROOM)
 	{
@@ -5368,10 +5649,14 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		aProjectile->mChallengeCattail = true;
 	}
 	// ChallengeMod v26: 5% bap ngo no toan map (dan kernel thuong moi roll)
+	// v27 FIX: dan kernel thuong xuat hien da la 5% (khong phai bo) -> luon la dan no (truoc day roll them 5% nua = 0.25%)
 	if (mSeedType == SeedType::SEED_KERNELPULT && aProjectileType == ProjectileType::PROJECTILE_KERNEL)
 	{
-		if (Sexy::Rand(100) < 5)
+		if (mChallengeT1 == 1)
+		{
+			mChallengeT1 = 0;
 			aProjectile->mChallengeNuke = true;
+		}
 	}
 
 	if (mSeedType == SeedType::SEED_CABBAGEPULT || mSeedType == SeedType::SEED_KERNELPULT ||
@@ -5761,6 +6046,31 @@ void Plant::Die()
 		mApp->AddPvzpParticle(mX + 40, mY + 80, mRenderOrder + 1, ParticleEffect::PARTICLE_DUST_SQUASH);
 		mBoard->ShakeBoard(1, 4);
 	}
+	// v27: oc cho do bi an chet no nhu nguyen tu (xeng xuc khong kich)
+	if (!mDead && IsOnBoard() && mSeedType == SeedType::SEED_EXPLODE_O_NUT && mBoard && mPlantHealth <= 0)
+	{
+		int aExpDmgFlags = GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY);
+		int aExpX = mX + mWidth / 2;
+		int aExpY = mY + mHeight / 2;
+		mApp->PlaySample(SOUND_DOOMSHROOM);
+		mBoard->KillAllZombiesInRadius(mRow, aExpX, aExpY, 250, 3, true, aExpDmgFlags);
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || aZombie->IsDeadOrDying())
+				continue;
+			if (!aZombie->EffectedByDamage(aExpDmgFlags))
+				continue;
+			Rect aZR = aZombie->GetZombieRect();
+			int aCX = std::max(aZR.mX, std::min(aExpX, aZR.mX + aZR.mWidth));
+			int aCY = std::max(aZR.mY, std::min(aExpY, aZR.mY + aZR.mHeight));
+			int aDX = aExpX - aCX, aDY = aExpY - aCY;
+			if (aDX * aDX + aDY * aDY > 250 * 250)
+				continue;
+			aZombie->TakeDamage(ChallengeTune::DOOM_DMG, aExpDmgFlags);
+		}
+		mApp->AddPvzpParticle(aExpX, aExpY, static_cast<int>(RenderLayer::RENDER_LAYER_TOP), ParticleEffect::PARTICLE_DOOM);
+		mBoard->ShakeBoard(3, -4);
+	}
 	// ChallengeMod: peashooter bi an chet co ti le moc thanh zombie dau ngay cho cay bi an (heu yeu + anh xanh de nhan dien)
 	if (!mDead && IsOnBoard() && mSeedType == SeedType::SEED_PEASHOOTER && mBoard && Sexy::Rand(100) < ChallengeTune::PEA_DEATHSPAWN_PCT)
 	{
@@ -5949,16 +6259,25 @@ int Plant::GetRefreshTime(SeedType theSeedType, SeedType theImitaterType)
 		return 0;
 	}
 
+	int aTime = 0;
 	if (theSeedType == SeedType::SEED_IMITATER && theImitaterType != SeedType::SEED_NONE)
 	{
 		const PlantDefinition& aPlantDef = GetPlantDefinition(theImitaterType);
-		return aPlantDef.mRefreshTime;
+		aTime = aPlantDef.mRefreshTime;
 	}
 	else
 	{
 		const PlantDefinition& aPlantDef = GetPlantDefinition(theSeedType);
-		return aPlantDef.mRefreshTime;
+		aTime = aPlantDef.mRefreshTime;
 	}
+	// v27: cay map 2 + nam cham hoi nhanh hon 20%
+	SeedType aEffSeed = (theSeedType == SeedType::SEED_IMITATER && theImitaterType != SeedType::SEED_NONE) ? theImitaterType : theSeedType;
+	if (ChallengeIsMap2Seed(aEffSeed))
+		aTime = aTime * ChallengeTune::MAP2_REFRESH_X100 / 100;
+	// v27: sao chep moi lan dung -2.5s hoi (tran 100, reset moi man)
+	if (theSeedType == SeedType::SEED_IMITATER && theImitaterType != SeedType::SEED_NONE)
+		aTime = std::max(ChallengeTune::IMITATER_MIN_REFRESH, aTime - ChallengeImitaterRefreshCut(theImitaterType));
+	return aTime;
 }
 
 bool Plant::IsNocturnal(SeedType theSeedtype)
