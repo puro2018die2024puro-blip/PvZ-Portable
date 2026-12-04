@@ -21,7 +21,6 @@
 
 #include <cstdint>
 #include <time.h>
-#include "../ChallengeMod.h" // v28: gia 6 cay map 6
 #include "../Coin.h"
 #include "../Board.h"
 #include "../Plant.h"
@@ -68,9 +67,7 @@ static StoreItem gStoreItemSpots[NUM_STORE_PAGES][MAX_PAGE_SPOTS] =
 	{ STORE_ITEM_MUSHROOM_GARDEN,   STORE_ITEM_AQUARIUM_GARDEN,     STORE_ITEM_WHEEL_BARROW,        STORE_ITEM_STINKY_THE_SNAIL,
 	  STORE_ITEM_TREE_OF_WISDOM,    STORE_ITEM_TREE_FOOD,           STORE_ITEM_INVALID,             STORE_ITEM_INVALID },
 	{ STORE_ITEM_PLANT_GIANT_WALLNUT, STORE_ITEM_PLANT_EXPLODE_O_NUT, STORE_ITEM_PLANT_LEFTPEATER,   STORE_ITEM_PLANT_SPROUT,
-	  STORE_ITEM_INVALID,           STORE_ITEM_INVALID,             STORE_ITEM_INVALID,             STORE_ITEM_INVALID },
-	{ STORE_ITEM_PLANT_MOONFLOWER,  STORE_ITEM_PLANT_ELECTRO_GARLIC, STORE_ITEM_PLANT_NIGHT_WALLNUT, STORE_ITEM_PLANT_CLUSTER_MELON, // v28: trang 6 cay map 6
-	  STORE_ITEM_PLANT_LAZE_SHROOM, STORE_ITEM_PLANT_MOON_COFFEE,    STORE_ITEM_INVALID,             STORE_ITEM_INVALID }
+	  STORE_ITEM_INVALID,           STORE_ITEM_INVALID,             STORE_ITEM_INVALID,             STORE_ITEM_INVALID }
 };
 
 StoreScreenOverlay::StoreScreenOverlay(StoreScreen* theParent)
@@ -419,30 +416,6 @@ void StoreScreen::DrawItemIcon(Graphics* g, int theItemPosition, StoreItem theIt
 	{
 		DrawSeedPacket(g, aPosX, aPosY, SeedType::SEED_SPROUT, SEED_NONE, 0, 255, false, false);
 	}
-	else if (theItemType == STORE_ITEM_PLANT_MOONFLOWER)
-	{
-		DrawSeedPacket(g, aPosX, aPosY, SeedType::SEED_MOONFLOWER, SEED_NONE, 0, 255, false, false);
-	}
-	else if (theItemType == STORE_ITEM_PLANT_ELECTRO_GARLIC)
-	{
-		DrawSeedPacket(g, aPosX, aPosY, SeedType::SEED_ELECTRO_GARLIC, SEED_NONE, 0, 255, false, false);
-	}
-	else if (theItemType == STORE_ITEM_PLANT_NIGHT_WALLNUT)
-	{
-		DrawSeedPacket(g, aPosX, aPosY, SeedType::SEED_NIGHT_WALLNUT, SEED_NONE, 0, 255, false, false);
-	}
-	else if (theItemType == STORE_ITEM_PLANT_CLUSTER_MELON)
-	{
-		DrawSeedPacket(g, aPosX, aPosY, SeedType::SEED_CLUSTER_MELON, SEED_NONE, 0, 255, false, false);
-	}
-	else if (theItemType == STORE_ITEM_PLANT_LAZE_SHROOM)
-	{
-		DrawSeedPacket(g, aPosX, aPosY, SeedType::SEED_LAZE_SHROOM, SEED_NONE, 0, 255, false, false);
-	}
-	else if (theItemType == STORE_ITEM_PLANT_MOON_COFFEE)
-	{
-		DrawSeedPacket(g, aPosX, aPosY, SeedType::SEED_MOON_COFFEE, SEED_NONE, 0, 255, false, false);
-	}
 	else
 	{
 		DrawSeedPacket(g, aPosX, aPosY, (SeedType)(theItemType + 40), SEED_NONE, 0, 255, false, false);
@@ -620,12 +593,6 @@ void StoreScreen::UpdateMouse()
 				case STORE_ITEM_PLANT_EXPLODE_O_NUT:    aMessageIndex = 2033;                           break; // v27: oc cho do
 				case STORE_ITEM_PLANT_LEFTPEATER:       aMessageIndex = 2000;                           break; // v27: 2 nong nguoc
 				case STORE_ITEM_PLANT_SPROUT:           aMessageIndex = 2002;                           break; // v27: mam
-				case STORE_ITEM_PLANT_MOONFLOWER:       aMessageIndex = 2001;                           break; // v28: hoa trang (sun)
-				case STORE_ITEM_PLANT_ELECTRO_GARLIC:   aMessageIndex = 2002;                           break; // v28: toi dien
-				case STORE_ITEM_PLANT_NIGHT_WALLNUT:    aMessageIndex = 2003;                           break; // v28: oc dem
-				case STORE_ITEM_PLANT_CLUSTER_MELON:    aMessageIndex = 2004;                           break; // v28: dua chum
-				case STORE_ITEM_PLANT_LAZE_SHROOM:      aMessageIndex = 2008;                           break; // v28: nam laze
-				case STORE_ITEM_PLANT_MOON_COFFEE:       aMessageIndex = 2005;                           break; // v28: ca phe trang
 				case STORE_ITEM_BONUS_LAWN_MOWER:       aMessageIndex = 2009;                           break;
 				case STORE_ITEM_POTTED_MARIGOLD_1:
 				case STORE_ITEM_POTTED_MARIGOLD_2:
@@ -882,8 +849,6 @@ bool StoreScreen::IsPageShown(StorePages thePage)
 	// hide the Tree of Wisdom page until adventure is finished
 	// v27: trang cay an mo luon (khong can pha dao)
 	if (thePage == STORE_PAGE_HIDDEN) return true;
-	// v28: trang 6 cay map 6 mo luon
-	if (thePage == STORE_PAGE_MAP6) return true;
 	return thePage != STORE_PAGE_ZEN2;
 }
 
@@ -955,12 +920,6 @@ int StoreScreen::GetItemCost(StoreItem theStoreItem)
 	case STORE_ITEM_PLANT_EXPLODE_O_NUT:               return 1000; // v27: oc cho do
 	case STORE_ITEM_PLANT_LEFTPEATER:                  return 2500; // v27: 2 nong nguoc
 	case STORE_ITEM_PLANT_SPROUT:                      return 1200; // v27: mam
-	case STORE_ITEM_PLANT_MOONFLOWER:                  return ChallengeTune::MOONFLOWER_COST; // v28: hoa trang
-	case STORE_ITEM_PLANT_ELECTRO_GARLIC:              return ChallengeTune::ELECTRO_COST; // v28: toi dien
-	case STORE_ITEM_PLANT_NIGHT_WALLNUT:               return ChallengeTune::NIGHTNUT_COST; // v28: oc dem
-	case STORE_ITEM_PLANT_CLUSTER_MELON:               return ChallengeTune::CLUSTER_COST; // v28: dua chum
-	case STORE_ITEM_PLANT_LAZE_SHROOM:                 return ChallengeTune::LAZE_COST; // v28: nam laze
-	case STORE_ITEM_PLANT_MOON_COFFEE:                 return ChallengeTune::MOONCOFFEE_COST; // v28: ca phe trang
 	case STORE_ITEM_POTTED_MARIGOLD_1:                  return 250;
 	case STORE_ITEM_POTTED_MARIGOLD_2:                  return 250;
 	case STORE_ITEM_POTTED_MARIGOLD_3:                  return 250;
