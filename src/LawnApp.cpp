@@ -65,6 +65,7 @@
 #include "Lawn/System/ReanimationLawn.h"
 #include "Lawn/Widget/ChallengeScreen.h"
 #include "Lawn/Widget/NewOptionsDialog.h"
+#include "Lawn/ChallengeMod.h" // v27b: dieu kien mo map 6 theo coin
 #include "Lawn/Widget/ZombatarTOS.h"
 #include "Lawn/Widget/SeedChooserScreen.h"
 #include "widget/WidgetManager.h"
@@ -1302,7 +1303,11 @@ bool LawnApp::UpdatePlayerProfileForFinishingLevel()
 	{
 		if (mBoard->mLevel == FINAL_LEVEL)
 		{
-			mPlayerInfo->SetLevel(1);
+			// v27b: co >= MAP6_UNLOCK_COINS coin thi mo map 6 (level 51) thay vi quay ve 1
+			if (mPlayerInfo->mCoins >= static_cast<uint32_t>(ChallengeTune::MAP6_UNLOCK_COINS))
+				mPlayerInfo->SetLevel(ChallengeTune::MAP6_LEVEL_MIN);
+			else
+				mPlayerInfo->SetLevel(1);
 			mPlayerInfo->mFinishedAdventure++;
 			if (mPlayerInfo->mFinishedAdventure == 1)
 			{
@@ -2305,6 +2310,19 @@ bool LawnApp::HasSeedType(SeedType theSeedType)
 		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_LEFTPEATER] > 0;
 	case SeedType::SEED_SPROUT:
 		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_SPROUT] > 0;
+	// v28: 6 cay map 6
+	case SeedType::SEED_MOONFLOWER:
+		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_MOONFLOWER] > 0;
+	case SeedType::SEED_ELECTRO_GARLIC:
+		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_ELECTRO_GARLIC] > 0;
+	case SeedType::SEED_NIGHT_WALLNUT:
+		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_NIGHT_WALLNUT] > 0;
+	case SeedType::SEED_CLUSTER_MELON:
+		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_CLUSTER_MELON] > 0;
+	case SeedType::SEED_LAZE_SHROOM:
+		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_LAZE_SHROOM] > 0;
+	case SeedType::SEED_MOON_COFFEE:
+		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_MOON_COFFEE] > 0;
 	default:
 		return theSeedType < GetSeedsAvailable();
 	}
