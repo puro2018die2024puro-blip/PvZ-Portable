@@ -2296,6 +2296,15 @@ bool LawnApp::HasSeedType(SeedType theSeedType)
 		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_COBCANNON] > 0;
 	case SeedType::SEED_IMITATER:
 		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_IMITATER] > 0;
+	// v27: 4 cay an tren trang 5 cua shop
+	case SeedType::SEED_GIANT_WALLNUT:
+		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_GIANT_WALLNUT] > 0;
+	case SeedType::SEED_EXPLODE_O_NUT:
+		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_EXPLODE_O_NUT] > 0;
+	case SeedType::SEED_LEFTPEATER:
+		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_LEFTPEATER] > 0;
+	case SeedType::SEED_SPROUT:
+		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_SPROUT] > 0;
 	default:
 		return theSeedType < GetSeedsAvailable();
 	}

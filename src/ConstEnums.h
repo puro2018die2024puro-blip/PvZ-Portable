@@ -1152,6 +1152,10 @@ enum StoreItem : int32_t
 	STORE_ITEM_TREE_OF_WISDOM,
 	STORE_ITEM_TREE_FOOD,
 	STORE_ITEM_FIRSTAID,
+	STORE_ITEM_PLANT_GIANT_WALLNUT,    // v27: oc cho to (cay an)
+	STORE_ITEM_PLANT_EXPLODE_O_NUT,    // v27: oc cho do (cay an)
+	STORE_ITEM_PLANT_LEFTPEATER,       // v27: peashooter 2 nong nguoc (cay an)
+	STORE_ITEM_PLANT_SPROUT,           // v27: mam cay (cay an)
 	STORE_ITEM_PVZ,
 	STORE_ITEM_INVALID = -1
 };
@@ -1161,7 +1165,8 @@ enum StorePages : int32_t
 	STORE_PAGE_PLANT_UPGRADES = 1,
 	STORE_PAGE_ZEN1 = 2,
 	STORE_PAGE_ZEN2 = 3,
-	NUM_STORE_PAGES = 4
+	STORE_PAGE_HIDDEN = 4,             // v27: trang cay an
+	NUM_STORE_PAGES = 5
 };
 enum PvzpCurves : int32_t
 {
