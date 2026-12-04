@@ -58,10 +58,6 @@ enum MusicFile : int32_t
 	MUSIC_FILE_DRUMS,
 	MUSIC_FILE_HIHATS,
 	MUSIC_FILE_CREDITS_ZOMBIES_ON_YOUR_LAWN,
-	MUSIC_FILE_DAY,     // v29: nhac ngay moi (mp3)
-	MUSIC_FILE_NIGHT,   // v29: nhac dem moi (mp3)
-	MUSIC_FILE_WATER,   // v29: nhac nuoc/mai moi (mp3)
-	MUSIC_FILE_BOSS,    // v29: nhac boss moi (mp3)
 	NUM_MUSIC_FILES
 };
 

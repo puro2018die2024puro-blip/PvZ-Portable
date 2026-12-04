@@ -65,11 +65,7 @@ struct MusicLoadEntry
 static constexpr int MUSIC_LOADING_TASK_WEIGHT = 3500;
 static constexpr MusicLoadEntry MUSIC_LOADING_FILES[] = {
 	{MusicFile::MUSIC_FILE_DRUMS, "sounds/mainmusic.mo3"},
-	{MusicFile::MUSIC_FILE_CREDITS_ZOMBIES_ON_YOUR_LAWN, "sounds/ZombiesOnYourLawn.ogg"},
-	{MusicFile::MUSIC_FILE_DAY, "sounds/music-day.mp3"},
-	{MusicFile::MUSIC_FILE_NIGHT, "sounds/music-night.mp3"},
-	{MusicFile::MUSIC_FILE_WATER, "sounds/music-water.mp3"},
-	{MusicFile::MUSIC_FILE_BOSS, "sounds/music-boss.mp3"}
+	{MusicFile::MUSIC_FILE_CREDITS_ZOMBIES_ON_YOUR_LAWN, "sounds/ZombiesOnYourLawn.ogg"}
 };
 
 const int Music::MUSIC_LOADING_TASKS = MUSIC_LOADING_TASK_WEIGHT * static_cast<int>(sizeof(MUSIC_LOADING_FILES) / sizeof(MUSIC_LOADING_FILES[0]));
@@ -233,37 +229,42 @@ void Music::PlayMusic(MusicTune theMusicTune, int theOffset, int theDrumsOffset)
 	switch (theMusicTune)
 	{
 	case MusicTune::MUSIC_TUNE_DAY_GRASSWALK:
-		mCurMusicFileMain = MusicFile::MUSIC_FILE_DAY;
+		mCurMusicFileMain = MusicFile::MUSIC_FILE_MAIN_MUSIC;
 		if (theOffset == -1)
 			theOffset = 0;
 		PlayFromOffset(mCurMusicFileMain, theOffset, 1.0);
 		break;
 
 	case MusicTune::MUSIC_TUNE_NIGHT_MOONGRAINS:
-		mCurMusicFileMain = MusicFile::MUSIC_FILE_NIGHT;
+		mCurMusicFileMain = MusicFile::MUSIC_FILE_MAIN_MUSIC;
+		mCurMusicFileDrums = MusicFile::MUSIC_FILE_DRUMS;
 		if (theOffset == -1)
-			theOffset = 0;
+		{
+			theOffset = 0x30;
+			theDrumsOffset = 0x5C;
+		}
 		PlayFromOffset(mCurMusicFileMain, theOffset, 1.0);
+		PlayFromOffset(mCurMusicFileDrums, theDrumsOffset, 0.0);
 		break;
 
 	case MusicTune::MUSIC_TUNE_POOL_WATERYGRAVES:
-		mCurMusicFileMain = MusicFile::MUSIC_FILE_WATER;
+		mCurMusicFileMain = MusicFile::MUSIC_FILE_MAIN_MUSIC;
 		if (theOffset == -1)
-			theOffset = 0;
+			theOffset = 0x5E;
 		PlayFromOffset(mCurMusicFileMain, theOffset, 1.0);
 		break;
 
 	case MusicTune::MUSIC_TUNE_FOG_RIGORMORMIST:
-		mCurMusicFileMain = MusicFile::MUSIC_FILE_WATER;
+		mCurMusicFileMain = MusicFile::MUSIC_FILE_MAIN_MUSIC;
 		if (theOffset == -1)
-			theOffset = 0;
+			theOffset = 0x7D;
 		PlayFromOffset(mCurMusicFileMain, theOffset, 1.0);
 		break;
 
 	case MusicTune::MUSIC_TUNE_ROOF_GRAZETHEROOF:
-		mCurMusicFileMain = MusicFile::MUSIC_FILE_WATER;
+		mCurMusicFileMain = MusicFile::MUSIC_FILE_MAIN_MUSIC;
 		if (theOffset == -1)
-			theOffset = 0;
+			theOffset = 0xB8;
 		PlayFromOffset(mCurMusicFileMain, theOffset, 1.0);
 		break;
 
@@ -310,9 +311,9 @@ void Music::PlayMusic(MusicTune theMusicTune, int theOffset, int theDrumsOffset)
 		break;
 
 	case MusicTune::MUSIC_TUNE_FINAL_BOSS_BRAINIAC_MANIAC:
-		mCurMusicFileMain = MusicFile::MUSIC_FILE_BOSS;
+		mCurMusicFileMain = MusicFile::MUSIC_FILE_MAIN_MUSIC;
 		if (theOffset == -1)
-			theOffset = 0;
+			theOffset = 0x9E;
 		PlayFromOffset(mCurMusicFileMain, theOffset, 1.0);
 		break;
 
