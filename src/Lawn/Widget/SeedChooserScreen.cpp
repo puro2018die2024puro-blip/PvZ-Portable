@@ -55,6 +55,7 @@ SeedChooserScreen::SeedChooserScreen()
 	mLastMouseY = -1;
 	mChooseState = CHOOSE_NORMAL;
 	mViewLawnTime = 0;
+	mChallengePage = 0; // v27: bat dau o trang thuong
 	mToolTip = std::make_unique<ToolTipWidget>();
 	mToolTip->mMaxLinesWidth = mApp->GetInteger("SEED_CHOOSER_SCREEN_TOOL_TIP_MAX_LINE_WIDTH", 0);
 	mToolTipSeed = -1;
@@ -147,6 +148,25 @@ SeedChooserScreen::SeedChooserScreen()
 	mImitaterButton->Resize(464, 515, Sexy::IMAGE_IMITATERSEED->mWidth, Sexy::IMAGE_IMITATERSEED->mHeight);
 	mImitaterButton->mParentWidget = this;
 
+	// v27: nut chuyen sang trang 2 (4 cay an) - chi hien khi da mua it nhat 1 cay an
+	mPageButton = std::make_unique<GameButton>(SeedChooserScreen::SeedChooserScreen_Page);
+	mPageButton->SetLabel("Trang 2 >>");
+	mPageButton->mButtonImage = aBtnImage;
+	mPageButton->mOverImage = aOverImage;
+	mPageButton->mDownImage = nullptr;
+	mPageButton->SetFont(Sexy::FONT_BRIANNETOD12);
+	mPageButton->SetLabelColor(aBtnColor);
+	mPageButton->SetLabelHiliteColor(aBtnColor);
+	mPageButton->Resize(436, 572, aImageWidth, aImageHeight);
+	mPageButton->mParentWidget = this;
+	mPageButton->mTextOffsetY = 1;
+	{
+		bool aHasHidden = mApp->HasSeedType(SEED_EXPLODE_O_NUT) || mApp->HasSeedType(SEED_GIANT_WALLNUT) ||
+			mApp->HasSeedType(SEED_SPROUT) || mApp->HasSeedType(SEED_LEFTPEATER);
+		mPageButton->mBtnNoDraw = !aHasHidden;
+		mPageButton->mDisabled = !aHasHidden;
+	}
+
 	if (!mApp->CanShowAlmanac())
 	{
 		mAlmanacButton->mBtnNoDraw = true;
@@ -160,7 +180,8 @@ SeedChooserScreen::SeedChooserScreen()
 
 	DBG_ASSERT(mApp->GetSeedsAvailable() < NUM_SEED_TYPES);
 	memset(mChosenSeeds, 0, sizeof(mChosenSeeds));
-	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEEDS_IN_CHOOSER; aSeedType = (SeedType)(aSeedType + 1))
+	// v27: khoi tao ca 4 cay an (49-52) de dung duoc tren trang 2
+	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType <= SEED_LEFTPEATER; aSeedType = (SeedType)(aSeedType + 1))
 	{
 		ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
 		aChosenSeed.mSeedType = aSeedType;
@@ -291,8 +312,12 @@ void SeedChooserScreen::GetSeedPositionInChooser(int theIndex, int& x, int& y)
 	}
 	else
 	{
-		int aRow = theIndex / 8;
-		int aCol = theIndex % 8;
+		int aSlot = theIndex;
+		// v27: 4 cay an (49-52) nam o slot 0-3 cua trang 2
+		if (theIndex >= SEED_EXPLODE_O_NUT && theIndex <= SEED_LEFTPEATER)
+			aSlot = theIndex - SEED_EXPLODE_O_NUT;
+		int aRow = aSlot / 8;
+		int aCol = aSlot % 8;
 
 		x = aCol * 53 + 22;
 		if (Has7Rows())
@@ -351,26 +376,50 @@ void SeedChooserScreen::Draw(Graphics* g)
 	PvzpDrawString(g, "[CHOOSE_YOUR_PLANTS]", 229, 110, Sexy::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
 
 	int aNumSeeds = Has7Rows() ? 48 : 40;
-	for (SeedType aSeedShadow = SEED_PEASHOOTER; aSeedShadow < aNumSeeds; aSeedShadow = (SeedType)(aSeedShadow + 1))
+	if (mChallengePage == 0)
 	{
-		int x, y;
-		GetSeedPositionInChooser(aSeedShadow, x, y);
-		if (aSeedShadow == SEED_IMITATER)
+		for (SeedType aSeedShadow = SEED_PEASHOOTER; aSeedShadow < aNumSeeds; aSeedShadow = (SeedType)(aSeedShadow + 1))
 		{
-			continue;
-		}
-
-		if (mApp->HasSeedType(aSeedShadow))
-		{
-			ChosenSeed& aChosenSeed = mChosenSeeds[aSeedShadow];
-			if (aChosenSeed.mSeedState != SEED_IN_CHOOSER)
+			int x, y;
+			GetSeedPositionInChooser(aSeedShadow, x, y);
+			if (aSeedShadow == SEED_IMITATER)
 			{
-				DrawSeedPacket(g, x, y, aSeedShadow, SEED_NONE, 0, 55, true, false);
+				continue;
+			}
+
+			if (mApp->HasSeedType(aSeedShadow))
+			{
+				ChosenSeed& aChosenSeed = mChosenSeeds[aSeedShadow];
+				if (aChosenSeed.mSeedState != SEED_IN_CHOOSER)
+				{
+					DrawSeedPacket(g, x, y, aSeedShadow, SEED_NONE, 0, 55, true, false);
+				}
+			}
+			else
+			{
+				g->DrawImage(Sexy::IMAGE_SEEDPACKETSILHOUETTE, x, y);
 			}
 		}
-		else
+	}
+	else
+	{
+		// v27: trang 2 - 4 cay an o slot 0-3
+		for (SeedType aSeedShadow = SEED_EXPLODE_O_NUT; aSeedShadow <= SEED_LEFTPEATER; aSeedShadow = (SeedType)(aSeedShadow + 1))
 		{
-			g->DrawImage(Sexy::IMAGE_SEEDPACKETSILHOUETTE, x, y);
+			int x, y;
+			GetSeedPositionInChooser(aSeedShadow, x, y);
+			if (mApp->HasSeedType(aSeedShadow))
+			{
+				ChosenSeed& aChosenSeed = mChosenSeeds[aSeedShadow];
+				if (aChosenSeed.mSeedState != SEED_IN_CHOOSER)
+				{
+					DrawSeedPacket(g, x, y, aSeedShadow, SEED_NONE, 0, 55, true, false);
+				}
+			}
+			else
+			{
+				g->DrawImage(Sexy::IMAGE_SEEDPACKETSILHOUETTE, x, y);
+			}
 		}
 	}
 
@@ -385,8 +434,12 @@ void SeedChooserScreen::Draw(Graphics* g)
 		}
 	}
 
-	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEEDS_IN_CHOOSER; aSeedType = (SeedType)(aSeedType + 1))
+	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType <= SEED_LEFTPEATER; aSeedType = (SeedType)(aSeedType + 1))
 	{
+		// v27: moi trang chi ve cay cua trang do (trang 2 = 4 cay an)
+		bool aHidden = (aSeedType >= SEED_EXPLODE_O_NUT);
+		if (aHidden != (mChallengePage == 1))
+			continue;
 		ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
 		ChosenSeedState aSeedState = aChosenSeed.mSeedState;
 		if (mApp->HasSeedType(aSeedType) && aSeedState != SEED_FLYING_TO_BANK && aSeedState != SEED_FLYING_TO_CHOOSER &&
@@ -409,7 +462,8 @@ void SeedChooserScreen::Draw(Graphics* g)
 	}
 
 	mImitaterButton->Draw(g);
-	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEEDS_IN_CHOOSER; aSeedType = (SeedType)(aSeedType + 1))
+	mPageButton->Draw(g); // v27: nut chuyen trang 2
+	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType <= SEED_LEFTPEATER; aSeedType = (SeedType)(aSeedType + 1))
 	{
 		ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
 		ChosenSeedState aSeedState = aChosenSeed.mSeedState;
@@ -505,7 +559,7 @@ void SeedChooserScreen::UpdateCursor()
 
 	if (mMouseVisible && mChooseState != CHOOSE_VIEW_LAWN && ((aMouseSeedType != SEED_NONE && !SeedNotAllowedToPick(aMouseSeedType)) ||
 		mRandomButton->IsMouseOver() || mViewLawnButton->IsMouseOver() || mAlmanacButton->IsMouseOver() || mImitaterButton->IsMouseOver() ||
-		mStoreButton->IsMouseOver() || mMenuButton->IsMouseOver() || mStartButton->IsMouseOver()))
+		mPageButton->IsMouseOver() || mStoreButton->IsMouseOver() || mMenuButton->IsMouseOver() || mStartButton->IsMouseOver()))
 		mApp->SetCursor(CURSOR_HAND);
 	else
 		mApp->SetCursor(CURSOR_POINTER);
@@ -521,7 +575,7 @@ void SeedChooserScreen::Update()
 	mSeedChooserAge++;
 	mToolTip->Update();
 
-	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEEDS_IN_CHOOSER; aSeedType = (SeedType)(aSeedType + 1))
+	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType <= SEED_LEFTPEATER; aSeedType = (SeedType)(aSeedType + 1))
 	{
 		if (mApp->HasSeedType(aSeedType))
 		{
@@ -546,6 +600,7 @@ void SeedChooserScreen::Update()
 	mViewLawnButton->Update();
 	mAlmanacButton->Update();
 	mImitaterButton->Update();
+	mPageButton->Update(); // v27
 	mStoreButton->Update();
 	mMenuButton->Update();
 	UpdateViewLawn();
@@ -715,7 +770,7 @@ void SeedChooserScreen::PickRandomSeeds()
 		aChosenSeed.mSeedIndexInBank = anIndex;
 		mSeedsInBank++;
 	}
-	for (SeedType aSeedFlying = SEED_PEASHOOTER; aSeedFlying < NUM_SEEDS_IN_CHOOSER; aSeedFlying = (SeedType)(aSeedFlying + 1))
+	for (SeedType aSeedFlying = SEED_PEASHOOTER; aSeedFlying <= SEED_LEFTPEATER; aSeedFlying = (SeedType)(aSeedFlying + 1))
 		LandFlyingSeed(mChosenSeeds[aSeedFlying]);
 	CloseSeedChooser();
 }
@@ -755,6 +810,13 @@ void SeedChooserScreen::ButtonDepress(int theId)
 		UpdateCursor();
 		mApp->DoNewOptions(false);
 	}
+	else if (theId == SeedChooserScreen::SeedChooserScreen_Page)
+	{
+		// v27: doi trang thuong / trang 4 cay an
+		mChallengePage = (mChallengePage == 0) ? 1 : 0;
+		mPageButton->SetLabel(mChallengePage == 0 ? "Trang 2 >>" : "<< Trang 1");
+		RemoveToolTip();
+	}
 	else if (mApp->GetSeedsAvailable() >= mBoard->mSeedBank->mNumPackets)
 	{
 		if (theId == SeedChooserScreen::SeedChooserScreen_Start)
@@ -768,11 +830,24 @@ SeedType SeedChooserScreen::SeedHitTest(int x, int y)
 {
 	if (mMouseVisible)
 	{
-		for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEEDS_IN_CHOOSER; aSeedType = (SeedType)(aSeedType + 1))
+		if (mChallengePage == 1)
 		{
-			ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
-			if (!mApp->HasSeedType(aSeedType) || aChosenSeed.mSeedState == SEED_PACKET_HIDDEN) continue;
-			if (Rect(aChosenSeed.mX, aChosenSeed.mY, SEED_PACKET_WIDTH, SEED_PACKET_HEIGHT).Contains(x, y)) return aSeedType;
+			// v27: trang 2 - chi hit-test 4 cay an
+			for (SeedType aSeedType = SEED_EXPLODE_O_NUT; aSeedType <= SEED_LEFTPEATER; aSeedType = (SeedType)(aSeedType + 1))
+			{
+				ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
+				if (!mApp->HasSeedType(aSeedType) || aChosenSeed.mSeedState == SEED_PACKET_HIDDEN) continue;
+				if (Rect(aChosenSeed.mX, aChosenSeed.mY, SEED_PACKET_WIDTH, SEED_PACKET_HEIGHT).Contains(x, y)) return aSeedType;
+			}
+		}
+		else
+		{
+			for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEEDS_IN_CHOOSER; aSeedType = (SeedType)(aSeedType + 1))
+			{
+				ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
+				if (!mApp->HasSeedType(aSeedType) || aChosenSeed.mSeedState == SEED_PACKET_HIDDEN) continue;
+				if (Rect(aChosenSeed.mX, aChosenSeed.mY, SEED_PACKET_WIDTH, SEED_PACKET_HEIGHT).Contains(x, y)) return aSeedType;
+			}
 		}
 	}
 	return SEED_NONE;
@@ -780,7 +855,8 @@ SeedType SeedChooserScreen::SeedHitTest(int x, int y)
 
 SeedType SeedChooserScreen::FindSeedInBank(int theIndexInBank)
 {
-	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEEDS_IN_CHOOSER; aSeedType = (SeedType)(aSeedType + 1))
+	// v27: mo rong toi cay an (52) de CloseSeedChooser tim duoc cay an trong bank
+	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType <= SEED_LEFTPEATER; aSeedType = (SeedType)(aSeedType + 1))
 	{
 		if (mApp->HasSeedType(aSeedType))
 		{
@@ -980,7 +1056,7 @@ void SeedChooserScreen::MouseDown(int x, int y, int theClickCount)
 
 	if (mSeedsInFlight > 0)
 	{
-		for (int i = 0; i < NUM_SEEDS_IN_CHOOSER; i++)
+		for (int i = 0; i <= SEED_LEFTPEATER; i++)
 		{
 			LandFlyingSeed(mChosenSeeds[i]);
 		}
@@ -999,6 +1075,12 @@ void SeedChooserScreen::MouseDown(int x, int y, int theClickCount)
 	{
 		mApp->PlaySample(Sexy::SOUND_TAP);
 		ButtonDepress(SeedChooserScreen::SeedChooserScreen_ViewLawn);
+	}
+	else if (!mPageButton->mBtnNoDraw && mPageButton->IsMouseOver())
+	{
+		// v27: nut chuyen trang 2
+		mApp->PlaySample(Sexy::SOUND_TAP);
+		ButtonDepress(SeedChooserScreen::SeedChooserScreen_Page);
 	}
 	else if (mMenuButton->IsMouseOver())
 	{
@@ -1072,7 +1154,8 @@ void SeedChooserScreen::MouseDown(int x, int y, int theClickCount)
 
 bool SeedChooserScreen::PickedPlantType(SeedType theSeedType)
 {
-	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEEDS_IN_CHOOSER; aSeedType = (SeedType)(aSeedType + 1))
+	// v27: mo rong toi cay an (52)
+	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType <= SEED_LEFTPEATER; aSeedType = (SeedType)(aSeedType + 1))
 	{
 		ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
 		if (aChosenSeed.mSeedState == SEED_IN_BANK)
@@ -1127,7 +1210,8 @@ void SeedChooserScreen::KeyChar(char theChar)
 
 void SeedChooserScreen::UpdateAfterPurchase()
 {
-	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEEDS_IN_CHOOSER; aSeedType = (SeedType)(aSeedType + 1))
+	// v27: mo rong toi cay an (52) + cap nhat nut trang 2
+	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType <= SEED_LEFTPEATER; aSeedType = (SeedType)(aSeedType + 1))
 	{
 		ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
 		if (aChosenSeed.mSeedState == SEED_IN_BANK)
@@ -1142,4 +1226,11 @@ void SeedChooserScreen::UpdateAfterPurchase()
 	}
 	EnableStartButton(mSeedsInBank == mBoard->mSeedBank->mNumPackets);
 	UpdateImitaterButton();
+	// v27: hien nut trang 2 neu da mua it nhat 1 cay an
+	{
+		bool aHasHidden = mApp->HasSeedType(SEED_EXPLODE_O_NUT) || mApp->HasSeedType(SEED_GIANT_WALLNUT) ||
+			mApp->HasSeedType(SEED_SPROUT) || mApp->HasSeedType(SEED_LEFTPEATER);
+		mPageButton->mBtnNoDraw = !aHasHidden;
+		mPageButton->mDisabled = !aHasHidden;
+	}
 }

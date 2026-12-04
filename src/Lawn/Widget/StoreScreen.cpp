@@ -65,7 +65,9 @@ static StoreItem gStoreItemSpots[NUM_STORE_PAGES][MAX_PAGE_SPOTS] =
 	{ STORE_ITEM_POTTED_MARIGOLD_1, STORE_ITEM_POTTED_MARIGOLD_2,   STORE_ITEM_POTTED_MARIGOLD_3,   STORE_ITEM_GOLD_WATERINGCAN,
 	  STORE_ITEM_FERTILIZER,        STORE_ITEM_BUG_SPRAY,           STORE_ITEM_PHONOGRAPH,          STORE_ITEM_GARDENING_GLOVE },
 	{ STORE_ITEM_MUSHROOM_GARDEN,   STORE_ITEM_AQUARIUM_GARDEN,     STORE_ITEM_WHEEL_BARROW,        STORE_ITEM_STINKY_THE_SNAIL,
-	  STORE_ITEM_TREE_OF_WISDOM,    STORE_ITEM_TREE_FOOD,           STORE_ITEM_INVALID,             STORE_ITEM_INVALID }
+	  STORE_ITEM_TREE_OF_WISDOM,    STORE_ITEM_TREE_FOOD,           STORE_ITEM_INVALID,             STORE_ITEM_INVALID },
+	{ STORE_ITEM_PLANT_GIANT_WALLNUT, STORE_ITEM_PLANT_EXPLODE_O_NUT, STORE_ITEM_PLANT_LEFTPEATER,   STORE_ITEM_PLANT_SPROUT,
+	  STORE_ITEM_INVALID,           STORE_ITEM_INVALID,             STORE_ITEM_INVALID,             STORE_ITEM_INVALID }
 };
 
 StoreScreenOverlay::StoreScreenOverlay(StoreScreen* theParent)
@@ -279,7 +281,7 @@ bool StoreScreen::IsItemUnavailable(StoreItem theStoreItem)
 	if (theStoreItem == STORE_ITEM_PLANT_WINTERMELON || theStoreItem == STORE_ITEM_PLANT_COBCANNON ||
 		theStoreItem == STORE_ITEM_PLANT_IMITATER || theStoreItem == STORE_ITEM_FIRSTAID)
 	{
-		return !mApp->HasFinishedAdventure();
+		return false; // v27: mo ban luon, khong can pha dao adventure
 	}
 	return false;
 }
@@ -397,6 +399,22 @@ void StoreScreen::DrawItemIcon(Graphics* g, int theItemPosition, StoreItem theIt
 	else if (IsPottedPlant(theItemType))
 	{
 		mApp->mZenGarden->DrawPottedPlantIcon(g, aPosX, aPosY, &mPottedPlantSpecs);
+	}
+	else if (theItemType == STORE_ITEM_PLANT_GIANT_WALLNUT)
+	{
+		DrawSeedPacket(g, aPosX, aPosY, SeedType::SEED_GIANT_WALLNUT, SEED_NONE, 0, 255, false, false);
+	}
+	else if (theItemType == STORE_ITEM_PLANT_EXPLODE_O_NUT)
+	{
+		DrawSeedPacket(g, aPosX, aPosY, SeedType::SEED_EXPLODE_O_NUT, SEED_NONE, 0, 255, false, false);
+	}
+	else if (theItemType == STORE_ITEM_PLANT_LEFTPEATER)
+	{
+		DrawSeedPacket(g, aPosX, aPosY, SeedType::SEED_LEFTPEATER, SEED_NONE, 0, 255, false, false);
+	}
+	else if (theItemType == STORE_ITEM_PLANT_SPROUT)
+	{
+		DrawSeedPacket(g, aPosX, aPosY, SeedType::SEED_SPROUT, SEED_NONE, 0, 255, false, false);
 	}
 	else
 	{
@@ -571,6 +589,10 @@ void StoreScreen::UpdateMouse()
 				case STORE_ITEM_PLANT_SPIKEROCK:        aMessageIndex = 2006;                           break;
 				case STORE_ITEM_PLANT_COBCANNON:        aMessageIndex = 2007;                           break;
 				case STORE_ITEM_PLANT_IMITATER:         aMessageIndex = 2008;                           break;
+				case STORE_ITEM_PLANT_GIANT_WALLNUT:    aMessageIndex = 2033;                           break; // v27: oc cho to
+				case STORE_ITEM_PLANT_EXPLODE_O_NUT:    aMessageIndex = 2033;                           break; // v27: oc cho do
+				case STORE_ITEM_PLANT_LEFTPEATER:       aMessageIndex = 2000;                           break; // v27: 2 nong nguoc
+				case STORE_ITEM_PLANT_SPROUT:           aMessageIndex = 2002;                           break; // v27: mam
 				case STORE_ITEM_BONUS_LAWN_MOWER:       aMessageIndex = 2009;                           break;
 				case STORE_ITEM_POTTED_MARIGOLD_1:
 				case STORE_ITEM_POTTED_MARIGOLD_2:
@@ -825,6 +847,8 @@ bool StoreScreen::IsPageShown(StorePages thePage)
 	// the zen garden page requires reaching adventure 5-5 (level 45)
 	if (thePage == STORE_PAGE_ZEN1) return mApp->mPlayerInfo->mLevel >= 45;
 	// hide the Tree of Wisdom page until adventure is finished
+	// v27: trang cay an mo luon (khong can pha dao)
+	if (thePage == STORE_PAGE_HIDDEN) return true;
 	return thePage != STORE_PAGE_ZEN2;
 }
 
@@ -846,7 +870,7 @@ void StoreScreen::ButtonDepress(int theId)
 				mPage = (StorePages)(mPage - 1);
 				if (mPage < STORE_PAGE_SLOT_UPGRADES)
 				{
-					mPage = STORE_PAGE_ZEN2;
+					mPage = STORE_PAGE_HIDDEN;
 				}
 			}
 			else
@@ -892,6 +916,10 @@ int StoreScreen::GetItemCost(StoreItem theStoreItem)
 	case STORE_ITEM_PLANT_SPIKEROCK:                    return 750;
 	case STORE_ITEM_PLANT_COBCANNON:                    return 2000;
 	case STORE_ITEM_PLANT_IMITATER:                     return 3000;
+	case STORE_ITEM_PLANT_GIANT_WALLNUT:               return 1500; // v27: oc cho to
+	case STORE_ITEM_PLANT_EXPLODE_O_NUT:               return 1000; // v27: oc cho do
+	case STORE_ITEM_PLANT_LEFTPEATER:                  return 2500; // v27: 2 nong nguoc
+	case STORE_ITEM_PLANT_SPROUT:                      return 1200; // v27: mam
 	case STORE_ITEM_POTTED_MARIGOLD_1:                  return 250;
 	case STORE_ITEM_POTTED_MARIGOLD_2:                  return 250;
 	case STORE_ITEM_POTTED_MARIGOLD_3:                  return 250;

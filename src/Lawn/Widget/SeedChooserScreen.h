@@ -68,7 +68,8 @@ private:
 		SeedChooserScreen_Almanac = 103,
 		SeedChooserScreen_Menu = 104,
 		SeedChooserScreen_Store = 105,
-		SeedChooserScreen_Imitater = 106
+		SeedChooserScreen_Imitater = 106,
+		SeedChooserScreen_Page = 107 // v27: nut chuyen trang 2 (cay an)
 	};
 
 public:
@@ -79,6 +80,7 @@ public:
 	std::unique_ptr<GameButton> mAlmanacButton;
 	std::unique_ptr<GameButton> mMenuButton;
 	std::unique_ptr<GameButton> mImitaterButton;
+	std::unique_ptr<GameButton> mPageButton; // v27: nut chuyen trang 2 (cay an)
 	ChosenSeed              mChosenSeeds[NUM_SEED_TYPES];
 	LawnApp*                mApp;
 	Board*                  mBoard;
@@ -92,6 +94,7 @@ public:
 	int                     mLastMouseY;
 	SeedChooserState        mChooseState;
 	int                     mViewLawnTime;
+	int                     mChallengePage; // v27: 0 = trang thuong, 1 = trang 4 cay an
 
 public:
 	SeedChooserScreen();
