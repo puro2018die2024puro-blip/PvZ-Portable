@@ -162,13 +162,7 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_EXPLODE_O_NUT,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 125, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "EXPLODE_O_NUT" },
 	{ .mSeedType = SeedType::SEED_GIANT_WALLNUT,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 150, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "GIANT_WALLNUT" },
 	{ .mSeedType = SeedType::SEED_SPROUT,            .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_ZENGARDEN_SPROUT, .mPacketIndex = 33, .mSeedCost = 150, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "SPROUT" },
-	{ .mSeedType = SeedType::SEED_LEFTPEATER,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_REPEATER,      .mPacketIndex = 5,  .mSeedCost = 200, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "REPEATER" },
-	{ .mSeedType = SeedType::SEED_MOONFLOWER,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_MOONFLOWER,      .mPacketIndex = 1,  .mSeedCost = 75,  .mRefreshTime = 1000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "MOONFLOWER" }, // v28: hoa trang map 6
-	{ .mSeedType = SeedType::SEED_ELECTRO_GARLIC,    .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_ELECTRO_GARLIC, .mPacketIndex = 8,  .mSeedCost = 75,  .mRefreshTime = 1500,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "ELECTRO_GARLIC" }, // v28: toi dien
-	{ .mSeedType = SeedType::SEED_NIGHT_WALLNUT,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_NIGHT_WALLNUT,  .mPacketIndex = 2,  .mSeedCost = 75,  .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "NIGHT_WALLNUT" }, // v28: oc dem
-	{ .mSeedType = SeedType::SEED_CLUSTER_MELON,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CLUSTER_MELON,  .mPacketIndex = 14, .mSeedCost = 300, .mRefreshTime = 1500,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 400,  .mPlantName = "CLUSTER_MELON" }, // v28: dua chum
-	{ .mSeedType = SeedType::SEED_LAZE_SHROOM,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_LAZE_SHROOM,    .mPacketIndex = 27, .mSeedCost = 200, .mRefreshTime = 1500,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "LAZE_SHROOM" }, // v28: nam laze
-	{ .mSeedType = SeedType::SEED_MOON_COFFEE,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_MOON_COFFEE,    .mPacketIndex = 33, .mSeedCost = 50,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "MOON_COFFEE" } // v28: ca phe trang
+	{ .mSeedType = SeedType::SEED_LEFTPEATER,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_REPEATER,      .mPacketIndex = 5,  .mSeedCost = 200, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "REPEATER" }
 };
 
 Plant::Plant()
@@ -684,32 +678,6 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	case SeedType::SEED_TANGLEKELP:
 		PVZP_ASSERT(aBodyReanim);
 		aBodyReanim->SetTruncateDisappearingFrames();
-		break;
-	case SeedType::SEED_MOONFLOWER: // v28: hoa mat trang (map 6)
-		PVZP_ASSERT(aBodyReanim);
-		mPlantHealth = 300;
-		mBlinkCountdown = 1000 + Sexy::Rand(1000);
-		break;
-	case SeedType::SEED_ELECTRO_GARLIC: // v28: toi dien (doi huong + giat)
-		PVZP_ASSERT(aBodyReanim);
-		mPlantHealth = ChallengeTune::ELECTRO_HP;
-		mBlinkCountdown = 1000 + Sexy::Rand(1000);
-		break;
-	case SeedType::SEED_NIGHT_WALLNUT: // v28: oc dem tank map 6
-		PVZP_ASSERT(aBodyReanim);
-		mPlantHealth = ChallengeTune::NIGHTNUT_HP;
-		mBlinkCountdown = 1000 + Sexy::Rand(1000);
-		break;
-	case SeedType::SEED_CLUSTER_MELON: // v28: dua chum 3 trai
-		PVZP_ASSERT(aBodyReanim);
-		mPlantHealth = 300;
-		break;
-	case SeedType::SEED_LAZE_SHROOM: // v28: nam laze (chi dem)
-		PVZP_ASSERT(aBodyReanim);
-		mPlantHealth = 300;
-		break;
-	case SeedType::SEED_MOON_COFFEE: // v28: ca phe trang (3x3 + buff toc, dung 1 lan)
-		mDoSpecialCountdown = 100;
 		break;
 	default:
 		break;
@@ -1267,12 +1235,6 @@ void Plant::UpdateShooter()
 			FindTargetAndFire(mRow, PlantWeapon::WEAPON_PRIMARY);
 			FindTargetAndFire(mRow, PlantWeapon::WEAPON_SECONDARY);
 		}
-		else if (mSeedType == SeedType::SEED_CLUSTER_MELON)
-		{
-			// v28: dua chum: nem 1 chum 3 trai (moi trai 80 dame + cham 2s)
-			for (int i = 0; i < ChallengeTune::CLUSTER_COUNT; i++)
-				FindTargetAndFire(mRow, PlantWeapon::WEAPON_PRIMARY);
-		}
 		else if (mSeedType == SeedType::SEED_CACTUS)
 		{
 			if (mState == PlantState::STATE_CACTUS_HIGH)
@@ -1309,8 +1271,7 @@ void Plant::UpdateShooter()
 
 bool Plant::MakesSun()
 {
-	return mSeedType == SeedType::SEED_SUNFLOWER || mSeedType == SeedType::SEED_TWINSUNFLOWER || mSeedType == SeedType::SEED_SUNSHROOM ||
-		mSeedType == SeedType::SEED_MOONFLOWER; // v28: hoa trang ra sun
+	return mSeedType == SeedType::SEED_SUNFLOWER || mSeedType == SeedType::SEED_TWINSUNFLOWER || mSeedType == SeedType::SEED_SUNSHROOM;
 }
 
 void Plant::UpdateProductionPlant()
@@ -1374,19 +1335,6 @@ void Plant::UpdateProductionPlant()
 	if (mLaunchCounter <= 0)
 	{
 		mLaunchCounter = RandRangeInt(mLaunchRate - 150, mLaunchRate);
-		// v28: hoa trang dung canh den long: ra nang nhanh hon
-		if (mSeedType == SeedType::SEED_MOONFLOWER && mBoard)
-		{
-			for (Plant* aNb : mBoard->mPlants)
-			{
-				if (aNb && !aNb->mDead && aNb->mSeedType == SeedType::SEED_PLANTERN &&
-					std::abs(aNb->mRow - mRow) <= 1 && std::abs(aNb->mPlantCol - mPlantCol) <= 1)
-				{
-					mLaunchCounter = mLaunchCounter * ChallengeTune::MOONFLOWER_LANTERN_X100 / 100;
-					break;
-				}
-			}
-		}
 		mApp->PlayFoley(FoleyType::FOLEY_SPAWN_SUN);
 
 		if (mSeedType == SeedType::SEED_SUNSHROOM)
@@ -1409,12 +1357,6 @@ void Plant::UpdateProductionPlant()
 		else if (mSeedType == SeedType::SEED_SUNFLOWER)
 		{
 			mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
-		}
-		else if (mSeedType == SeedType::SEED_MOONFLOWER)
-		{
-			// v28: hoa trang map 6: 3 nang = 75 sun/lan
-			for (int i = 0; i < ChallengeTune::MOONFLOWER_SUN_COUNT; i++)
-				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
 		}
 		else if (mSeedType == SeedType::SEED_TWINSUNFLOWER)
 		{
@@ -3137,14 +3079,14 @@ void Plant::UpdateAbilities()
 	else if (mSeedType == SeedType::SEED_FLOWERPOT)                                             UpdateFlowerPot();
 	else if (mSeedType == SeedType::SEED_LILYPAD)                                               UpdateLilypad();
 	else if (mSeedType == SeedType::SEED_IMITATER)                                              UpdateImitater();
-	else if (mSeedType == SeedType::SEED_INSTANT_COFFEE || mSeedType == SeedType::SEED_MOON_COFFEE) UpdateCoffeeBean(); // v28: ca phe trang dung chung update
+	else if (mSeedType == SeedType::SEED_INSTANT_COFFEE)                                        UpdateCoffeeBean();
 	else if (mSeedType == SeedType::SEED_UMBRELLA)                                              UpdateUmbrella();
 	else if (mSeedType == SeedType::SEED_COBCANNON)                                             UpdateCobCannon();
 	else if (mSeedType == SeedType::SEED_CACTUS)                                                UpdateCactus();
 	else if (mSeedType == SeedType::SEED_MAGNETSHROOM)                                          UpdateMagnetShroom();
 	else if (mSeedType == SeedType::SEED_GOLD_MAGNET)                                           UpdateGoldMagnetShroom();
 	else if (mSeedType == SeedType::SEED_SUNSHROOM)                                             UpdateSunShroom();
-	else if (MakesSun() || mSeedType == SeedType::SEED_MARIGOLD || mSeedType == SeedType::SEED_MOONFLOWER) UpdateProductionPlant(); // v28: hoa trang ra sun
+	else if (MakesSun() || mSeedType == SeedType::SEED_MARIGOLD)                                UpdateProductionPlant();
 	else if (mSeedType == SeedType::SEED_GRAVEBUSTER)                                           UpdateGraveBuster();
 	else if (mSeedType == SeedType::SEED_TORCHWOOD)                                             UpdateTorchwood();
 	else if (mSeedType == SeedType::SEED_POTATOMINE)                                            UpdatePotato();
@@ -3152,7 +3094,6 @@ void Plant::UpdateAbilities()
 	else if (mSeedType == SeedType::SEED_TANGLEKELP)                                            UpdateTanglekelp();
 	else if (mSeedType == SeedType::SEED_SCAREDYSHROOM)                                         UpdateScaredyShroom();
 	else if (mSeedType == SeedType::SEED_PLANTERN)                                             UpdateChallengeLantern();
-	else if (mSeedType == SeedType::SEED_NIGHT_WALLNUT)                                         UpdateNightWallnut(); // v28: oc dem cung 5s
 	else if (mSeedType == SeedType::SEED_PUMPKINSHELL)                                         UpdateChallengePumpkin();
 	else if (mSeedType == SeedType::SEED_SPROUT)                                              UpdateChallengeSprout();
 
@@ -4900,9 +4841,6 @@ int Plant::GuardDamage(Plant* aVictim, int theDamage)
 {
 	if (aVictim == nullptr || aVictim->mBoard == nullptr || theDamage <= 0)
 		return theDamage;
-	// v28: oc dem duoi 30% mau: cung 5s giam 50% dame nhan
-	if (aVictim->mSeedType == SeedType::SEED_NIGHT_WALLNUT && aVictim->mChallengeT1 > 0)
-		return std::max(1, theDamage * (100 - ChallengeTune::NIGHTNUT_REDUCE_PCT) / 100);
 	if (aVictim->mSeedType == SeedType::SEED_PUMPKINSHELL)
 		return std::max(1, theDamage * ChallengeTune::PUMPKIN_TAKE_X100 / 100);
 	Plant* aPumpkin = aVictim->mBoard->GetTopPlantAt(aVictim->mPlantCol, aVictim->mRow, PlantPriority::TOPPLANT_ONLY_PUMPKIN);
@@ -5045,15 +4983,6 @@ void Plant::UpdateChallengeSprout()
 		mApp->AddPvzpParticle(static_cast<float>(mX) + 40.0f, static_cast<float>(mY), mRenderOrder + 1, ParticleEffect::PARTICLE_TROPHY_SPARKLE);
 		Die();
 	}
-}
-
-// v28: oc dem duoi 30% mau: cung 5s giam 50% dame (kich lai moi khi can)
-void Plant::UpdateNightWallnut()
-{
-	if (mChallengeT1 > 0)
-		mChallengeT1--;
-	if (mPlantMaxHealth > 0 && mPlantHealth < mPlantMaxHealth * ChallengeTune::NIGHTNUT_THRESHOLD_PCT / 100 && mChallengeT1 <= 0)
-		mChallengeT1 = ChallengeTune::NIGHTNUT_HARDEN_TICKS;
 }
 
 void Plant::KillAllPlantsNearDoom()
@@ -5304,32 +5233,6 @@ void Plant::DoSpecial()
 
 		break;
 	}
-	case SeedType::SEED_MOON_COFFEE:
-	{
-		// v28: ca phe trang: thuc tinh 3x3 + x2 toc ban 15s toan san (dung 1 lan roi mat)
-		for (int aDy = -1; aDy <= 1; aDy++)
-		{
-			for (int aDx = -1; aDx <= 1; aDx++)
-			{
-				int aCx = mPlantCol + aDx;
-				int aCy = mRow + aDy;
-				if (aCx < 0 || aCx >= MAX_GRID_SIZE_X || aCy < 0 || aCy >= MAX_GRID_SIZE_Y)
-					continue;
-				Plant* aPlant = mBoard->GetTopPlantAt(aCx, aCy, PlantPriority::TOPPLANT_ONLY_NORMAL_POSITION);
-				if (aPlant && aPlant->mIsAsleep)
-					aPlant->mWakeUpCounter = 100;
-			}
-		}
-		sSproutBoostLevel = mBoard->mLevel;
-		sSproutBoostEnd = mBoard->mMainCounter + ChallengeTune::SPROUT_BUFF_TICKS;
-		mApp->AddPvzpParticle(static_cast<float>(mX) + 40.0f, static_cast<float>(mY) - 30.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_TROPHY_SPARKLE);
-		mBoard->DisplayAdvice("CA PHE TRANG: THUC TINH 3x3 + X2 TOC BAN 15s!", MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
-		mState = PlantState::STATE_DOINGSPECIAL;
-		PlayBodyReanim("anim_crumble", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 20, 22.0f);
-		mApp->PlayFoley(FoleyType::FOLEY_COFFEE);
-
-		break;
-	}
 	default:
 		break;
 	}
@@ -5461,42 +5364,6 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		}
 		return;
 	}
-	if (mSeedType == SeedType::SEED_LAZE_SHROOM)
-	{
-		// v28: nam laze: tia xuyen toi da 3 con gan nhat cung hang, 40 dame/con
-		Zombie* aTargets[ChallengeTune::LAZE_MAX_TARGETS] = { nullptr, nullptr, nullptr };
-		for (Zombie* aZombie : mBoard->mZombies)
-		{
-			if (aZombie->mDead || aZombie->IsDeadOrDying())
-				continue;
-			if (aZombie->mRow != mRow || aZombie->mX < mX)
-				continue;
-			if (!aZombie->EffectedByDamage(2U))
-				continue;
-			for (int i = 0; i < ChallengeTune::LAZE_MAX_TARGETS; i++)
-			{
-				if (aTargets[i] == nullptr || aZombie->mX < aTargets[i]->mX)
-				{
-					for (int j = ChallengeTune::LAZE_MAX_TARGETS - 1; j > i; j--)
-						aTargets[j] = aTargets[j - 1];
-					aTargets[i] = aZombie;
-					break;
-				}
-			}
-		}
-		bool aFired = false;
-		for (int i = 0; i < ChallengeTune::LAZE_MAX_TARGETS; i++)
-		{
-			if (aTargets[i])
-			{
-				aTargets[i]->TakeDamage(ChallengeTune::LAZE_DMG, 2U);
-				aFired = true;
-			}
-		}
-		if (aFired)
-			mApp->PlayFoley(FoleyType::FOLEY_FUME);
-		return;
-	}
 	if (mSeedType == SeedType::SEED_STARFRUIT)
 	{
 		StarFruitFire();
@@ -5533,9 +5400,6 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		aProjectileType = ProjectileType::PROJECTILE_KERNEL;
 		break;
 	case SeedType::SEED_MELONPULT:
-		aProjectileType = ProjectileType::PROJECTILE_MELON;
-		break;
-	case SeedType::SEED_CLUSTER_MELON: // v28: dua chum ban dan melon (80 dame/trai)
 		aProjectileType = ProjectileType::PROJECTILE_MELON;
 		break;
 	case SeedType::SEED_WINTERMELON:
@@ -5584,7 +5448,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		aOriginX = mX + 5;
 		aOriginY = mY - 12;
 	}
-	else if (mSeedType == SeedType::SEED_MELONPULT || mSeedType == SeedType::SEED_WINTERMELON || mSeedType == SeedType::SEED_CLUSTER_MELON)
+	else if (mSeedType == SeedType::SEED_MELONPULT || mSeedType == SeedType::SEED_WINTERMELON)
 	{
 		aOriginX = mX + 25;
 		aOriginY = mY - 46;
@@ -5747,12 +5611,6 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		aProjectile->mChallengeDmg = ChallengeTune::CACTUS_DMG;
 		aProjectile->mChallengePierce = ChallengeTune::CACTUS_PIERCE;
 		aProjectile->mChallengePierceID = ZombieID::ZOMBIEID_NULL;
-	}
-	// v28: dua chum: moi trai 80 dame + cham 2s (dan melon goc 1200 nen phai ghi de)
-	if (mSeedType == SeedType::SEED_CLUSTER_MELON)
-	{
-		aProjectile->mChallengeDmg = 80;
-		aProjectile->mChallengeChill = ChallengeTune::CLUSTER_CHILL;
 	}
 	// v27: cay map 2 ban (nam lun + nam so hai): +20% dame
 	if ((mSeedType == SeedType::SEED_PUFFSHROOM || mSeedType == SeedType::SEED_SCAREDYSHROOM) && aProjectile->mChallengeDmg <= 0)
@@ -6434,8 +6292,7 @@ bool Plant::IsNocturnal(SeedType theSeedtype)
 		theSeedtype == SeedType::SEED_ICESHROOM ||
 		theSeedtype == SeedType::SEED_MAGNETSHROOM ||
 		theSeedtype == SeedType::SEED_SCAREDYSHROOM ||
-		theSeedtype == SeedType::SEED_GLOOMSHROOM ||
-		theSeedtype == SeedType::SEED_LAZE_SHROOM; // v28: nam laze chi dem (nhu doom)
+		theSeedtype == SeedType::SEED_GLOOMSHROOM;
 }
 
 bool Plant::IsFungus(SeedType theSeedtype)
@@ -6464,7 +6321,7 @@ bool Plant::IsAquatic(SeedType theSeedType)
 
 bool Plant::IsFlying(SeedType theSeedtype)
 {
-	return theSeedtype == SeedType::SEED_INSTANT_COFFEE || theSeedtype == SeedType::SEED_MOON_COFFEE; // v28: ca phe trang trong de nhu coffee
+	return theSeedtype == SeedType::SEED_INSTANT_COFFEE;
 }
 
 bool Plant::IsUpgrade(SeedType theSeedtype)

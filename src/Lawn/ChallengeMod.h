@@ -357,26 +357,4 @@ namespace ChallengeTune
 	constexpr int MAP2_HP_X100 = 120;            // cay map 2 + nam cham: +20% mau
 	constexpr int MAP2_REFRESH_X100 = 80;        // -20% hoi chieu
 	constexpr int MAP2_DMG_X100 = 120;           // +20% dame
-	// v28: 6 cay map 6
-	constexpr int MOONFLOWER_SUN_COUNT = 3;      // hoa trang: 3 nang 25 = 75 sun/lan
-	constexpr int MOONFLOWER_LANTERN_X100 = 80;  // canh den long: toc ra sun x0.8
-	constexpr int ELECTRO_HP = 1200;             // toi dien: 1200 mau (chiu 3 don florentino)
-	constexpr int ELECTRO_BITE_DMG = 40;         // moi nhat can: giat 40
-	constexpr int ELECTRO_BITE_MAXPCT = 2;       // + 2% maxHP
-	constexpr int ELECTRO_STUN_PCT = 20;         // 20% choang
-	constexpr int ELECTRO_STUN_TICKS = 50;       // choang 0.5s
-	constexpr int NIGHTNUT_HP = 5000;            // oc dem: 5000 mau
-	constexpr int NIGHTNUT_THRESHOLD_PCT = 30;   // duoi 30% mau: cung 5s
-	constexpr int NIGHTNUT_HARDEN_TICKS = 500;   // 5s cung
-	constexpr int NIGHTNUT_REDUCE_PCT = 50;      // giam 50% dame nhan
-	constexpr int CLUSTER_COUNT = 3;             // dua chum: 3 trai/lan
-	constexpr int CLUSTER_CHILL = 200;           // moi trai lam cham 2s
-	constexpr int LAZE_DMG = 40;                 // laze: 40 dame/muc tieu
-	constexpr int LAZE_MAX_TARGETS = 3;          // xuyen toi da 3 con gan nhat
-	constexpr int MOONFLOWER_COST = 3000;        // gia shop: hoa trang
-	constexpr int ELECTRO_COST = 5000;           // gia shop: toi dien
-	constexpr int NIGHTNUT_COST = 6000;          // gia shop: oc dem
-	constexpr int CLUSTER_COST = 8000;           // gia shop: dua chum
-	constexpr int LAZE_COST = 7000;              // gia shop: nam laze
-	constexpr int MOONCOFFEE_COST = 5000;        // gia shop: ca phe trang
 }

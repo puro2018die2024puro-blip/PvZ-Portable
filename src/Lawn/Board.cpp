@@ -2808,7 +2808,7 @@ PlantingReason Board::CanPlantAt(int theGridX, int theGridY, SeedType theSeedTyp
 
 		return aHasGrave ? PlantingReason::PLANTING_OK : PlantingReason::PLANTING_ONLY_ON_GRAVES;
 	}
-	if (theSeedType == SeedType::SEED_INSTANT_COFFEE || theSeedType == SeedType::SEED_MOON_COFFEE) // v28: ca phe trang nhu coffee
+	if (theSeedType == SeedType::SEED_INSTANT_COFFEE)
 	{
 		if (aPlantOnLawn.mFlyingPlant)
 		{
@@ -2821,9 +2821,7 @@ PlantingReason Board::CanPlantAt(int theGridX, int theGridY, SeedType theSeedTyp
 			aPlantOnLawn.mNormalPlant->mChallengeT3 == 0;
 		bool aCoffeeLife = aPlantOnLawn.mNormalPlant && !aPlantOnLawn.mNormalPlant->mIsAsleep &&
 			aPlantOnLawn.mNormalPlant->mChallengeCoffee <= 0;
-		// v28: ca phe trang trong duoc tren bat ky cay thuong nao dang thuc (de buff toc ban)
-		bool aMoonAny = theSeedType == SeedType::SEED_MOON_COFFEE && aPlantOnLawn.mNormalPlant && !aPlantOnLawn.mNormalPlant->mIsAsleep;
-		if (!aPlantOnLawn.mNormalPlant || (!aPlantOnLawn.mNormalPlant->mIsAsleep && !aTorchReady && !aCoffeeLife && !aMoonAny) || aPlantOnLawn.mNormalPlant->mWakeUpCounter > 0 ||
+		if (!aPlantOnLawn.mNormalPlant || (!aPlantOnLawn.mNormalPlant->mIsAsleep && !aTorchReady && !aCoffeeLife) || aPlantOnLawn.mNormalPlant->mWakeUpCounter > 0 ||
 			aPlantOnLawn.mNormalPlant->mOnBungeeState == PlantOnBungeeState::GETTING_GRABBED_BY_BUNGEE)
 		{
 			return PlantingReason::PLANTING_NEEDS_SLEEPING;
@@ -2895,7 +2893,7 @@ PlantingReason Board::CanPlantAt(int theGridX, int theGridY, SeedType theSeedTyp
 	{
 		return (aNormalPlant || aUnderPlant || aPumpkinPlant) ? PlantingReason::PLANTING_NOT_HERE : PlantingReason::PLANTING_OK;
 	}
-	if (StageHasRoof() && !aHasFlowerPot && theSeedType != SeedType::SEED_MOONFLOWER) // v28: hoa trang trong thang tren mai khong can chau
+	if (StageHasRoof() && !aHasFlowerPot)
 	{
 		return PlantingReason::PLANTING_NEEDS_POT;
 	}
@@ -3249,7 +3247,7 @@ void Board::UpdateMousePosition()
 	}
 
 	// coffee bean and wall-nut first aid highlighting
-	if (aCursorSeedType == SeedType::SEED_INSTANT_COFFEE || aCursorSeedType == SeedType::SEED_MOON_COFFEE) // v28: ca phe trang highlight nhu coffee
+	if (aCursorSeedType == SeedType::SEED_INSTANT_COFFEE)
 	{
 		int aGridX = PlantingPixelToGridX(mApp->mWidgetManager->mLastMouseX, mApp->mWidgetManager->mLastMouseY, aCursorSeedType);
 		int aGridY = PlantingPixelToGridY(mApp->mWidgetManager->mLastMouseX, mApp->mWidgetManager->mLastMouseY, aCursorSeedType);
@@ -3257,7 +3255,7 @@ void Board::UpdateMousePosition()
 		Plant* aPlant = GetTopPlantAt(aGridX, aGridY, PlantPriority::TOPPLANT_ONLY_NORMAL_POSITION);
 		bool aTorchReady = aPlant && aPlant->mSeedType == SeedType::SEED_TORCHWOOD && aPlant->mChallengeT3 == 0; // v23
 		bool aCoffeeLife = aPlant && !aPlant->mIsAsleep && aPlant->mChallengeCoffee <= 0; // v27: cay thuong uong +1 mang
-		if (aPlant && (aPlant->mIsAsleep || aTorchReady || aCoffeeLife || (aCursorSeedType == SeedType::SEED_MOON_COFFEE && !aPlant->mIsAsleep)) && CanPlantAt(aGridX, aGridY, aCursorSeedType) == PlantingReason::PLANTING_OK) // v28: ca phe trang highlight ca cay thuc
+		if (aPlant && (aPlant->mIsAsleep || aTorchReady || aCoffeeLife) && CanPlantAt(aGridX, aGridY, SeedType::SEED_INSTANT_COFFEE) == PlantingReason::PLANTING_OK)
 		{
 			aPlant->mHighlighted = true;
 		}
@@ -8854,7 +8852,7 @@ int Board::PlantingPixelToGridY(int theX, int theY, SeedType theSeedType)
 	OffsetYForPlanting(theY, theSeedType);
 
 	int aGridY = PixelToGridY(theX, theY);
-	if (theSeedType == SeedType::SEED_INSTANT_COFFEE || theSeedType == SeedType::SEED_MOON_COFFEE) // v28: ca phe trang nhu coffee
+	if (theSeedType == SeedType::SEED_INSTANT_COFFEE)
 	{
 		int aGridX = PixelToGridX(theX, theY);
 

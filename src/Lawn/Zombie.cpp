@@ -6503,21 +6503,8 @@ void Zombie::AnimateChewSound()
 			mAnimTicksPerFrame = 18;
 			UpdateAnimSpeed();
 		}
-		else if (aPlant->mSeedType == SeedType::SEED_GARLIC || aPlant->mSeedType == SeedType::SEED_ELECTRO_GARLIC) // v28: toi dien cung doi huong
+		else if (aPlant->mSeedType == SeedType::SEED_GARLIC)
 		{
-			// v28: toi dien: moi nhat can giat 40 + 2% max + 20% choang 0.5s
-			if (aPlant->mSeedType == SeedType::SEED_ELECTRO_GARLIC && EffectedByDamage(2U))
-			{
-				int aMaxHp = std::max(1, mBodyMaxHealth + mHelmMaxHealth);
-				TakeDamage(ChallengeTune::ELECTRO_BITE_DMG + aMaxHp * ChallengeTune::ELECTRO_BITE_MAXPCT / 100, 2U);
-				if (Sexy::Rand(100) < ChallengeTune::ELECTRO_STUN_PCT)
-				{
-					ApplyButter();
-					if (mButteredCounter > 0)
-						mButteredCounter = std::max(mButteredCounter, ChallengeTune::ELECTRO_STUN_TICKS);
-				}
-			}
-			if (!mYuckyFace)
 			if (!mYuckyFace)
 			{
 				mYuckyFace = true;
