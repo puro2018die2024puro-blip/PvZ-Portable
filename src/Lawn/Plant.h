@@ -236,6 +236,7 @@ public:
 	void                    UpdateChallengeLantern(); // den long: sun + aura cham/day/choang + tang mau bi ngo
 	void                    UpdateChallengePumpkin(); // bi ngo + cay trong tang mau toi da
 	void                    UpdateChallengeSprout(); // v27: mam buff tran toc ban 15s roi bien mat
+	void                    UpdateNightWallnut(); // v28: oc dem duoi 30% mau cung 5s
 	static int              GuardDamage(Plant* aVictim, int theDamage); // bi ngo giam 75% dame
 	static bool             sChallengeShovelDie; // v22: true luc xeng goi Die (de hoi sinh bank>6000 bo qua xeng)
 	static void             ChallengeLanternTeamBuff(Board* aBoard, int theBonus); // v22: moc 1000/5000 tat ca cay +mau

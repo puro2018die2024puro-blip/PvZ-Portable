@@ -119,6 +119,9 @@ void Challenge::LoadBeghouledBoardState(BeghouledBoardState* theBoardState)
 void Challenge::InitLevel()
 {
 	Plant::ChallengeImitaterReset(); // v27: reset giam gia/hoi imitater moi man
+	// v27b: bao mo map 6 khi vua vao level 51
+	if (mApp->IsAdventureMode() && mBoard->mLevel == ChallengeTune::MAP6_LEVEL_MIN)
+		mBoard->DisplayAdvice("Map 6 mo khoa! Mai ban dem - zombie +20% toc do!", MESSAGE_STYLE_HINT_LONG, ADVICE_NONE);
 	if (mApp->mGameMode == GAMEMODE_CHALLENGE_RAINING_SEEDS)
 	{
 		mChallengeStateCounter = 100;
