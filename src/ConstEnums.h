@@ -962,12 +962,6 @@ enum ReanimationType : uint32_t {
 	REANIM_CREDITS_DISCOLIGHTS,
 	REANIM_FLAG,
 	REANIM_ZOMBATAR_HEAD,
-	REANIM_MOONFLOWER,       // v28: hoa mat trang (theo main.pak cua user)
-	REANIM_ELECTRO_GARLIC,   // v28: toi dien
-	REANIM_NIGHT_WALLNUT,    // v28: oc dem
-	REANIM_CLUSTER_MELON,    // v28: dua chum
-	REANIM_LAZE_SHROOM,      // v28: nam laze
-	REANIM_MOON_COFFEE,      // v28: ca phe mat trang
 	NUM_REANIMS
 };
 enum ReanimLoopType : int32_t
@@ -1094,12 +1088,6 @@ enum SeedType : int32_t
 	SEED_GIANT_WALLNUT,
 	SEED_SPROUT,
 	SEED_LEFTPEATER,
-	SEED_MOONFLOWER,       // v28: hoa mat trang (map 6)
-	SEED_ELECTRO_GARLIC,   // v28: toi dien (map 6)
-	SEED_NIGHT_WALLNUT,    // v28: oc dem (map 6)
-	SEED_CLUSTER_MELON,    // v28: dua chum (map 6)
-	SEED_LAZE_SHROOM,      // v28: nam laze (map 6)
-	SEED_MOON_COFFEE,      // v28: ca phe mat trang (map 6)
 	NUM_SEED_TYPES,
 	SEED_BEGHOULED_BUTTON_SHUFFLE,
 	SEED_BEGHOULED_BUTTON_CRATER,
@@ -1169,12 +1157,6 @@ enum StoreItem : int32_t
 	STORE_ITEM_PLANT_LEFTPEATER,       // v27: peashooter 2 nong nguoc (cay an)
 	STORE_ITEM_PLANT_SPROUT,           // v27: mam cay (cay an)
 	STORE_ITEM_PVZ,
-	STORE_ITEM_PLANT_MOONFLOWER,       // v28: hoa mat trang (map 6)
-	STORE_ITEM_PLANT_ELECTRO_GARLIC,   // v28: toi dien (map 6)
-	STORE_ITEM_PLANT_NIGHT_WALLNUT,    // v28: oc dem (map 6)
-	STORE_ITEM_PLANT_CLUSTER_MELON,    // v28: dua chum (map 6)
-	STORE_ITEM_PLANT_LAZE_SHROOM,      // v28: nam laze (map 6)
-	STORE_ITEM_PLANT_MOON_COFFEE,      // v28: ca phe mat trang (map 6)
 	STORE_ITEM_INVALID = -1
 };
 enum StorePages : int32_t
@@ -1184,8 +1166,7 @@ enum StorePages : int32_t
 	STORE_PAGE_ZEN1 = 2,
 	STORE_PAGE_ZEN2 = 3,
 	STORE_PAGE_HIDDEN = 4,             // v27: trang cay an
-	STORE_PAGE_MAP6 = 5,               // v28: trang 6 cay map 6
-	NUM_STORE_PAGES = 6
+	NUM_STORE_PAGES = 5
 };
 enum PvzpCurves : int32_t
 {

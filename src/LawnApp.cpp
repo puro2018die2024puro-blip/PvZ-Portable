@@ -2310,19 +2310,6 @@ bool LawnApp::HasSeedType(SeedType theSeedType)
 		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_LEFTPEATER] > 0;
 	case SeedType::SEED_SPROUT:
 		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_SPROUT] > 0;
-	// v28: 6 cay map 6
-	case SeedType::SEED_MOONFLOWER:
-		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_MOONFLOWER] > 0;
-	case SeedType::SEED_ELECTRO_GARLIC:
-		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_ELECTRO_GARLIC] > 0;
-	case SeedType::SEED_NIGHT_WALLNUT:
-		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_NIGHT_WALLNUT] > 0;
-	case SeedType::SEED_CLUSTER_MELON:
-		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_CLUSTER_MELON] > 0;
-	case SeedType::SEED_LAZE_SHROOM:
-		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_LAZE_SHROOM] > 0;
-	case SeedType::SEED_MOON_COFFEE:
-		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_MOON_COFFEE] > 0;
 	default:
 		return theSeedType < GetSeedsAvailable();
 	}
