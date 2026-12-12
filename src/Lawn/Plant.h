@@ -212,6 +212,15 @@ public:
 	bool                    mIsAsleep;
 	bool                    mIsOnBoard;
 	bool                    mHighlighted;
+	// SKILL system (v33 new-skills mod): tunables are hardcoded at use sites
+	int32_t                 mSkillCount;      // generic counter (snowpea shots, puff stacks, threepeater volley, starfire, tallnut ticks)
+	int32_t                 mSkillTimer;      // generic timer (torch heal pulse, pumpkin pulse, lily clone, plantern regen)
+	int32_t                 mSkillShield;     // repeater shield stacks absorbed for this plant
+	int32_t                 mSkillT1;         // generic slot 1 (torch tier, tallnut base HP, sunshroom state)
+	int32_t                 mSkillT2;         // generic slot 2
+	bool                    mSkillUsed;       // one-time skill already applied (torch tier, magnet strip, plantern plant stun)
+	bool                    mSkillCoffee;     // boosted by coffee on torch/plantern/pumpkin
+	float                   mSkillSunMul;     // sun production multiplier (sunshroom rebirth, plantern aura)
 
 public:
 	Plant();
@@ -240,6 +249,13 @@ public:
 	static bool  IsFlying(SeedType theSeedtype);
 	static bool  IsUpgrade(SeedType theSeedtype);
 	void                    UpdateAbilities();
+	void                    UpdateSkill();  // SKILL dispatcher (v33)
+	void                    SkillTorchAura();  // SKILL 21
+	void                    SkillPumpkinPulse();  // SKILL 29
+	void                    SkillMagnetStripAll();  // SKILL 31
+	void                    SkillTallnutGrow();  // SKILL 23
+	void                    SkillLilyClone();  // SKILL 17
+	void                    SkillPlanternAura();  // SKILL 26
 	void                    Squish();
 	void                    DoRowAreaDamage(int theDamage, unsigned int theDamageFlags);
 	int                     GetDamageRangeFlags(PlantWeapon thePlantWeapon = PlantWeapon::WEAPON_PRIMARY);

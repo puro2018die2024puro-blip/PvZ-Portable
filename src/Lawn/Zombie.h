@@ -115,6 +115,7 @@ public:
 	int32_t                         mChilledCounter;
 	int32_t                         mButteredCounter;
 	int32_t                         mIceTrapCounter;
+	int32_t                         mSkillEatMul;  // SKILL 13: hypno chew multiplier in percent (100/300/150)
 	bool                            mMindControlled;
 	bool                            mBlowingAway;
 	bool                            mHasHead;

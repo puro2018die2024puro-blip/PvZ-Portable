@@ -68,6 +68,13 @@ public:
 	bool                    mOnHighGround;
 	int32_t                 mDamageRangeFlags;
 	int32_t                 mHitTorchwoodGridX;
+	// SKILL system (v33)
+	int32_t                 mSkillFlags;      // bit0 pea-knock, bit1 snowpea-freeze5, bit2 repeater-heal, bit3 threepeater-AOE, bit4 cactus-pierce, bit5 scaredy-sun
+	int32_t                 mSkillDamageMul;  // cactus x5
+	int32_t                 mSkillSrcCol;     // shooter col (repeater heal credit, scaredy sun credit)
+	int32_t                 mSkillSrcRow;     // shooter row
+	int32_t                 mSkillHits;       // cactus pierce hit count
+	bool                    mSkillDone;       // one-shot skill already applied (repeater heal, snowpea freeze)
 	AttachmentID            mAttachmentID;
 	float                   mCobTargetX;
 	int32_t                 mCobTargetRow;

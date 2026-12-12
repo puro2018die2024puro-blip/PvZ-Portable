@@ -176,6 +176,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 	mChilledCounter = 0;
 	mIceTrapCounter = 0;
 	mButteredCounter = 0;
+	mSkillEatMul = 100;  // SKILL 13
 	mMindControlled = false;
 	mBlowingAway = false;
 	mHasHead = true;
@@ -4839,6 +4840,10 @@ void Zombie::AnimateChewSound()
 			aPlant->Die();
 
 			StartMindControlled();
+			// SKILL 13: an hypno -> x3 mau, x3 dame an, x3 toc do an
+			mBodyMaxHealth *= 3;
+			mBodyHealth *= 3;
+			mSkillEatMul = 300;
 			mApp->AddPvzpParticle(mPosX + 60.0f, mPosY + 40.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_MIND_CONTROL);
 			TrySpawnLevelAward();
 
@@ -6360,6 +6365,14 @@ bool Zombie::CanTargetPlant(Plant* thePlant, ZombieAttackType theAttackType)
 	{
 		return thePlant->mSeedType == SeedType::SEED_POTATOMINE && thePlant->mState == PlantState::STATE_NOTREADY;
 	}
+	// SKILL 5: min chua kich hoat thi di xuyen (tru boss/garg/zomboni/catapult van dam)
+	if (thePlant->mSeedType == SeedType::SEED_POTATOMINE && thePlant->mState == PlantState::STATE_NOTREADY)
+	{
+		if (mZombieType == ZombieType::ZOMBIE_BOSS || mZombieType == ZombieType::ZOMBIE_GARGANTUAR || mZombieType == ZombieType::ZOMBIE_REDEYE_GARGANTUAR ||
+			mZombieType == ZombieType::ZOMBIE_ZAMBONI || mZombieType == ZombieType::ZOMBIE_CATAPULT)
+			return true;
+		return false;
+	}
 
 	if (thePlant->IsSpiky())
 	{
@@ -7101,7 +7114,72 @@ void Zombie::EatPlant(Plant* thePlant)
 		}
 	}
 
-	thePlant->mPlantHealth -= DAMAGE_PER_EAT;
+	// SKILL 5: min da kich hoat bat tu (tru boss/garg/zomboni/catapult)
+	if (thePlant->mSeedType == SeedType::SEED_POTATOMINE && thePlant->mState == PlantState::STATE_POTATO_ARMED)
+	{
+		if (mZombieType != ZombieType::ZOMBIE_BOSS && mZombieType != ZombieType::ZOMBIE_GARGANTUAR && mZombieType != ZombieType::ZOMBIE_REDEYE_GARGANTUAR &&
+			mZombieType != ZombieType::ZOMBIE_ZAMBONI && mZombieType != ZombieType::ZOMBIE_CATAPULT)
+		{
+			StopEating();
+			return;
+		}
+	}
+	// SKILL: sat thuong theo he so hypno (mac dinh 100%)
+	int aChewDmg = DAMAGE_PER_EAT * mSkillEatMul / 100;
+	// SKILL 7/21: giap ao hap thu truoc
+	if (thePlant->mSkillShield > 0 && aChewDmg > 0)
+	{
+		int aAbsorb = std::min(thePlant->mSkillShield, aChewDmg);
+		thePlant->mSkillShield -= aAbsorb;
+		aChewDmg -= aAbsorb;
+	}
+	// SKILL 26: plantern ke ben ganh 50% (coffee cap giam 25% con lai)
+	if (aChewDmg > 0)
+	{
+		for (Plant* aLantern : mBoard->mPlants)
+		{
+			if (aLantern->mDead || aLantern == thePlant || aLantern->mSeedType != SeedType::SEED_PLANTERN || aLantern->mIsAsleep)
+				continue;
+			int aRange = aLantern->mSkillCoffee ? 2 : 1;
+			if (abs(aLantern->mPlantCol - thePlant->mPlantCol) > aRange || abs(aLantern->mRow - thePlant->mRow) > 1)
+				continue;
+			int aShare = aChewDmg / 2;
+			if (aLantern->mSkillCoffee)
+				aShare = aShare * 3 / 4;
+			aChewDmg -= aShare;
+			aLantern->mPlantHealth -= aShare;
+			if (aLantern->mPlantHealth <= 0)
+			{
+				mBoard->mPlantsEaten++;
+				aLantern->Die();
+			}
+			break;
+		}
+	}
+	thePlant->mPlantHealth -= aChewDmg;
+	// SKILL 4 (walnut): hoi 2% + gay dame lua 2.5% max len attacker
+	if (thePlant->mSeedType == SeedType::SEED_WALLNUT && aChewDmg > 0)
+	{
+		thePlant->mPlantHealth += thePlant->mPlantMaxHealth * 2 / 100;
+		if (thePlant->mPlantHealth > thePlant->mPlantMaxHealth)
+			thePlant->mPlantHealth = thePlant->mPlantMaxHealth;
+		TakeDamage(mBodyMaxHealth * 25 / 1000, 0U);
+	}
+	// SKILL 12: scaredy dang tron phan dame gap doi; neu attacker chet ma cay con song -> lay maxHP (tran 2 ty)
+	if (thePlant->mSeedType == SeedType::SEED_SCAREDYSHROOM && thePlant->mState == PlantState::STATE_SCAREDYSHROOM_SCARED && aChewDmg > 0)
+	{
+		int aAttackerMax = mBodyMaxHealth + mHelmMaxHealth + mShieldMaxHealth;
+		TakeDamage(aChewDmg * 2, 0U);
+		if (IsDeadOrDying() && thePlant->mPlantHealth > 0)
+		{
+			long long aNewMax = static_cast<long long>(thePlant->mPlantMaxHealth) + aAttackerMax;
+			if (aNewMax > 2000000000LL)
+				aNewMax = 2000000000LL;
+			int aGain = static_cast<int>(aNewMax) - thePlant->mPlantMaxHealth;
+			thePlant->mPlantMaxHealth = static_cast<int>(aNewMax);
+			thePlant->mPlantHealth += aGain;
+		}
+	}
 	thePlant->mRecentlyEatenCountdown = 50;
 	if (mApp->IsIZombieLevel() && mJustGotShotCounter < -500)
 	{
@@ -7116,8 +7194,21 @@ void Zombie::EatPlant(Plant* thePlant)
 		mApp->PlaySample(SOUND_GULP);
 
 		mBoard->mPlantsEaten++;
+		bool aWasHypno = (thePlant->mSeedType == SeedType::SEED_HYPNOSHROOM && !thePlant->mIsAsleep);
 		thePlant->Die();
 		mBoard->mChallenge->ZombieAtePlant(thePlant);
+		// SKILL 13: hypno bi pha huy/den chet -> thoi mien killer voi buff giam mot nua (x1.5)
+		if (aWasHypno && !mMindControlled && !IsDeadOrDying())
+		{
+			StartMindControlled();
+			mBodyMaxHealth = mBodyMaxHealth * 3 / 2;
+			mBodyHealth = mBodyHealth * 3 / 2;
+			mSkillEatMul = 150;
+			mVelX = 0.17f;
+			mAnimTicksPerFrame = 18;
+			UpdateAnimSpeed();
+			mApp->AddPvzpParticle(mPosX + 60.0f, mPosY + 40.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_MIND_CONTROL);
+		}
 
 		if (mBoard->mLevel >= 2 && mBoard->mLevel <= 4 && mApp->IsFirstTimeAdventureMode())
 		{
@@ -7977,6 +8068,13 @@ void Zombie::TakeDamage(int theDamage, unsigned int theDamageFlags)
 	if (mZombiePhase == ZombiePhase::PHASE_JACK_IN_THE_BOX_POPPING || IsDeadOrDying())
 		return;
 
+	// SKILL 15: quy tac dong bang - nhan dame la bi chill (cong don qua max)
+	if (mBoard && mBoard->mSkillFrostRule > 0 && !mMindControlled && CanBeChilled())
+	{
+		mChilledCounter = std::max(mChilledCounter, 200);
+		UpdateAnimSpeed();
+	}
+
 	int aDamageRemaining = theDamage;
 
 	if (IsFlying())
@@ -8815,27 +8913,27 @@ void Zombie::ApplyBurn()
 
 void Zombie::AttachShield()
 {
-	const char* aTrackName = nullptr;
+	const char* aTrackName;
 	Reanimation* aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
-	switch (mShieldType)
+	if (mShieldType == ShieldType::SHIELDTYPE_DOOR)
 	{
-	case ShieldType::SHIELDTYPE_DOOR:
 		ShowDoorArms(true);
 		ReanimShowPrefix("Zombie_outerarm_screendoor", RENDER_GROUP_OVER_SHIELD);
 		aTrackName = "anim_screendoor";
-		break;
-	case ShieldType::SHIELDTYPE_NEWSPAPER:
+	}
+	else if (mShieldType == ShieldType::SHIELDTYPE_NEWSPAPER)
+	{
 		ReanimShowPrefix("Zombie_paper_hands", RENDER_GROUP_OVER_SHIELD);
 		aTrackName = "Zombie_paper_paper";
-		break;
-	case ShieldType::SHIELDTYPE_LADDER:
+	}
+	else if (mShieldType == ShieldType::SHIELDTYPE_LADDER)
+	{
 		ReanimShowPrefix("Zombie_outerarm", RENDER_GROUP_OVER_SHIELD);
 		aTrackName = "Zombie_ladder_1";
-		break;
-	case ShieldType::SHIELDTYPE_NONE:
-	default:
+	}
+	else
+	{
 		PVZP_ASSERT(false);
-		return;
 	}
 
 	aBodyReanim->AssignRenderGroupToTrack(aTrackName, RENDER_GROUP_SHIELD);
@@ -9877,14 +9975,14 @@ void Zombie::BossStompAttack()
 
 	mTargetRow = PvzpPickFromArray(aRowArray, aRowsCount);
 
-	const char* aTrackName = nullptr;
+	const char* aTrackName;
 	switch (mTargetRow)
 	{
 	case 0:     aTrackName = "anim_stomp_1";    break;
 	case 1:     aTrackName = "anim_stomp_2";    break;
 	case 2:     aTrackName = "anim_stomp_3";    break;
 	case 3:     aTrackName = "anim_stomp_4";    break;
-	default:    PVZP_ASSERT(false);             return;
+	default:    PVZP_ASSERT(false);                   break;
 	}
 	PlayZombieReanim(aTrackName, ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 20, 12.0f);
 	mApp->PlayFoley(FoleyType::FOLEY_HYDRAULIC_SHORT);

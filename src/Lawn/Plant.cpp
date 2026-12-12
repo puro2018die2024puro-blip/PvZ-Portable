@@ -146,6 +146,15 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	mRecentlyEatenCountdown = 0;
 	mEatenFlashCountdown = 0;
 	mBeghouledFlashCountdown = 0;
+	// SKILL init (v33)
+	mSkillCount = 0;
+	mSkillTimer = 0;
+	mSkillShield = 0;
+	mSkillT1 = 0;
+	mSkillT2 = 0;
+	mSkillUsed = false;
+	mSkillCoffee = false;
+	mSkillSunMul = 1.0f;
 	mWidth = 80;
 	mHeight = 80;
 	memset(mMagnetItems, 0, sizeof(mMagnetItems));
@@ -156,6 +165,11 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	mPottedPlantIndex = -1;
 	mLaunchRate = aPlantDef.mLaunchRate;
 	mSubclass = aPlantDef.mSubClass;
+	// SKILL 27: cactus dame x5 (o Fire/DoImpact) nhung ban cham gap doi
+	if (theSeedType == SeedType::SEED_CACTUS)
+	{
+		mLaunchRate = aPlantDef.mLaunchRate * 2;
+	}
 	mRenderOrder = CalcRenderOrder();
 
 	Reanimation* aBodyReanim = nullptr;
@@ -922,6 +936,24 @@ void Plant::StarFruitFire()
 {
 	mApp->PlayFoley(FoleyType::FOLEY_THROW);
 
+	// SKILL 30: tim muc tieu gan nhat de dan duoi
+	Zombie* aTarget = nullptr;
+	int aBest = 1000000;
+	int aDamageRangeFlags = GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY);
+	for (Zombie* aZombie : mBoard->mZombies)
+	{
+		if (aZombie->mDead || aZombie->mMindControlled || !aZombie->mHasHead)
+			continue;
+		if (!aZombie->EffectedByDamage(static_cast<unsigned int>(aDamageRangeFlags)))
+			continue;
+		int aDist = abs(aZombie->mRow - mRow) * 200 + static_cast<int>(abs(aZombie->mPosX - static_cast<float>(mX)));
+		if (aTarget == nullptr || aDist < aBest)
+		{
+			aTarget = aZombie;
+			aBest = aDist;
+		}
+	}
+
 	float aShootAngleX = cos(DEG_TO_RAD(30.0f)) * 3.33f;
 	float aShootAngleY = sin(DEG_TO_RAD(30.0f)) * 3.33f;
 	for (int i = 0; i < 5; i++)
@@ -929,6 +961,11 @@ void Plant::StarFruitFire()
 		Projectile* aProjectile = mBoard->AddProjectile(mX + 25, mY + 25, mRenderOrder - 1, mRow, ProjectileType::PROJECTILE_STAR);
 		aProjectile->mDamageRangeFlags = GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY);
 		aProjectile->mMotionType = ProjectileMotion::MOTION_STAR;
+		if (aTarget)
+		{
+			aProjectile->mTargetZombieID = mBoard->ZombieGetID(aTarget);
+			aProjectile->mMotionType = ProjectileMotion::MOTION_HOMING;  // SKILL 30: dan duoi
+		}
 
 		switch (i)
 		{
@@ -1024,6 +1061,11 @@ void Plant::UpdateProductionPlant()
 		return;
 
 	mLaunchCounter--;
+	// SKILL 10/26: san luong x2 tro len -> san xuat nhanh gap doi
+	if (mSkillSunMul >= 2.0f && (mSeedType == SeedType::SEED_SUNFLOWER || mSeedType == SeedType::SEED_TWINSUNFLOWER || mSeedType == SeedType::SEED_SUNSHROOM || mSeedType == SeedType::SEED_MARIGOLD) && mLaunchCounter > 0)
+	{
+		mLaunchCounter--;
+	}
 	if (mLaunchCounter <= 100)
 	{
 		int aFlashCountdown = PvzpAnimateCurve(100, 0, mLaunchCounter, 0, 100, PvzpCurves::CURVE_LINEAR);
@@ -1036,23 +1078,43 @@ void Plant::UpdateProductionPlant()
 
 		if (mSeedType == SeedType::SEED_SUNSHROOM)
 		{
-			if (mState == PlantState::STATE_SUNSHROOM_SMALL)
+			// SKILL 10: nhan sun theo he so tich luy
+			int aSuns = static_cast<int>(mSkillSunMul);
+			float aFrac = mSkillSunMul - static_cast<float>(aSuns);
+			if (aSuns < 1)
+				aSuns = 1;
+			if (Sexy::Rand(1000) < static_cast<int>(aFrac * 1000.0f))
+				aSuns++;
+			if (aSuns > 12)
+				aSuns = 12;
+			for (int i = 0; i < aSuns; i++)
 			{
-				mBoard->AddCoin(mX, mY, CoinType::COIN_SMALLSUN, CoinMotion::COIN_MOTION_FROM_PLANT);
-			}
-			else
-			{
-				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+				if (mState == PlantState::STATE_SUNSHROOM_SMALL)
+				{
+					mBoard->AddCoin(mX, mY, CoinType::COIN_SMALLSUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+				}
+				else
+				{
+					mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+				}
 			}
 		}
 		else if (mSeedType == SeedType::SEED_SUNFLOWER)
 		{
-			mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+			// SKILL 26: plantern buff x2/x3 san luong
+			int aSuns = std::max(1, static_cast<int>(mSkillSunMul + 0.5f));
+			if (aSuns > 6)
+				aSuns = 6;
+			for (int i = 0; i < aSuns; i++)
+				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
 		}
 		else if (mSeedType == SeedType::SEED_TWINSUNFLOWER)
 		{
-			mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
-			mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+			int aSuns = std::max(1, static_cast<int>(mSkillSunMul + 0.5f));
+			if (aSuns > 6)
+				aSuns = 6;
+			for (int i = 0; i < aSuns * 2; i++)
+				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
 		}
 		else if (mSeedType == SeedType::SEED_MARIGOLD)
 		{
@@ -1091,8 +1153,12 @@ void Plant::UpdateSunShroom()
 	{
 		if (aBodyReanim->mLoopCount > 0)
 		{
-			PlayBodyReanim("anim_bigidle", ReanimLoopType::REANIM_LOOP, 10, RandRangeFloat(12.0f, 15.0f));
-			mState = PlantState::STATE_SUNSHROOM_BIG;
+			// SKILL 10: lon het co -> chuc phuc chuyen sinh: x2.5 san luong, ve nho, vo han, pha tran sun
+			mSkillSunMul *= 2.5f;
+			mBoard->mSkillNoSunCap = true;
+			PlayIdleAnim(RandRangeFloat(12.0f, 15.0f));
+			mState = PlantState::STATE_SUNSHROOM_SMALL;
+			mStateCountdown = 12000;
 		}
 	}
 	else
@@ -1120,6 +1186,16 @@ void Plant::UpdateGraveBuster()
 		{
 			aGraveStone->GridItemDie();
 			mBoard->mGravesCleared++;
+			// SKILL 14: choang 4s + 200 dame toan map
+			for (Zombie* aZombie : mBoard->mZombies)
+			{
+				if (aZombie->mDead)
+					continue;
+				aZombie->ApplyButter();
+				aZombie->mButteredCounter = 400;
+				if (aZombie->EffectedByDamage(GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY)))
+					aZombie->TakeDamage(200, 0U);
+			}
 		}
 
 		mApp->AddPvzpParticle(mX + 40, mY + 80, mRenderOrder + 4, ParticleEffect::PARTICLE_GRAVE_BUSTER_DIE);
@@ -1258,7 +1334,21 @@ void Plant::UpdateTanglekelp()
 			Zombie* aZombie = mBoard->ZombieTryToGet(mTargetZombieID);
 			if (aZombie)
 			{
+				// SKILL 20: keo 1 con -> chet het tat ca cung loai (tru boss)
+				ZombieType aType = aZombie->mZombieType;
 				aZombie->DieWithLoot();
+				if (aType != ZombieType::ZOMBIE_BOSS)
+				{
+					for (Zombie* aOther : mBoard->mZombies)
+					{
+						if (aOther->mDead || aOther == aZombie)
+							continue;
+						if (aOther->mZombieType == aType && !aOther->IsDeadOrDying())
+						{
+							aOther->DieWithLoot();
+						}
+					}
+				}
 			}
 		}
 	}
@@ -1546,6 +1636,39 @@ void Plant::UpdateSquash()
 			if (mStateCountdown == 5)
 			{
 				DoSquashDamage();
+				// SKILL 18: dap chet zombie -> cho 2 the oc cho nho (trong o trong gan nhat)
+				Rect aAttackRect = GetPlantAttackRect(PlantWeapon::WEAPON_PRIMARY);
+				int aKills = 0;
+				for (Zombie* aZombie : mBoard->mZombies)
+				{
+					if ((aZombie->mRow == mRow || aZombie->mZombieType == ZombieType::ZOMBIE_BOSS) && (aZombie->mDead || aZombie->IsDeadOrDying()))
+					{
+						Rect aZombieRect = aZombie->GetZombieRect();
+						if (GetRectOverlap(aAttackRect, aZombieRect) > (aZombie->mZombieType == ZombieType::ZOMBIE_FOOTBALL ? -20 : 0))
+							aKills++;
+					}
+				}
+				if (aKills > 0)
+				{
+					int aPlanted = 0;
+					for (int aDc = -2; aDc <= 2 && aPlanted < 2; aDc++)
+					{
+						for (int aDr = -1; aDr <= 1 && aPlanted < 2; aDr++)
+						{
+							if (aDc == 0 && aDr == 0)
+								continue;
+							int aCol = mPlantCol + aDc;
+							int aRow = mRow + aDr;
+							if (aCol < 0 || aRow < 0 || aCol >= MAX_GRID_SIZE_X || aRow >= MAX_GRID_SIZE_Y)
+								continue;
+							if (mBoard->CanPlantAt(aCol, aRow, SeedType::SEED_WALLNUT) == PlantingReason::PLANTING_OK)
+							{
+								mBoard->AddPlant(aCol, aRow, SeedType::SEED_WALLNUT, SeedType::SEED_NONE);
+								aPlanted++;
+							}
+						}
+					}
+				}
 			}
 
 			if (mStateCountdown == 0)
@@ -1767,15 +1890,8 @@ void Plant::UpdateChomper()
 			mApp->PlayFoley(FoleyType::FOLEY_BIGCHOMP);
 
 			Zombie* aZombie = FindTargetZombie(mRow, PlantWeapon::WEAPON_PRIMARY);
-			bool doBite = false;
-			if (aZombie)
-			{
-				if (aZombie->mZombieType == ZombieType::ZOMBIE_GARGANTUAR || aZombie->mZombieType == ZombieType::ZOMBIE_REDEYE_GARGANTUAR ||
-					aZombie->mZombieType == ZombieType::ZOMBIE_BOSS)
-				{
-					doBite = true;
-				}
-			}
+			// SKILL 8: cam thay vi an luon (tru truot)
+			bool doBite = (aZombie != nullptr);
 			bool doMiss = false;
 			if (aZombie == nullptr)
 			{
@@ -1793,7 +1909,34 @@ void Plant::UpdateChomper()
 			if (doBite)
 			{
 				mApp->PlayFoley(FoleyType::FOLEY_SPLAT);
-				aZombie->TakeDamage(40, 0U);
+				// SKILL 8: thay vi an luon -> cam 50 dame + roll hieu ung
+				bool aIsBig = (aZombie->mZombieType == ZombieType::ZOMBIE_GARGANTUAR || aZombie->mZombieType == ZombieType::ZOMBIE_REDEYE_GARGANTUAR ||
+					aZombie->mZombieType == ZombieType::ZOMBIE_BOSS);
+				aZombie->TakeDamage(50, 0U);
+				if (!aIsBig && !aZombie->IsDeadOrDying())
+				{
+					int aRoll = Sexy::Rand(100);
+					if (aRoll < 5)
+					{
+						aZombie->DieWithLoot();  // 5% kill luon
+					}
+					else if (aRoll < 20)
+					{
+						aZombie->ApplyButter();
+						aZombie->mButteredCounter = 1500;  // 15% dong bang 15s
+						aZombie->ApplyChill(false);
+						aZombie->mChilledCounter = 250;  // cham 50% trong 2.5s
+					}
+					else if (aRoll < 70)
+					{
+						aZombie->mPosX += 40.0f;  // 50% day lui 0.5 o
+					}
+					else
+					{
+						aZombie->ApplyButter();
+						aZombie->mButteredCounter = 500;  // 30% choang 5s
+					}
+				}
 				mState = PlantState::STATE_CHOMPER_BITING_MISSED;
 			}
 			else if (doMiss)
@@ -2579,12 +2722,331 @@ void Plant::UpdateAbilities()
 	{
 		UpdateShooter();
 	}
+	UpdateSkill();  // SKILL dispatcher (v33)
 	if (mDoSpecialCountdown > 0)
 	{
 		mDoSpecialCountdown--;
 		if (mDoSpecialCountdown == 0)
 		{
 			DoSpecial();
+		}
+	}
+}
+
+// SKILL dispatcher (v33 new-skills mod)
+void Plant::UpdateSkill()
+{
+	if (mBoard == nullptr)
+		return;
+	switch (mSeedType)
+	{
+	case SeedType::SEED_LILYPAD:
+		SkillLilyClone();  // SKILL 17
+		break;
+	case SeedType::SEED_TALLNUT:
+		SkillTallnutGrow();  // SKILL 23
+		break;
+	case SeedType::SEED_SPIKEWEED:
+	case SeedType::SEED_SPIKEROCK:
+		// SKILL 24: bat tu tru xeng (xeng goi Die() truc tiep nen khong bi anh huong)
+		if (mPlantHealth < 1)
+			mPlantHealth = 1;
+		break;
+	case SeedType::SEED_PUFFSHROOM:
+	case SeedType::SEED_SEASHROOM:
+		// SKILL 9/25: moi 2s (200 tick) tich 1 tang
+		mSkillTimer++;
+		if (mSkillTimer >= 200)
+		{
+			mSkillTimer = 0;
+			mSkillCount++;
+		}
+		break;
+	case SeedType::SEED_MAGNETSHROOM:
+		// SKILL 31: khi trong ra hut sach 1 lan
+		if (!mSkillUsed)
+		{
+			mSkillUsed = true;
+			SkillMagnetStripAll();
+		}
+		break;
+	case SeedType::SEED_PLANTERN:
+		SkillPlanternAura();  // SKILL 26
+		break;
+	case SeedType::SEED_TORCHWOOD:
+		SkillTorchAura();  // SKILL 21
+		break;
+	case SeedType::SEED_PUMPKINSHELL:
+		SkillPumpkinPulse();  // SKILL 29
+		break;
+	default:
+		break;
+	}
+}
+
+// SKILL 17: la beo moi 15s (1500 tick) nhan ban ra o trong phia truoc
+void Plant::SkillLilyClone()
+{
+	mSkillTimer++;
+	if (mSkillTimer < 1500)
+		return;
+	mSkillTimer = 0;
+	int aTargetCol = mPlantCol + 1;
+	if (aTargetCol >= MAX_GRID_SIZE_X)
+		return;
+	if (mBoard->CanPlantAt(aTargetCol, mRow, SeedType::SEED_LILYPAD) == PlantingReason::PLANTING_OK)
+	{
+		mBoard->AddPlant(aTargetCol, mRow, SeedType::SEED_LILYPAD, SeedType::SEED_NONE);
+	}
+}
+
+// SKILL 23: oc cho cao +2% mau toi da moi giay (100 tick), tran 10x goc
+void Plant::SkillTallnutGrow()
+{
+	if (mSkillT1 <= 0)
+	{
+		mSkillT1 = mPlantMaxHealth;  // base HP
+	}
+	mSkillTimer++;
+	if (mSkillTimer < 100)
+		return;
+	mSkillTimer = 0;
+	if (mPlantMaxHealth >= mSkillT1 * 10)
+		return;
+	int aGain = std::max(1, mSkillT1 * 2 / 100);
+	mPlantMaxHealth += aGain;
+	mPlantHealth += aGain;
+}
+
+// SKILL 31: nam cham khi trong ra hut sach tat ca do sat/thep + 120 dame moi con bi hut
+void Plant::SkillMagnetStripAll()
+{
+	mApp->PlayFoley(FoleyType::FOLEY_MAGNETSHROOM);
+	PlayBodyReanim("anim_shooting", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 20, 12.0f);
+	for (Zombie* aZombie : mBoard->mZombies)
+	{
+		if (aZombie->mDead || aZombie->mMindControlled || !aZombie->mHasHead)
+			continue;
+		if (aZombie->IsDeadOrDying())
+			continue;
+		bool aHasMetal = (aZombie->mHelmType == HelmType::HELMTYPE_PAIL || aZombie->mHelmType == HelmType::HELMTYPE_FOOTBALL ||
+			aZombie->mShieldType == ShieldType::SHIELDTYPE_DOOR || aZombie->mShieldType == ShieldType::SHIELDTYPE_LADDER ||
+			(aZombie->mZombieType == ZombieType::ZOMBIE_POGO && aZombie->mHasObject));
+		if (!aHasMetal)
+			continue;
+		if (aZombie->mHelmType == HelmType::HELMTYPE_PAIL || aZombie->mHelmType == HelmType::HELMTYPE_FOOTBALL)
+		{
+			aZombie->DropHelm(0U);
+		}
+		if (aZombie->mShieldType == ShieldType::SHIELDTYPE_DOOR || aZombie->mShieldType == ShieldType::SHIELDTYPE_LADDER)
+		{
+			aZombie->DropShield(0U);
+		}
+		if (aZombie->mZombieType == ZombieType::ZOMBIE_POGO && aZombie->mHasObject)
+		{
+			aZombie->mHasObject = false;
+		}
+		aZombie->TakeDamage(120, 0U);  // SKILL 31: 120 dame
+	}
+	mState = PlantState::STATE_MAGNETSHROOM_CHARGING;
+	mStateCountdown = 300;
+}
+
+// SKILL 26: long den
+void Plant::SkillPlanternAura()
+{
+	// Luc trong: choang + cham + thu nho zombies trong 3x3, xoa suong
+	if (!mSkillUsed)
+	{
+		mSkillUsed = true;
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || aZombie->mMindControlled)
+				continue;
+			if (abs(aZombie->mRow - mRow) > 1)
+				continue;
+			if (abs(aZombie->mPosX - static_cast<float>(mX)) > 130.0f)
+				continue;
+			aZombie->ApplyButter();
+			aZombie->ApplyChill(false);
+			aZombie->mScaleZombie *= 0.8f;  // SKILL 26: thu nho
+		}
+		mBoard->mFogBlownCountDown = 2000;  // SKILL 26: xoa sach suong mu
+	}
+	// Dinh ky: buff sun + hoi mau lan can
+	mSkillTimer++;
+	bool aCoffeePair = false;
+	if (mSkillCoffee)
+	{
+		// cap coffee voi bi ngo trong 3x5
+		for (Plant* aPlant : mBoard->mPlants)
+		{
+			if (aPlant->mDead || aPlant == this || aPlant->mSeedType != SeedType::SEED_PUMPKINSHELL || !aPlant->mSkillCoffee)
+				continue;
+			if (abs(aPlant->mPlantCol - mPlantCol) <= 2 && abs(aPlant->mRow - mRow) <= 1)
+			{
+				aCoffeePair = true;
+				break;
+			}
+		}
+	}
+	if (mSkillTimer >= 100)
+	{
+		mSkillTimer = 0;
+		int aRange = (mSkillCoffee && aCoffeePair) ? 2 : 1;  // coffee cap: 3x5
+		for (Plant* aPlant : mBoard->mPlants)
+		{
+			if (aPlant->mDead || aPlant == this)
+				continue;
+			if (Plant::IsFlying(aPlant->mSeedType))
+				continue;
+			if (abs(aPlant->mPlantCol - mPlantCol) > aRange || abs(aPlant->mRow - mRow) > 1)
+				continue;
+			// hoi 6%/s (coffee cap: 20% moi 2s -> ap dung 10% moi giay o day de don gian)
+			int aPct = (mSkillCoffee && aCoffeePair) ? 10 : 6;
+			int aHeal = std::max(1, aPlant->mPlantMaxHealth * aPct / 100);
+			aPlant->mPlantHealth = std::min(aPlant->mPlantMaxHealth, aPlant->mPlantHealth + aHeal);
+			// sun/sunshroom trong vung x2 (coffee cap x3)
+			if (aPlant->mSeedType == SeedType::SEED_SUNFLOWER || aPlant->mSeedType == SeedType::SEED_SUNSHROOM ||
+				aPlant->mSeedType == SeedType::SEED_TWINSUNFLOWER || aPlant->mSeedType == SeedType::SEED_MARIGOLD)
+			{
+				float aMul = (mSkillCoffee && aCoffeePair) ? 3.0f : 2.0f;
+				if (aPlant->mSkillSunMul < aMul)
+					aPlant->mSkillSunMul = aMul;
+			}
+		}
+	}
+}
+
+// SKILL 21: goc lua
+void Plant::SkillTorchAura()
+{
+	// Tier lan dau theo bank
+	if (!mSkillUsed)
+	{
+		mSkillUsed = true;
+		mSkillT1 = 1;
+		if (mBoard->mSunMoney >= 1000)
+		{
+			mBoard->TakeSunMoney(1000);
+			mSkillT1 = 3;
+		}
+		else if (mBoard->mSunMoney >= 500)
+		{
+			mBoard->TakeSunMoney(500);
+			mSkillT1 = 2;
+		}
+	}
+	int aTier = mSkillT1 + (mSkillCoffee ? 1 : 0);
+	if (aTier > 4)
+		aTier = 4;
+	int aHalfRange = aTier;  // T1 3x3, T2 5x5, T3 7x7, coffee +1 vong
+	int aHeal = (aTier == 1) ? 300 : (aTier == 2) ? 600 : 1200;
+	int aInterval = (aTier == 1) ? 1000 : (aTier == 2) ? 700 : 500;
+	if (mSkillCoffee)
+	{
+		aHeal = (aTier <= 2) ? 500 : (aTier == 3) ? 1000 : 1280;
+		aInterval = std::max(300, aInterval - 100);
+	}
+	mSkillTimer++;
+	// dot 200 dame AOE 3x3 moi 50 tick
+	if (mSkillTimer % 50 == 0)
+	{
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || aZombie->mMindControlled)
+				continue;
+			if (aZombie->mZombieType != ZombieType::ZOMBIE_BOSS && abs(aZombie->mRow - mRow) > 1)
+				continue;
+			if (abs(aZombie->mPosX - static_cast<float>(mX)) > 130.0f)
+				continue;
+			if (!aZombie->EffectedByDamage(GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY)))
+				continue;
+			aZombie->TakeDamage(200, 0U);  // SKILL 21: 200 dame
+		}
+	}
+	// pulse hoi mau
+	if (mSkillTimer >= aInterval)
+	{
+		mSkillTimer = 0;
+		for (Plant* aPlant : mBoard->mPlants)
+		{
+			if (aPlant->mDead || aPlant == this)
+				continue;
+			if (Plant::IsFlying(aPlant->mSeedType))
+				continue;
+			if (abs(aPlant->mPlantCol - mPlantCol) > aHalfRange || abs(aPlant->mRow - mRow) > aHalfRange)
+				continue;
+			aPlant->mPlantHealth = std::min(aPlant->mPlantMaxHealth, aPlant->mPlantHealth + aHeal);
+			if (mSkillCoffee)
+			{
+				// hoa thanh giap: +3 shield
+				int aCap = (aPlant->mSeedType == SeedType::SEED_WALLNUT || aPlant->mSeedType == SeedType::SEED_TALLNUT || aPlant->mSeedType == SeedType::SEED_PUMPKINSHELL) ? 5 : 10;
+				aPlant->mSkillShield = std::min(aCap, aPlant->mSkillShield + 3);
+			}
+		}
+	}
+}
+
+// SKILL 29: bi ngo
+void Plant::SkillPumpkinPulse()
+{
+	mSkillTimer++;
+	if (mSkillTimer < 1500)
+		return;
+	mSkillTimer = 0;
+	// tim cay duoc bao ve (cay thuong cung o)
+	Plant* aProtected = nullptr;
+	for (Plant* aPlant : mBoard->mPlants)
+	{
+		if (aPlant->mDead || aPlant == this)
+			continue;
+		if (aPlant->mSeedType == SeedType::SEED_PUMPKINSHELL || Plant::IsFlying(aPlant->mSeedType))
+			continue;
+		if (aPlant->mPlantCol == mPlantCol && aPlant->mRow == mRow)
+		{
+			aProtected = aPlant;
+			break;
+		}
+	}
+	bool aGuardPlantern = aProtected && aProtected->mSeedType == SeedType::SEED_PLANTERN;
+	if (mSkillCoffee && !aGuardPlantern)
+	{
+		// coffee: chi can nam trong vung 3x5 la nhu duoc bao ve
+		for (Plant* aPlant : mBoard->mPlants)
+		{
+			if (aPlant->mDead || aPlant == this || aPlant->mSeedType != SeedType::SEED_PLANTERN || aPlant->mIsAsleep)
+				continue;
+			if (abs(aPlant->mPlantCol - mPlantCol) <= 2 && abs(aPlant->mRow - mRow) <= 1)
+			{
+				aGuardPlantern = true;
+				break;
+			}
+		}
+	}
+	int aBuffPct = aGuardPlantern ? 5 : (mSkillCoffee ? 5 : 2);
+	int aSelfPct = mSkillCoffee ? 1 : 2;
+	// tru mau ban than (toi thieu 1)
+	int aCost = std::max(1, mPlantMaxHealth * aSelfPct / 100);
+	mPlantHealth -= aCost;
+	if (mPlantHealth < 1)
+		mPlantHealth = 1;
+	for (Plant* aPlant : mBoard->mPlants)
+	{
+		if (aPlant->mDead || aPlant == this)
+			continue;
+		if (Plant::IsFlying(aPlant->mSeedType))
+			continue;
+		int aGain = std::max(1, aPlant->mPlantMaxHealth * aBuffPct / 100);
+		aPlant->mPlantMaxHealth += aGain;
+		aPlant->mPlantHealth += aGain;
+		if (aGuardPlantern && aPlant == aProtected)
+		{
+			// chia se cost: cay duoc bao ve chi mat 1% thay vi huong full buff
+			int aShare = std::max(1, aPlant->mPlantMaxHealth / 100);
+			aPlant->mPlantHealth -= aShare;
+			if (aPlant->mPlantHealth < 1)
+				aPlant->mPlantHealth = 1;
 		}
 	}
 }
@@ -4302,6 +4764,17 @@ void Plant::DoSpecial()
 		{
 			mState = PlantState::STATE_DOINGSPECIAL;
 			BlowAwayFliers();
+			// SKILL 28: lottery 200-2500 (0.2951% -> 5000)
+			for (Zombie* aZombie : mBoard->mZombies)
+			{
+				if (aZombie->mDead)
+					continue;
+				if (!aZombie->EffectedByDamage(aDamageRangeFlags))
+					continue;
+				int aRoll = Sexy::Rand(100000);
+				int aDmg = (aRoll < 295) ? 5000 : (200 + Sexy::Rand(2301));
+				aZombie->TakeDamage(aDmg, 0U);
+			}
 		}
 		break;
 	}
@@ -4310,7 +4783,13 @@ void Plant::DoSpecial()
 		mApp->PlayFoley(FoleyType::FOLEY_CHERRYBOMB);
 		mApp->PlayFoley(FoleyType::FOLEY_JUICY);
 
-		if (mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, 115, 1, true, aDamageRangeFlags) >= 10)
+		// SKILL 3: no 4 lan thay vi 1
+		int aKills = 0;
+		for (int i = 0; i < 4; i++)
+		{
+			aKills += mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, 115, 1, true, aDamageRangeFlags);
+		}
+		if (aKills >= 10)
 			ReportAchievement::GiveAchievement(mApp, Explodonator, true);
 
 		mApp->AddPvzpParticle(aPosX, aPosY, static_cast<int>(RenderLayer::RENDER_LAYER_TOP), ParticleEffect::PARTICLE_POWIE);
@@ -4324,6 +4803,21 @@ void Plant::DoSpecial()
 		mApp->PlaySample(SOUND_DOOMSHROOM);
 
 		mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, 250, 3, true, aDamageRangeFlags);
+		// SKILL 16: truoc khi pha cay cung o -> buff toan team
+		for (Plant* aPlant : mBoard->mPlants)
+		{
+			if (aPlant->mDead || aPlant == this)
+				continue;
+			if (Plant::IsFlying(aPlant->mSeedType))
+				continue;
+			aPlant->mPlantMaxHealth *= 2;
+			aPlant->mPlantHealth *= 2;
+			if (aPlant->mLaunchRate > 0)
+				aPlant->mLaunchRate = std::max(25, aPlant->mLaunchRate / 2);
+		}
+		if (mBoard->mSeedBank)
+			mBoard->mSeedBank->RefreshAllPackets();
+		mBoard->AddSunMoney(mBoard->mSunMoney);  // x2 sun (cap van ap dung tru khi sunshroom mo)
 		KillAllPlantsNearDoom();
 
 		mApp->AddPvzpParticle(aPosX, aPosY, static_cast<int>(RenderLayer::RENDER_LAYER_TOP), ParticleEffect::PARTICLE_DOOM);
@@ -4342,6 +4836,23 @@ void Plant::DoSpecial()
 		mBoard->ShakeBoard(3, -4);
 
 		BurnRow(mRow);
+		// SKILL 22: chay ca cot + cham toan map 5s
+		int aColX = mBoard->GridToPixelX(mPlantCol, mRow) + 40;
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead)
+				continue;
+			if (abs(aZombie->mPosX + 40.0f - static_cast<float>(aColX)) < 60.0f)
+			{
+				if (aZombie->EffectedByDamage(aDamageRangeFlags))
+				{
+					aZombie->RemoveColdEffects();
+					aZombie->ApplyBurn();
+				}
+			}
+			aZombie->ApplyChill(false);
+			aZombie->mChilledCounter = std::max(aZombie->mChilledCounter, 500);
+		}
 		mBoard->mIceTimer[mRow] = 20;
 
 		Die();
@@ -4363,6 +4874,7 @@ void Plant::DoSpecial()
 	{
 		mApp->PlayFoley(FoleyType::FOLEY_FROZEN);
 		IceZombies();
+		mBoard->mSkillFrostRule = 1800;  // SKILL 15: quy tac dong bang 18s
 		mApp->AddPvzpParticle(aPosX, aPosY, static_cast<int>(RenderLayer::RENDER_LAYER_TOP), ParticleEffect::PARTICLE_ICE_TRAP);
 
 		Die();
@@ -4390,6 +4902,16 @@ void Plant::DoSpecial()
 		if (aPlant && aPlant->mIsAsleep)
 		{
 			aPlant->mWakeUpCounter = 100;
+		}
+		// SKILL 32: coffee buff cho torch/plantern/pumpkin (tinh hay ngu deu duoc)
+		for (Plant* aBoost : mBoard->mPlants)
+		{
+			if (aBoost->mDead || aBoost->mPlantCol != mPlantCol || aBoost->mRow != mRow)
+				continue;
+			if (aBoost->mSeedType == SeedType::SEED_TORCHWOOD || aBoost->mSeedType == SeedType::SEED_PLANTERN || aBoost->mSeedType == SeedType::SEED_PUMPKINSHELL)
+			{
+				aBoost->mSkillCoffee = true;
+			}
 		}
 
 		mState = PlantState::STATE_DOINGSPECIAL;
@@ -4475,9 +4997,33 @@ void Plant::CobCannonFire(int theTargetX, int theTargetY)
 
 void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon)
 {
+	// SKILL 19: threepeater ban 3 lan lien tiep (guard chong de quy)
+	if (mSeedType == SeedType::SEED_THREEPEATER && mSkillT2 == 0)
+	{
+		mSkillT2 = 1;
+		Fire(theTargetZombie, theRow, thePlantWeapon);
+		Fire(theTargetZombie, theRow, thePlantWeapon);
+		mSkillT2 = 0;
+	}
 	if (mSeedType == SeedType::SEED_FUMESHROOM)
 	{
-		DoRowAreaDamage(20, 2U);
+		// SKILL 11: dame theo 15% mau con lai (toi thieu 20), khong gioi han
+		int aDamageRangeFlags = GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY);
+		Rect aAttackRect = GetPlantAttackRect(PlantWeapon::WEAPON_PRIMARY);
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead)
+				continue;
+			if (aZombie->mRow != mRow)
+				continue;
+			if (!aZombie->EffectedByDamage(aDamageRangeFlags))
+				continue;
+			Rect aZombieRect = aZombie->GetZombieRect();
+			if (GetRectOverlap(aAttackRect, aZombieRect) <= 0)
+				continue;
+			int aDmg = std::max(20, aZombie->mBodyHealth * 15 / 100);
+			aZombie->TakeDamage(aDmg, 2U);
+		}
 		mApp->PlayFoley(FoleyType::FOLEY_FUME);
 		return;
 	}
@@ -4489,10 +5035,11 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 	if (mSeedType == SeedType::SEED_STARFRUIT)
 	{
 		StarFruitFire();
+		StarFruitFire();  // SKILL 30: ban 2 lan lien tiep (10 sao)
 		return;
 	}
 
-	ProjectileType aProjectileType = ProjectileType::PROJECTILE_PEA;
+	ProjectileType aProjectileType;
 	switch (mSeedType)
 	{
 	case SeedType::SEED_PEASHOOTER:
@@ -4532,7 +5079,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		break;
 	default:
 		PVZP_ASSERT(false);
-		return;
+		break;
 	}
 	if (mSeedType == SeedType::SEED_KERNELPULT && thePlantWeapon == PlantWeapon::WEAPON_SECONDARY)
 	{
@@ -4677,6 +5224,44 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 
 	Projectile* aProjectile = mBoard->AddProjectile(aOriginX, aOriginY, mRenderOrder - 1, theRow, aProjectileType);
 	aProjectile->mDamageRangeFlags = GetDamageRangeFlags(thePlantWeapon);
+	aProjectile->mSkillSrcCol = mPlantCol;  // SKILL credit
+	aProjectile->mSkillSrcRow = mRow;
+	// SKILL flags (v33)
+	if (mSeedType == SeedType::SEED_PEASHOOTER)
+	{
+		aProjectile->mSkillFlags |= 1;  // SKILL 1: knockback
+	}
+	else if (mSeedType == SeedType::SEED_SNOWPEA)
+	{
+		mSkillCount++;
+		if (mSkillCount >= 5)
+		{
+			mSkillCount = 0;
+			aProjectile->mSkillFlags |= 2;  // SKILL 6: phat thu 5 dong bang
+		}
+	}
+	else if (mSeedType == SeedType::SEED_REPEATER)
+	{
+		aProjectile->mSkillFlags |= 4;  // SKILL 7: hoi mau cay tren duong dan
+	}
+	else if (mSeedType == SeedType::SEED_THREEPEATER)
+	{
+		aProjectile->mSkillFlags |= 8;  // SKILL 19: AOE 3x3 + stun
+	}
+	else if (mSeedType == SeedType::SEED_CACTUS)
+	{
+		aProjectile->mSkillFlags |= 16;  // SKILL 27: xuyen + dame x5
+		aProjectile->mSkillDamageMul = 5;
+	}
+	else if (mSeedType == SeedType::SEED_SCAREDYSHROOM)
+	{
+		aProjectile->mSkillFlags |= 32;  // SKILL 12: kill +100 sun, cham
+	}
+	else if (mSeedType == SeedType::SEED_PUFFSHROOM || mSeedType == SeedType::SEED_SEASHROOM)
+	{
+		aProjectile->mSkillFlags |= 64;  // SKILL 9/25: tich dame kill
+		aProjectile->mSkillDamageMul = mSkillCount;
+	}
 
 	if (mSeedType == SeedType::SEED_CABBAGEPULT || mSeedType == SeedType::SEED_KERNELPULT ||
 		mSeedType == SeedType::SEED_MELONPULT || mSeedType == SeedType::SEED_WINTERMELON)
@@ -4930,6 +5515,30 @@ int Plant::DistanceToClosestZombie()
 
 void Plant::Die()
 {
+	// SKILL 2: sunflower chet vi bi an -> kill zombie gan nhat cung hang + 100 sun
+	if (IsOnBoard() && mSeedType == SeedType::SEED_SUNFLOWER && mRecentlyEatenCountdown > 0 && mBoard)
+	{
+		Zombie* aBest = nullptr;
+		int aBestDist = 1000000;
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead || aZombie->mMindControlled)
+				continue;
+			if (aZombie->mZombieType != ZombieType::ZOMBIE_BOSS && aZombie->mRow != mRow)
+				continue;
+			int aDist = abs(aZombie->mPosX - static_cast<float>(mX));
+			if (aBest == nullptr || aDist < aBestDist)
+			{
+				aBest = aZombie;
+				aBestDist = aDist;
+			}
+		}
+		if (aBest)
+		{
+			aBest->DieWithLoot();
+			mBoard->AddSunMoney(100);
+		}
+	}
 	if (IsOnBoard() && mSeedType == SeedType::SEED_TANGLEKELP)
 	{
 		Zombie* aZombie = mBoard->ZombieTryToGet(mTargetZombieID);
@@ -4965,8 +5574,8 @@ void Plant::Die()
 
 const PlantDefinition& GetPlantDefinition(SeedType theSeedType)
 {
-	PVZP_ASSERT(theSeedType >= 0 && theSeedType < static_cast<int>(SeedType::NUM_SEED_TYPES));
 	PVZP_ASSERT(gPlantDefs[theSeedType].mSeedType == theSeedType);
+	PVZP_ASSERT(theSeedType >= 0 && theSeedType < static_cast<int>(SeedType::NUM_SEED_TYPES));
 
 	return gPlantDefs[theSeedType];
 }

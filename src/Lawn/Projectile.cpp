@@ -74,6 +74,13 @@ void Projectile::ProjectileInitialize(int theX, int theY, int theRenderOrder, in
 	mShadowY = mBoard->GridToPixelY(aGridX, theRow) + 67.0f;
 	mHitTorchwoodGridX = -1;
 	mMotionType = ProjectileMotion::MOTION_STRAIGHT;
+	// SKILL init (v33)
+	mSkillFlags = 0;
+	mSkillDamageMul = 1;
+	mSkillSrcCol = -1;
+	mSkillSrcRow = -1;
+	mSkillHits = 0;
+	mSkillDone = false;
 	mFrame = 0;
 	mNumFrames = 1;
 	mRow = theRow;
@@ -718,6 +725,31 @@ void Projectile::UpdateNormalMotion()
 		mPosX += 3.33f;
 	}
 
+	// SKILL 7: dan repeater bay xuyen cay -> hoi 5% max + shield (1 lan/1 vien)
+	if ((mSkillFlags & 4) && !mSkillDone && (mMotionType == ProjectileMotion::MOTION_STRAIGHT || mMotionType == ProjectileMotion::MOTION_THREEPEATER))
+	{
+		Rect aRect = GetProjectileRect();
+		for (Plant* aPlant : mBoard->mPlants)
+		{
+			if (aPlant->mDead || aPlant->mRow != mRow)
+				continue;
+			if (aPlant->mPlantCol == mSkillSrcCol && aPlant->mRow == mSkillSrcRow)
+				continue;  // bo qua o cua cay ban (tranh tu heal ngay khi vua ban)
+			if (Plant::IsFlying(aPlant->mSeedType))
+				continue;
+			Rect aPlantRect = aPlant->GetPlantRect();
+			if (GetRectOverlap(aRect, aPlantRect) > 0)
+			{
+				mSkillDone = true;
+				int aHeal = std::max(1, aPlant->mPlantMaxHealth * 5 / 100);
+				aPlant->mPlantHealth = std::min(aPlant->mPlantMaxHealth, aPlant->mPlantHealth + aHeal);
+				int aCap = (aPlant->mSeedType == SeedType::SEED_WALLNUT || aPlant->mSeedType == SeedType::SEED_TALLNUT || aPlant->mSeedType == SeedType::SEED_PUMPKINSHELL) ? 5 : 10;
+				aPlant->mSkillShield = std::min(aCap, aPlant->mSkillShield + aHeal / 2);  // SKILL 7: 50% hoi thanh giap ao
+				break;
+			}
+		}
+	}
+
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_HIGH_GRAVITY)
 	{
 		if (mMotionType == ProjectileMotion::MOTION_FLOAT_OVER)
@@ -835,8 +867,79 @@ void Projectile::DoImpact(Zombie* theZombie)
 	}
 	else if (theZombie)
 	{
-		unsigned int aDamageFlags = GetDamageFlags(theZombie);
-		theZombie->TakeDamage(GetProjectileDef().mDamage, aDamageFlags);
+		// SKILL 27 pierce: bo qua zombie vua trung tick truoc (tranh dame lap)
+		ZombieID aID = mBoard->ZombieGetID(theZombie);
+		if ((mSkillFlags & 16) && aID == mTargetZombieID && mSkillHits > 0)
+		{
+			return;  // van bay tiep
+		}
+		else
+		{
+			if (mSkillFlags & 16)
+			{
+				mTargetZombieID = aID;
+				mSkillHits++;
+			}
+			int aDmg = GetProjectileDef().mDamage * mSkillDamageMul;
+			// SKILL 9/25: tich dame >= mau hien tai -> kill ngay
+			if (mSkillFlags & 64)
+			{
+				int aTotal = theZombie->mBodyHealth + theZombie->mHelmHealth + theZombie->mShieldHealth;
+				if (mSkillDamageMul * 30 >= aTotal)
+					aDmg = 999999;
+			}
+			unsigned int aDamageFlags = GetDamageFlags(theZombie);
+			theZombie->TakeDamage(aDmg, aDamageFlags);
+			// SKILL 1: 30% day lui 1 o (80px)
+			if ((mSkillFlags & 1) && Sexy::Rand(100) < 30)
+			{
+				if (theZombie->mZombieType != ZombieType::ZOMBIE_BOSS && theZombie->mZombieType != ZombieType::ZOMBIE_BUNGEE &&
+					!theZombie->IsFlying() && !theZombie->IsDeadOrDying())
+				{
+					theZombie->mPosX += 80.0f;
+				}
+			}
+			// SKILL 6: phat thu 5 dong bang 3s + cham 4s
+			if ((mSkillFlags & 2) && !mSkillDone)
+			{
+				mSkillDone = true;
+				theZombie->ApplyButter();
+				theZombie->mButteredCounter = 300;
+				theZombie->ApplyChill(false);
+				theZombie->mChilledCounter = 400;
+			}
+			// SKILL 19: AOE 3x3 + 25% choang 2.5s
+			if (mSkillFlags & 8)
+			{
+				for (Zombie* aZombie : mBoard->mZombies)
+				{
+					if (aZombie->mDead || aZombie == theZombie)
+						continue;
+					if (aZombie->mZombieType != ZombieType::ZOMBIE_BOSS && aZombie->mRow != mRow)
+						continue;
+					if (abs(aZombie->mPosX - theZombie->mPosX) > 130.0f)
+						continue;
+					if (!aZombie->EffectedByDamage(static_cast<unsigned int>(mDamageRangeFlags)))
+						continue;
+					aZombie->TakeDamage(aDmg, aDamageFlags);
+					if (Sexy::Rand(100) < 25)
+					{
+						aZombie->ApplyButter();
+						aZombie->mButteredCounter = 250;
+					}
+				}
+			}
+			// SKILL 12: scaredy cham + kill thuong 100 sun
+			if (mSkillFlags & 32)
+			{
+				theZombie->ApplyChill(false);
+				if (!mSkillDone && theZombie->IsDeadOrDying())
+				{
+					mSkillDone = true;
+					mBoard->AddSunMoney(100);
+				}
+			}
+		}
 	}
 
 	float aLastPosX = mPosX - mVelX;
@@ -934,6 +1037,9 @@ void Projectile::DoImpact(Zombie* theZombie)
 		}
 	}
 
+	// SKILL 27: cactus xuyen qua, trung du 3 phat moi bien mat
+	if ((mSkillFlags & 16) && mSkillHits < 3)
+		return;
 	Die();
 }
 

@@ -206,6 +206,8 @@ public:
 	int32_t							mProgressMeterWidth;
 	int32_t							mFlagRaiseCounter;
 	int32_t							mIceTrapCounter;
+	int32_t							mSkillFrostRule;  // SKILL 15: >0 thi TakeDamage gay chill (con lai)
+	bool							mSkillNoSunCap;   // SKILL 10: sunshroom rebirth bo gioi han sun
 	int32_t							mBoardRandSeed;
 	ParticleSystemID				mPoolSparklyParticleID;
 	ReanimationID					mFwooshID[MAX_GRID_SIZE_Y][12];
