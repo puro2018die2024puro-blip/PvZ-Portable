@@ -6879,6 +6879,9 @@ void Zombie::CheckIfPreyCaught()
 	{
 		aTicksBetweenEats *= 2;
 	}
+	// v34: hypno thoi mien duoc x3/x1.5 toc do an (mSkillEatMul 300 -> 1 tick, 150 -> 2 tick)
+	if (mSkillEatMul > 100)
+		aTicksBetweenEats = std::max(1, aTicksBetweenEats * 100 / mSkillEatMul);
 	if (mZombieAge % aTicksBetweenEats != 0)
 	{
 		return;
@@ -7222,7 +7225,8 @@ void Zombie::EatPlant(Plant* thePlant)
 
 void Zombie::EatZombie(Zombie* theZombie)
 {
-	theZombie->TakeDamage(DAMAGE_PER_EAT, 9U);
+	// v34: zombie bi thoi mien (hypno) can zombie khac theo he so mSkillEatMul (x3/x1.5)
+	theZombie->TakeDamage(DAMAGE_PER_EAT * mSkillEatMul / 100, 9U);
 	StartEating();
 	if (theZombie->mBodyHealth <= 0)
 	{

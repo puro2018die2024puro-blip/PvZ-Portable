@@ -197,7 +197,8 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		mBlinkCountdown = 400 + Sexy::Rand(400);
 	}
 
-	if (IsNocturnal(mSeedType) && mBoard && !mBoard->StageIsNight())
+	// v34: skill nam thuc ca ban ngay (fix hypno/fume/sunshroom ngu ngay -> skill chet)
+	if (false && IsNocturnal(mSeedType) && mBoard && !mBoard->StageIsNight())
 		SetSleeping(true);
 
 	if (mLaunchRate > 0)
@@ -1078,33 +1079,40 @@ void Plant::UpdateProductionPlant()
 
 		if (mSeedType == SeedType::SEED_SUNSHROOM)
 		{
-			// SKILL 10: nhan sun theo he so tich luy
-			int aSuns = static_cast<int>(mSkillSunMul);
-			float aFrac = mSkillSunMul - static_cast<float>(aSuns);
-			if (aSuns < 1)
-				aSuns = 1;
-			if (Sexy::Rand(1000) < static_cast<int>(aFrac * 1000.0f))
-				aSuns++;
-			if (aSuns > 12)
-				aSuns = 12;
-			for (int i = 0; i < aSuns; i++)
+			// v34b: lon 1 lan -> chuyen sinh ve dang nho nhat, 1 sun/lan gia tri 15 -> 30 -> 60 -> 120... vo han (tran 2 ty)
+			long long aValue = 15;
+			if (mSkillCount > 0)
 			{
-				if (mState == PlantState::STATE_SUNSHROOM_SMALL)
+				aValue = 30;
+				for (int i = 1; i < mSkillCount; i++)
 				{
-					mBoard->AddCoin(mX, mY, CoinType::COIN_SMALLSUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+					aValue *= 2;
+					if (aValue >= 2000000000LL)
+						break;
 				}
-				else
-				{
-					mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
-				}
+				if (aValue > 2000000000LL)
+					aValue = 2000000000LL;
+			}
+			if (mState == PlantState::STATE_SUNSHROOM_SMALL)
+			{
+				mBoard->AddCoin(mX, mY, CoinType::COIN_SMALLSUN, CoinMotion::COIN_MOTION_FROM_PLANT);  // giu dang nho (15)
+				if (aValue > 15)
+					mBoard->AddSunMoney(static_cast<int>(aValue - 15));  // bu phan con lai ngay lap tuc
+			}
+			else
+			{
+				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);  // mac dinh 25
+				if (aValue > 25)
+					mBoard->AddSunMoney(static_cast<int>(aValue - 25));
 			}
 		}
 		else if (mSeedType == SeedType::SEED_SUNFLOWER)
 		{
-			// SKILL 26: plantern buff x2/x3 san luong
+			// SKILL 26 + v34: plantern buff x2/x3, moi sunflower da chet chuyen +25 (1 sun) sang con song, khong gioi han
 			int aSuns = std::max(1, static_cast<int>(mSkillSunMul + 0.5f));
 			if (aSuns > 6)
 				aSuns = 6;
+			aSuns += mBoard->mSkillSunflowerDeaths;
 			for (int i = 0; i < aSuns; i++)
 				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
 		}
@@ -1153,8 +1161,8 @@ void Plant::UpdateSunShroom()
 	{
 		if (aBodyReanim->mLoopCount > 0)
 		{
-			// SKILL 10: lon het co -> chuc phuc chuyen sinh: x2.5 san luong, ve nho, vo han, pha tran sun
-			mSkillSunMul *= 2.5f;
+			// v34: lon xong -> lan sau x2 gia tri (30, 60, 120...), ve nho, vo han
+			mSkillCount++;
 			mBoard->mSkillNoSunCap = true;
 			PlayIdleAnim(RandRangeFloat(12.0f, 15.0f));
 			mState = PlantState::STATE_SUNSHROOM_SMALL;
@@ -5515,28 +5523,32 @@ int Plant::DistanceToClosestZombie()
 
 void Plant::Die()
 {
-	// SKILL 2: sunflower chet vi bi an -> kill zombie gan nhat cung hang + 100 sun
-	if (IsOnBoard() && mSeedType == SeedType::SEED_SUNFLOWER && mRecentlyEatenCountdown > 0 && mBoard)
+	// SKILL 2 + v34: moi sunflower chet +1 dem (con song de them +25); bi an thi kill zombie gan nhat cung hang + 100 sun
+	if (IsOnBoard() && mSeedType == SeedType::SEED_SUNFLOWER && mBoard)
 	{
-		Zombie* aBest = nullptr;
-		int aBestDist = 1000000;
-		for (Zombie* aZombie : mBoard->mZombies)
+		mBoard->mSkillSunflowerDeaths++;  // v34
+		if (mRecentlyEatenCountdown > 0)
 		{
-			if (aZombie->mDead || aZombie->mMindControlled)
-				continue;
-			if (aZombie->mZombieType != ZombieType::ZOMBIE_BOSS && aZombie->mRow != mRow)
-				continue;
-			int aDist = abs(aZombie->mPosX - static_cast<float>(mX));
-			if (aBest == nullptr || aDist < aBestDist)
+			Zombie* aBest = nullptr;
+			int aBestDist = 1000000;
+			for (Zombie* aZombie : mBoard->mZombies)
 			{
-				aBest = aZombie;
-				aBestDist = aDist;
+				if (aZombie->mDead || aZombie->mMindControlled)
+					continue;
+				if (aZombie->mZombieType != ZombieType::ZOMBIE_BOSS && aZombie->mRow != mRow)
+					continue;
+				int aDist = abs(aZombie->mPosX - static_cast<float>(mX));
+				if (aBest == nullptr || aDist < aBestDist)
+				{
+					aBest = aZombie;
+					aBestDist = aDist;
+				}
 			}
-		}
-		if (aBest)
-		{
-			aBest->DieWithLoot();
-			mBoard->AddSunMoney(100);
+			if (aBest)
+			{
+				aBest->DieWithLoot();
+				mBoard->AddSunMoney(100);
+			}
 		}
 	}
 	if (IsOnBoard() && mSeedType == SeedType::SEED_TANGLEKELP)

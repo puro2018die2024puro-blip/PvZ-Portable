@@ -124,6 +124,7 @@ Board::Board(LawnApp* theApp)
 	mIceTrapCounter = 0;
 	mSkillFrostRule = 0;  // SKILL 15
 	mSkillNoSunCap = false;  // SKILL 10
+	mSkillSunflowerDeaths = 0;  // v34
 	mLevelComplete = false;
 	mBoardFadeOutCounter = -1;
 	mNextSurvivalStageCounter = 0;
@@ -8463,9 +8464,12 @@ void Board::KeyChar(char theChar)
 
 void Board::AddSunMoney(int theAmount)
 {
-	mSunMoney += theAmount;
-	if (!mSkillNoSunCap)  // SKILL 10: pha tran sun
-		mSunMoney = std::min(mSunMoney, 9990);
+	long long aNewSun = static_cast<long long>(mSunMoney) + theAmount;  // v34: tran 2 ty thay vi 9990, chong tran so int
+	if (aNewSun > 2000000000LL)
+		aNewSun = 2000000000LL;
+	if (aNewSun < 0)
+		aNewSun = 0;
+	mSunMoney = static_cast<int>(aNewSun);
 	if (mSunMoney >= 8000)
 		ReportAchievement::GiveAchievement(mApp, SunnyDays, true);
 }
